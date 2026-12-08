@@ -192,7 +192,7 @@ def test_order_number_always_spoken_when_order_placed(store):     # seen live: m
     agent.respond("haan 5 bhej do")
     turn = agent.respond("Yes, confirm it")
     ref = agent.session.order.confirmed_order["order_id"][-4:]
-    assert ref in turn.text and turn.text.endswith(line(CLOSING_LINE, "Hindi"))
+    assert ref in turn.text and turn.ended and turn.text.lower().count("dhanyavaad") == 1   # one goodbye only
 
 
 # ------------------------------------------------------------------ G25: invented order confirmation (seen live, S4)
@@ -300,3 +300,89 @@ def test_voice_calls_use_devanagari_fixed_lines(store):
     agent = Agent("R064", llm=ScriptedLLM([]), store=store, fallback_llm=None, hindi_script="devanagari")
     assert "नमस्ते" in agent.start().text
     assert agent.respond("").text == line(REPROMPT_LINE, "Hindi", "devanagari")
+
+
+def test_hangup_after_wrong_person_records_wrong_person(store):   # seen live: was recorded as no_response
+    agent = make_agent(store, "R064", [("Maaf kijiye, galat number.", [("verify_identity", {"status": "wrong_person"})])])
+    agent.start()
+    agent.respond("Yeh doosri dukaan hai")
+    assert agent.hangup()["outcome"] == "wrong_person"
+
+
+# ------------------------------------------------------------------ seen in the first full voice call (Chrome)
+def test_tool_arguments_written_as_text_are_never_spoken(store):
+    agent = _cart_ready(store, [
+        ('{ "retailer_utterance": "हां यह सही है" }', []),                          # gpt-oss did this live
+        ("", [("confirm_order", {"retailer_utterance": "हां यह सही है"})]),          # after the correction
+        ("Order ho gaya ji.", []),
+    ])
+    turn = agent.respond("हां यह सही है")
+    assert "{" not in turn.text and "retailer_utterance" not in turn.text
+    assert agent.session.order.confirmed_order is not None
+
+
+def test_json_twice_falls_back_to_a_holding_line(store):
+    agent = _cart_ready(store, [('{"retailer_utterance": "haan"}', []), ('{"sku_id": "P001"}', [])])
+    turn = agent.respond("haan")
+    assert turn.text == line(HOLDING_LINE, "Hindi") and agent.session.order.confirmed_order is None
+
+
+def test_call_ends_after_order_unless_agent_asked_something(store):
+    agent = _cart_ready(store, [
+        ("", [("confirm_order", {"retailer_utterance": "haan"})]),
+        ("Order 0001 confirm ho gaya. Dhanyavaad, aapka din shubh rahe.", []),       # goodbye, but no end_call
+    ])
+    turn = agent.respond("haan confirm")
+    assert turn.ended and agent.session.outcome == "order_placed"
+    assert turn.text.lower().count("dhanyavaad") == 1
+
+
+def test_call_stays_open_if_agent_asks_after_order(store):
+    agent = _cart_ready(store, [
+        ("", [("confirm_order", {"retailer_utterance": "haan"})]),
+        ("Order 0001 confirm ho gaya. Kuch aur chahiye?", []),
+    ])
+    turn = agent.respond("haan confirm")
+    assert not turn.ended and agent.session.order.confirmed_order
+
+
+# ------------------------------------------------------------------ read-back and offers verified from what was SAID
+def test_spoken_readback_counts_without_the_summary_tool(store):    # seen live: one extra "is this right?"
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"}), ("add_or_update_line", {"sku_id": "P018", "quantity": 2})]),
+        ("तो आपका ऑर्डर: Nihar Naturals Coconut Oil 500 ml – 2 टुकड़े, कुल ₹296. क्या मैं इसे कन्फर्म कर दूँ?", []),
+        ("", [("confirm_order", {"retailer_utterance": "हां जरूर"})]),
+        ("Order 0001 ho gaya. Dhanyavaad!", []),
+    ])
+    agent.start()
+    agent.respond("निहार की दो चाहिए")
+    assert agent.session.snapshot()["readback_current"]
+    agent.respond("हां जरूर")
+    assert agent.session.order.confirmed_order["total_value_inr"] == 296
+
+
+def test_partial_readback_is_not_a_readback(store):
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"}), ("add_or_update_line", {"sku_id": "P018", "quantity": 2}),
+              ("add_or_update_line", {"sku_id": "P001", "quantity": 5})]),
+        ("Nihar 500 ml 2 pieces, total ₹1176. Confirm?", []),          # Parachute line missing
+        ("", [("confirm_order", {"retailer_utterance": "haan"})]), ("Ji?", []),
+    ])
+    agent.start()
+    agent.respond("nihar 2 aur parachute 5")
+    turn = agent.respond("haan")
+    assert results(turn, "confirm_order")[0]["error"] == "readback_required"
+
+
+def test_spoken_cross_sell_is_counted_and_limits_a_second_one(store):
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]),
+        ("Ek naya product: Parachute Hair Cream 100 g ke 4 trial pack lenge?", []),   # brief cross-sell, no tool
+        ("", [("record_offer", {"offer_type": "cross_sell", "sku_id": "P014", "response": "declined"})]),
+        ("Koi baat nahi.", []),
+    ])
+    agent.start()
+    agent.respond("haan boliye")
+    assert agent.session.offers["cross_sell"] == 1 and (config.TASKS_DIR / "offers.csv").exists()
+    turn = agent.respond("nahi chahiye")
+    assert results(turn, "record_offer")[0]["error"] == "offer_limit_reached"

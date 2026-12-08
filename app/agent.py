@@ -32,6 +32,12 @@ FALSE_CLAIM_CORRECTION = (
     "but confirm_order was NOT called and NO order exists. That reply was not spoken. If the retailer clearly said "
     "yes to the latest full read-back, call confirm_order now with their words and give the short_ref it returns. "
     "Otherwise ask them to confirm. Never invent an order number.]")
+TOOL_JSON = re.compile(r'\{\s*"[A-Za-z_]+"\s*:')          # a JSON object written into the spoken reply
+TOOL_JSON_CORRECTION = (
+    "[system check, not the retailer: your last reply contained raw JSON / tool arguments as text, so it was not "
+    "spoken. Call tools only through function calling, then speak to the retailer in plain sentences.]")
+DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+GOODBYE = re.compile(r"dhanyavaad|dhanyawad|धन्यवाद|thank|நன்றி", re.IGNORECASE)
 
 
 def speakable(text: str) -> str:
@@ -201,6 +207,52 @@ class Agent:
             self._log({"event": "call_end", "outcome": s.outcome, "summary": "no response twice", "totals": self.totals})
         return AgentTurn(text=text, state=s.snapshot(), ended=s.ended)
 
+    # ------------------------------------------------------------------ what was actually SAID (checked in code)
+    @staticmethod
+    def _numbers(text: str) -> set[str]:
+        t = text.translate(DEVANAGARI_DIGITS)
+        t = re.sub(r"(?<=\d),(?=\d)", "", t)                     # "2,112" -> "2112"
+        return set(re.findall(r"\d+", t))
+
+    def _note_spoken_readback(self, text: str) -> None:
+        """Seen live: the model read the order back in its own words without get_order_summary, so the retailer's
+        "haan" was refused once. If the reply itself states every line (brand, pack, quantity) and the total of
+        the CURRENT cart, code records that as the read-back - it is verified against what was actually spoken."""
+        order = self.session.order
+        cart = order.cart
+        if not cart.lines or order.confirmed_order or cart.readback_version == cart.version:
+            return
+        nums, low = self._numbers(text), text.lower()
+        if str(cart.total) not in nums:
+            return
+        for ln in cart.lines.values():
+            p = self.store.product(ln.sku_id)
+            pack_num = (re.findall(r"\d+", p.pack_size) or [""])[0]
+            if p.brand.lower() not in low or str(ln.qty_units) not in nums or pack_num not in nums:
+                return
+        cart.readback_version = cart.version
+        order.readback_turn = order.retailer_turns
+        self._log({"event": "readback_spoken", "cart_version": cart.version, "total": cart.total})
+
+    def _note_spoken_offers(self, text: str) -> None:
+        """Seen live: a cross-sell was offered but record_offer was never called. An offer of the brief's cross-sell
+        or upsell product is detected from the reply, so the 1-offer limit and offers.csv hold either way."""
+        s, low = self.session, text.lower()
+        nums = self._numbers(text)
+        brief = s.brief
+        picks = [("cross_sell", (brief.get("cross_sell") or {}).get("sku_id")),
+                 ("upsell", (brief.get("upsell") or {}).get("to_sku"))]
+        for kind, sku in picks:
+            if not sku or sku in s.offered_skus or sku in s.order.cart.lines:
+                continue
+            p = self.store.product(sku)
+            pack_num = (re.findall(r"\d+", p.pack_size) or [""])[0]
+            if p.name.lower() in low and pack_num in nums:
+                s.offers[kind] += 1
+                s.offered_skus.add(sku)
+                s.task_row("offer", offer_type=kind, sku_id=sku, response="offered", reason="detected in agent speech")
+                self._log({"event": "offer_detected", "offer_type": kind, "sku_id": sku})
+
     def _line(self, table: dict, **fmt) -> str:
         """A fixed line in the call's current language (and Hindi script)."""
         return line(table, self.session.language, self.hindi_script, **fmt)
@@ -234,6 +286,16 @@ class Agent:
         usage = {"input_tokens": 0, "output_tokens": 0}
         error = self._rounds(spoken, trace, usage)
 
+        # Guard (seen live): gpt-oss wrote tool arguments as text ('{"retailer_utterance": "..."}') instead of
+        # calling the tool, and it was spoken. Raw JSON is never spoken; the model is corrected once.
+        if TOOL_JSON.search(" ".join(spoken)):
+            self._log({"event": "tool_json_as_text", "text": " ".join(spoken)[:300]})
+            spoken.clear()
+            self.messages.append({"role": "user", "content": TOOL_JSON_CORRECTION})
+            error = self._rounds(spoken, trace, usage) or error
+            if not spoken or TOOL_JSON.search(" ".join(spoken)):
+                spoken[:] = [self._recovery_line()]
+
         # Guard (seen live): the model told the retailer "order confirmed, number MO-…" without calling
         # confirm_order. Such a reply is never spoken; the model is corrected once, then a safe re-ask is used.
         s = self.session
@@ -250,14 +312,21 @@ class Agent:
 
         text = speakable(" ".join(spoken))
         order = self.session.order.confirmed_order
-        if order and not had_order and order["order_id"][-4:] not in text:
+        if order and not had_order:
             # the order was placed this turn: the retailer must always hear the order number
-            done = self._line(ORDER_DONE_LINE, ref=order["order_id"][-4:])
-            text = done if text in ("", self._line(CLOSING_LINE)) else f"{done} {text}"
-            if self.session.ended and self._line(CLOSING_LINE) not in text:
+            if order["order_id"][-4:] not in text:
+                done = self._line(ORDER_DONE_LINE, ref=order["order_id"][-4:])
+                text = done if text in ("", self._line(CLOSING_LINE)) else f"{done} {text}"
+            # seen live: the model said goodbye but did not end the call. Unless it asked something, end it here.
+            if not self.session.ended and not text.rstrip().endswith(("?", "？")):
+                self.session.ended, self.session.outcome = True, "order_placed"
+                self._log({"event": "auto_end_after_order"})
+            if self.session.ended and not GOODBYE.search(text):
                 text += " " + self._line(CLOSING_LINE)
         if not text:                    # never leave the retailer in silence
             text = self._line(CLOSING_LINE) if self.session.ended else "Ji?"
+        self._note_spoken_readback(text)
+        self._note_spoken_offers(text)
         latency = int((time.perf_counter() - t0) * 1000)
         self._log({"event": "agent", "text": text, "latency_ms": latency})
         if self.session.ended:

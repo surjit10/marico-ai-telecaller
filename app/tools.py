@@ -143,11 +143,16 @@ NEEDS_IDENTITY = {"add_or_update_line", "remove_line", "get_order_summary", "con
 # --------------------------------------------------------------------------- handlers
 def _verify_identity(s: CallSession, status: str, owner_name: str = "") -> dict:
     s.identity = status
+    if status == "wrong_person":
+        s.outcome = "wrong_person"          # kept if the line is then dropped / hung up
+    elif s.outcome == "wrong_person":
+        s.outcome = None                    # it was the shop after all
     if status == "confirmed":
         # the brief is added to the system prompt from now on (not repeated here: saves tokens every request)
         out = {"ok": True, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 "
-                                          "minutes, then discuss the top replenish items (last order, "
-                                          "suggested_qty) and ask about current stock."}
+                                          "minutes. Then go ONE item per turn: start with the first replenish "
+                                          "item only (what they took last time + suggested_qty) in one short "
+                                          "sentence, and wait for the answer before the next item."}
         if owner_name:
             out["owner_name"] = owner_name
         return out

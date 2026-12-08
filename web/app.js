@@ -158,9 +158,28 @@ async function handleTurn(d) {
     setStatus(`Call ended · outcome: ${d.state?.outcome || "-"}`);
     return;
   }
+  S.lastAgentText = d.text;
   await speak(d.text);
-  if ($("handsFree").checked && $("sttMode").value !== "off" && !S.ended) listen();
-  else setStatus("Your turn - speak (🎤) or type");
+  S.ttsEndedAt = performance.now();
+  if ($("handsFree").checked && $("sttMode").value !== "off" && !S.ended) {
+    await new Promise((res) => setTimeout(res, 700));       // let the speaker's echo die down first
+    if (!S.ended && !S.busy) listen();
+  } else setStatus("Your turn - speak (🎤) or type");
+}
+
+// Echo guard: on speakers the mic can catch the end of the agent's own sentence
+// (seen live: greeting "...से बात हो रही है?" came back as "दूसरों से बात हो रही है").
+// A phrase heard right after (or during) the agent's speech that mostly repeats its words is ignored.
+const words = (t) => (t || "").toLowerCase().replace(/[.,!?।:;"'()\-–]/g, " ").split(/\s+/).filter(Boolean);
+function isLikelyEcho(heard, speechStartedAt, duringSpeech) {
+  if (!S.lastAgentText) return false;
+  const soon = duringSpeech || (speechStartedAt && S.ttsEndedAt && speechStartedAt - S.ttsEndedAt < 2500);
+  if (!soon) return false;
+  // compare with the END of the agent's sentence only - that is the part an echo picks up, and it avoids
+  // ignoring a genuine answer that repeats the question ("महालक्ष्मी जी से बात हो रही है")
+  const h = words(heard), agent = new Set(words(S.lastAgentText).slice(-8));
+  if (h.length < 3) return false;
+  return h.filter((w) => agent.has(w)).length / h.length >= 0.8;
 }
 
 // ---------------------------------------------------------------- rendering
@@ -275,7 +294,8 @@ function listenBrowser(bargeInMode) {
   const r = new SR();
   r.lang = S.locale; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
   let finalText = "", conf = null, gotSpeech = false;
-  r.onstart = () => { S.listening = true; $("micBtn").classList.add("live"); if (!S.speaking) setStatus(`Listening (${S.locale})…`, "listening"); };
+  r.onspeechstart = () => { r._speechAt = performance.now(); r._duringSpeech = S.speaking; };
+  r.onstart = () => { r._startAt = performance.now(); S.listening = true; $("micBtn").classList.add("live"); if (!S.speaking) setStatus(`Listening (${S.locale})…`, "listening"); };
   r.onresult = (ev) => {
     gotSpeech = true;
     if (S.speaking) stopSpeaking();                         // barge-in: the retailer talks over the agent
@@ -313,6 +333,10 @@ function listenBrowser(bargeInMode) {
     S.listening = false; S.recog = null; $("micBtn").classList.remove("live");
     if (S.ended || r._aborted) return;                      // aborted by typing / hang-up: not a silence
     const text = finalText.trim();
+    if (text && isLikelyEcho(text, r._speechAt || r._startAt, r._duringSpeech)) {
+      addMsg("system", `Ignored "${text}" - it sounds like the agent's own voice. A headset or lower speaker volume helps.`);
+      return listen();
+    }
     if (text) return sendTurn(text, conf, true);
     if (r._retryWithWhisper) return listen();
     if (r._error && r._error !== "no-speech") return setStatus("Type what the retailer says, or fix the mic");
@@ -348,7 +372,7 @@ async function listenWhisper() {
     let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
     const rms = Math.sqrt(sum / buf.length);
     const now = performance.now();
-    if (rms > 6) { spoke = true; lastVoice = now; }
+    if (rms > 6) { if (!spoke) rec._speechAt = now; spoke = true; lastVoice = now; }
     if ((spoke && now - lastVoice > 1100) || now - started > 15000 || (!spoke && now - started > 8000)) rec.stop();
     else requestAnimationFrame(tick);
   };
@@ -363,6 +387,10 @@ async function listenWhisper() {
     form.append("language_hint", "");
     try {
       const t = await api("/api/stt", form, true);
+      if (t.text && isLikelyEcho(t.text, rec._speechAt, false)) {
+        addMsg("system", `Ignored "${t.text}" - it sounds like the agent's own voice. A headset or lower speaker volume helps.`);
+        return listen();
+      }
       if (t.text) sendTurn(t.text, t.confidence, true);
       else setStatus("Could not hear that - speak again or type");
     } catch (e) { addMsg("system", "Whisper: " + e.message); setStatus("Type instead"); }

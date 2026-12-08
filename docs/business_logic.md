@@ -151,5 +151,7 @@ Escalations are written to `outputs/tasks/escalations.csv` with reason, urgency 
 | Confirmation only after a full read-back of the **current** cart, and only on the retailer's next turn | `order_state.confirm` |
 | The agent never tells a retailer an order exists unless `confirm_order` created it (reply checked in code) | `agent._run_loop`, `language.claims_order_placed` |
 | History and prices revealed only after identity is confirmed | `agent.system_prompt`, `tools.execute_tool` |
-| Max 1 cross-sell + 1 upsell | `tools._record_offer` |
+| Max 1 cross-sell + 1 upsell (an offer is also counted when the agent names the brief's product) | `tools._record_offer`, `agent._note_spoken_offers` |
+| A read-back counts only if the summary tool ran or the spoken reply states every line and the total | `agent._note_spoken_readback` |
+| One silence never ends a call; two in a row end it and schedule a retry | `agent._silence` |
 | DNC checked at planning and again at dial time | `planner`, `agent.start` |

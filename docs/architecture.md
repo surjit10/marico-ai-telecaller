@@ -68,6 +68,12 @@ covered by an automated test.
 
 - **Read-back gate:** `confirm_order` fails unless the *current* cart version was read back and the retailer has
   spoken since. Any change makes the read-back stale.
+- **Checks on what is actually said:** a read-back counts only if a summary was produced or the reply itself states
+  every line and the total; raw JSON/tool arguments are never spoken; markdown is stripped; the brief's cross-sell
+  or upsell is counted the moment it is offered, so the one-offer limit holds even if the model forgets to log it.
+- **Silence and echo:** the first silence gets a fixed re-prompt (no model call); a second ends the call and
+  schedules a retry. Speech-recognition failures are never treated as silence. In the browser, a phrase that
+  repeats the end of the agent's own sentence right after it spoke is ignored as speaker echo.
 - **No invented confirmations:** a reply that claims an order ("order confirmed", "order number …") while no order
   exists is never spoken; the model is corrected and must call `confirm_order`, or a safe re-ask is used. Only
   `confirm_order` creates an order, and `end_call` cannot record one that does not exist.
@@ -77,7 +83,7 @@ covered by an automated test.
 - **Unclear speech:** low-confidence turns are flagged so no order line can come from them (CS18).
 - **Dropped call:** an unconfirmed cart is never placed; a callback task is created instead (CS21).
 - **Every call is logged** turn by turn (text, tool calls, latency, tokens, model used) in `outputs/call_logs/`.
-- **Tests:** 70+ automated tests with a scripted model (no API key) plus a live scenario suite of 29 scenarios
+- **Tests:** 96 automated tests with a scripted model (no API key) plus a live scenario suite of 29 scenarios
   (the workbook's 19, 4 of our own, and the brief's 6 surprise scenarios) - see `docs/test_report.md`.
 
 ---
