@@ -1,0 +1,193 @@
+{
+  "retailer": {
+    "retailer_id": "R011",
+    "name": "Ganesh Traders",
+    "city": "Coimbatore",
+    "language": "Tamil",
+    "outlet_type": "Provision Store",
+    "segment": "High",
+    "distributor_id": "D002",
+    "calling_window": "17:00-19:00",
+    "purchase_frequency_days": 5,
+    "typical_order_value_inr": 16449,
+    "preferred_brands": [
+      "Saffola",
+      "Nihar",
+      "Set Wet"
+    ]
+  },
+  "as_of": "2026-11-20",
+  "days_since_last_order_any_sku": 11,
+  "replenish": [
+    {
+      "sku_id": "P004",
+      "product": "Parachute Advansed Jasmine 200 ml",
+      "price_inr": 96,
+      "last_qty": 17,
+      "prev_qty": 30,
+      "avg_monthly_qty": 27,
+      "days_since_last_order": 40,
+      "trend": "down",
+      "need_ratio": 2.12,
+      "suggested_qty": 8,
+      "distributor_stock": 100,
+      "stock_status": "Available",
+      "talking_point": "last order 17 was below usual 27"
+    },
+    {
+      "sku_id": "P011",
+      "product": "Saffola Masala Oats 40 g",
+      "price_inr": 16,
+      "last_qty": 21,
+      "prev_qty": 20,
+      "avg_monthly_qty": 26,
+      "days_since_last_order": 33,
+      "trend": "up",
+      "need_ratio": 1.36,
+      "suggested_qty": 7,
+      "distributor_stock": 37,
+      "stock_status": "Available",
+      "talking_point": ""
+    },
+    {
+      "sku_id": "P013",
+      "product": "Livon Serum 50 ml",
+      "price_inr": 84,
+      "last_qty": 21,
+      "prev_qty": 23,
+      "avg_monthly_qty": 19,
+      "days_since_last_order": 40,
+      "trend": "down",
+      "need_ratio": 1.21,
+      "suggested_qty": 6,
+      "distributor_stock": 119,
+      "stock_status": "Available",
+      "talking_point": ""
+    },
+    {
+      "sku_id": "P003",
+      "product": "Parachute Coconut Oil 1 litre",
+      "price_inr": 328,
+      "last_qty": 34,
+      "prev_qty": 27,
+      "avg_monthly_qty": 34,
+      "days_since_last_order": 28,
+      "trend": "up",
+      "need_ratio": 0.93,
+      "suggested_qty": 7,
+      "distributor_stock": 34,
+      "stock_status": "Available",
+      "talking_point": ""
+    }
+  ],
+  "other_history": [
+    {
+      "sku_id": "P002",
+      "product": "Parachute Coconut Oil 200 ml",
+      "last_qty": 29,
+      "avg_monthly_qty": 30,
+      "distributor_stock": 10
+    },
+    {
+      "sku_id": "P006",
+      "product": "Saffola Gold 1 litre",
+      "last_qty": 14,
+      "avg_monthly_qty": 14,
+      "distributor_stock": 25
+    },
+    {
+      "sku_id": "P012",
+      "product": "Livon Serum 100 ml",
+      "last_qty": 9,
+      "avg_monthly_qty": 12,
+      "distributor_stock": 77
+    },
+    {
+      "sku_id": "P008",
+      "product": "Saffola Active 1 litre",
+      "last_qty": 11,
+      "avg_monthly_qty": 16,
+      "distributor_stock": 3
+    }
+  ],
+  "unavailable_history_skus": [
+    {
+      "sku_id": "P017",
+      "product": "Nihar Naturals Coconut Oil 200 ml",
+      "last_qty": 9,
+      "avg_monthly_qty": 13,
+      "alternatives": [
+        {
+          "sku_id": "P002",
+          "product": "Parachute Coconut Oil 200 ml",
+          "price_inr": 84,
+          "available": 10
+        },
+        {
+          "sku_id": "P018",
+          "product": "Nihar Naturals Coconut Oil 500 ml",
+          "price_inr": 148,
+          "available": 44
+        }
+      ]
+    },
+    {
+      "sku_id": "P009",
+      "product": "Saffola Oats 500 g",
+      "last_qty": 11,
+      "avg_monthly_qty": 11,
+      "alternatives": [
+        {
+          "sku_id": "P010",
+          "product": "Saffola Oats 1 kg",
+          "price_inr": 280,
+          "available": 52
+        },
+        {
+          "sku_id": "P011",
+          "product": "Saffola Masala Oats 40 g",
+          "price_inr": 16,
+          "available": 37
+        }
+      ]
+    }
+  ],
+  "cross_sell": {
+    "sku_id": "P020",
+    "product": "Saffola Peanut Butter 340 g",
+    "price_inr": 200,
+    "trial_qty": 4,
+    "trial_value_inr": 800,
+    "available": 35,
+    "reason": "Saffola is a stated preferred brand; already sells other Saffola products; Foods is adjacent to what they stock",
+    "score": 5.03
+  },
+  "upsell": {
+    "from_sku": "P002",
+    "from": "Parachute Coconut Oil 200 ml",
+    "to_sku": "P001",
+    "to": "Parachute Coconut Oil 500 ml",
+    "to_price_inr": 176,
+    "available": 178,
+    "saving_per_ml_pct": 16,
+    "margin_per_unit_inr": {
+      "P002": 21,
+      "P001": 44
+    },
+    "reason": "Parachute Coconut Oil 200 ml is short at distributor (10 left); sells 30/month of Parachute Coconut Oil 200 ml; 16% cheaper per ml/g in 500 ml"
+  },
+  "cross_sell_label_check": {
+    "label": "Parachute 200 ml to 500 ml trade-up",
+    "validated_as": "trade_up",
+    "target_skus": [
+      "P001"
+    ]
+  },
+  "guardrails": {
+    "typical_order_value_inr": 16449,
+    "soft_cap_inr": 41122,
+    "hard_cap_inr": 65796,
+    "max_cross_sell_offers": 1,
+    "max_upsell_offers": 1
+  }
+}

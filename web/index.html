@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marico Call Console</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📞%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <strong>AI Sales Telecaller</strong>
+    <span class="muted">Marico General Trade · prototype · simulated calls only</span>
+  </div>
+  <div id="health" class="pills"></div>
+</header>
+
+<main class="layout">
+  <!-- LEFT: who to call, options, call brief -->
+  <section class="panel" id="left">
+    <h2>1 · Retailer</h2>
+    <input id="retailerFilter" type="search" placeholder="Filter: R064, Indore, Tamil, CALL…" autocomplete="off">
+    <select id="retailerSelect" size="9" aria-label="Retailer"></select>
+    <p id="retailerInfo" class="small muted"></p>
+
+    <div class="row">
+      <button id="startBtn" class="primary">📞 Start call</button>
+      <button id="endBtn" class="danger" disabled>Hang up</button>
+    </div>
+
+    <h2>2 · Options</h2>
+    <label class="opt">Speech recognition
+      <select id="sttMode">
+        <option value="browser">Browser (Chrome Web Speech)</option>
+        <option value="whisper">Groq Whisper (auto-detects language)</option>
+        <option value="off">Off - type as retailer</option>
+      </select>
+    </label>
+    <label class="opt">Hindi written as
+      <select id="hindiScript">
+        <option value="devanagari">Devanagari (best for voice)</option>
+        <option value="roman">Hinglish in Latin letters</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="voiceOn" checked> Speak agent replies</label>
+    <label class="check"><input type="checkbox" id="handsFree" checked> Hands-free (listen after each reply)</label>
+    <label class="check"><input type="checkbox" id="bargeIn"> Barge-in (headset only: talking stops the agent)</label>
+
+    <h2>Call brief <span class="muted small">(from data, before the call)</span></h2>
+    <div id="brief" class="small muted">Start a call to see the brief.</div>
+  </section>
+
+  <!-- CENTRE: conversation -->
+  <section class="panel" id="centre">
+    <div class="convhead">
+      <h2>Conversation</h2>
+      <span id="langBadge" class="badge">-</span>
+    </div>
+    <div id="transcript" aria-live="polite"></div>
+    <div id="status" class="status">Idle</div>
+    <div class="composer">
+      <button id="micBtn" class="mic" title="Speak (or stop the agent talking)" disabled>🎤</button>
+      <input id="textInput" type="text" placeholder="…or type what the retailer says and press Enter" disabled>
+      <button id="sendBtn" disabled>Send</button>
+    </div>
+    <p class="small muted" id="hint">Chrome on localhost is needed for the microphone. Typing always works.</p>
+  </section>
+
+  <!-- RIGHT: live state -->
+  <section class="panel" id="right">
+    <h2>Order (live cart)</h2>
+    <table id="cart"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">₹</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td>Total</td><td></td><td class="num" id="cartTotal">0</td></tr></tfoot>
+    </table>
+    <div id="readback" class="small"></div>
+
+    <h2>Outcome &amp; records</h2>
+    <div id="outcome" class="small muted">-</div>
+    <details id="orderBox" hidden><summary>Structured order record (sent to distributor OMS)</summary>
+      <pre id="orderJson"></pre></details>
+
+    <h2>Tool calls (this turn)</h2>
+    <div id="trace" class="small"></div>
+    <div id="latency" class="small muted"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+"""Order state machine: the cart, its validators, and the read-back -> confirm gate.
+
+Hard guarantees enforced here (never by the prompt):
+  * only catalogue SKUs; prices = Distributor_Billing_Price_INR x quantity (computed in code)
+  * quantity is a whole number >= MOQ and <= distributor stock (net of reservations)
+  * out-of-stock SKUs cannot be added
+  * an order can be confirmed only after a read-back of the CURRENT cart version
+    (any change after the read-back makes it stale -> the agent must read back again)
+  * confirmation reserves stock atomically; orders above 4x typical value are held for a human
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+
+from app import config
+from app.catalogue import normalise_quantity
+from app.data_store import DataStore
+from app.recommender import substitutes
+
+NEGATIVE_WORDS = {"nahi", "nahin", "nai", "no", "mat", "ruko", "ruk", "wait", "illa", "illai", "vendam",
+                  "venda", "nako", "cancel", "galat", "wrong", "beda", "vendaam"}
+VALID_SOURCES = {"requested", "replenishment", "cross_sell", "upsell", "substitute"}
+
+
+def is_negative(utterance: str) -> bool:
+    toks = set(re.findall(r"[a-z]+", utterance.lower()))
+    return bool(toks & NEGATIVE_WORDS)
+
+
+@dataclass
+class OrderLine:
+    sku_id: str
+    product: str
+    pack_size: str
+    qty_units: int
+    unit: str
+    unit_price_inr: int
+    line_value_inr: int
+    source: str
+    note: str = ""
+
+
+@dataclass
+class Cart:
+    lines: dict[str, OrderLine] = field(default_factory=dict)
+    version: int = 0
+    readback_version: int | None = None
+
+    @property
+    def total(self) -> int:
+        return sum(line.line_value_inr for line in self.lines.values())
+
+
+class OrderSession:
+    def __init__(self, store: DataStore, retailer_id: str, call_id: str):
+        self.store = store
+        self.retailer = store.retailer(retailer_id)
+        self.call_id = call_id
+        self.cart = Cart()
+        self.confirmed_order: dict | None = None
+        self.retailer_turns = 0          # incremented by the agent each time the retailer speaks
+        self.readback_turn: int | None = None
+
+    @property
+    def distributor_id(self) -> str:
+        return self.retailer["distributor_id"]
+
+    # ----------------------------------------------------------------- mutations
+    def add_or_update_line(self, sku_id: str, quantity: float, unit: str = "piece",
+                           source: str = "requested", pieces_per_box: int | None = None) -> dict:
+        if self.confirmed_order:
+            return {"ok": False, "error": "order_already_confirmed",
+                    "message": "This order is already placed. Start a new call for changes."}
+        product = self.store.product(sku_id)
+        if product is None:
+            return {"ok": False, "error": "unknown_sku",
+                    "message": f"{sku_id} is not in the catalogue. Use search_products first."}
+        norm = normalise_quantity(product, quantity, unit, pieces_per_box)
+        if not norm["ok"]:
+            return {"ok": False, "error": "needs_clarification", **norm}
+        units = norm["units"]
+        if units < product.moq:
+            return {"ok": False, "error": "below_moq", "message": f"Minimum order is {product.moq}."}
+        available = self.store.available(self.distributor_id, product.sku_id)
+        if available == 0:
+            return {"ok": False, "error": "out_of_stock",
+                    "message": f"{product.label} is out of stock at the distributor. Do not add it. "
+                               "Offer one alternative if relevant, without pressure.",
+                    "alternatives": substitutes(self.store, self.distributor_id, product.sku_id)}
+        if units > available:
+            out = {"ok": False, "error": "exceeds_stock", "available": available, "requested": units,
+                   "message": f"Only {available} pieces of {product.label} are available. Tell the retailer and "
+                              f"ask whether to take {available} now."}
+            if norm.get("pieces_per_box"):          # the order was in boxes: give box numbers, computed here
+                ppb = norm["pieces_per_box"]
+                out["pieces_per_box"] = ppb
+                out["available_full_boxes"] = available // ppb
+                out["message"] = (f"Only {available} pieces of {product.label} are available = "
+                                  f"{available // ppb} full boxes of {ppb}. Use these numbers exactly; ask whether "
+                                  f"to send {available // ppb} boxes ({available // ppb * ppb} pieces) now.")
+            return out
+        src = source if source in VALID_SOURCES else "requested"
+        self.cart.lines[product.sku_id] = OrderLine(
+            sku_id=product.sku_id, product=product.name, pack_size=product.pack_size, qty_units=units,
+            unit=product.selling_unit, unit_price_inr=product.price, line_value_inr=units * product.price,
+            source=src, note=norm.get("note", ""))
+        self.cart.version += 1
+        return {"ok": True, "line": asdict(self.cart.lines[product.sku_id]), "note": norm.get("note", ""),
+                "cart_total_inr": self.cart.total, "lines_in_cart": len(self.cart.lines)}
+
+    def remove_line(self, sku_id: str) -> dict:
+        sku = str(sku_id).strip().upper()
+        if sku not in self.cart.lines:
+            return {"ok": False, "error": "not_in_cart", "message": f"{sku} is not in the order."}
+        del self.cart.lines[sku]
+        self.cart.version += 1
+        return {"ok": True, "cart_total_inr": self.cart.total, "lines_in_cart": len(self.cart.lines)}
+
+    # ----------------------------------------------------------------- read-back & confirm
+    def summary(self, mark_readback: bool = True) -> dict:
+        lines = [asdict(line) for line in self.cart.lines.values()]
+        if mark_readback and lines:
+            self.cart.readback_version = self.cart.version
+            self.readback_turn = self.retailer_turns
+        tov = self.retailer["typical_order_value_inr"]
+        total = self.cart.total
+        result = {
+            "ok": True, "lines": [{k: x[k] for k in ("sku_id", "product", "pack_size", "qty_units",
+                                                     "unit_price_inr", "line_value_inr")} for x in lines],
+            "total_inr": total, "readback_version": self.cart.readback_version,
+            "instruction": "Read back EVERY line (product, pack, quantity) and the total, then ask for a clear yes.",
+        }
+        if not lines:
+            result["instruction"] = "The order is empty. Nothing to read back."
+        elif total > tov * config.HARD_CAP_MULTIPLIER:
+            result["value_flag"] = "HOLD_FOR_HUMAN_VERIFICATION"
+            result["instruction"] += (" The total is unusually high versus this shop's typical order; tell the "
+                                      "retailer a sales colleague will verify before dispatch.")
+        elif total > tov * config.SOFT_CAP_MULTIPLIER:
+            result["value_flag"] = "RECONFIRM_VALUE"
+            result["instruction"] += " Mention the total clearly - it is much higher than this shop's usual order."
+        return result
+
+    def confirm(self, retailer_utterance: str) -> dict:
+        if self.confirmed_order:
+            return {"ok": True, "already_confirmed": True, "order_id": self.confirmed_order["order_id"]}
+        if not self.cart.lines:
+            return {"ok": False, "error": "empty_order", "message": "Nothing to confirm."}
+        if self.cart.readback_version != self.cart.version:
+            return {"ok": False, "error": "readback_required",
+                    "message": "The order changed (or was never read back). Call get_order_summary, read back "
+                               "the full order and ask for confirmation again."}
+        if self.readback_turn is not None and self.retailer_turns <= self.readback_turn:
+            return {"ok": False, "error": "await_retailer_answer",
+                    "message": "Read the order back to the retailer and wait for their answer before confirming."}
+        if not retailer_utterance or is_negative(retailer_utterance):
+            return {"ok": False, "error": "no_explicit_yes",
+                    "message": "Retailer did not clearly confirm. Ask again or make the requested change."}
+
+        quantities = {sku: line.qty_units for sku, line in self.cart.lines.items()}
+        ok, short = self.store.reserve(self.distributor_id, quantities)
+        if not ok:
+            return {"ok": False, "error": "stock_changed", "available_now": short,
+                    "message": "Stock changed during the call. Tell the retailer the available quantities and "
+                               "update the order."}
+
+        now = datetime.now().astimezone()
+        rid = self.retailer["retailer_id"]
+        seq = len(list(config.ORDERS_DIR.glob(f"ORD-{config.SIM_DATE:%Y%m%d}-{rid}-*.json"))) + 1
+        order_id = f"ORD-{config.SIM_DATE:%Y%m%d}-{rid}-{seq:04d}"
+        hold = self.cart.total > self.retailer["typical_order_value_inr"] * config.HARD_CAP_MULTIPLIER
+        self.confirmed_order = {
+            "order_id": order_id,
+            "idempotency_key": f"{self.call_id}-{order_id}",
+            "call_id": self.call_id,
+            "created_at": now.isoformat(timespec="seconds"),
+            "channel": "AI_TELECALL",
+            "retailer_id": rid, "retailer_name": self.retailer["name"],
+            "distributor_id": self.distributor_id,
+            "lines": [{**asdict(line), "stock_at_confirm": self.store.available(self.distributor_id, sku) + line.qty_units}
+                      for sku, line in self.cart.lines.items()],
+            "total_value_inr": self.cart.total,
+            "pricing_basis": "Distributor_Billing_Price_INR",
+            "confirmation": {
+                "status": "PENDING_HUMAN_VERIFICATION" if hold else "CONFIRMED",
+                "method": "verbal_after_full_readback",
+                "readback_version": self.cart.readback_version,
+                "retailer_utterance": retailer_utterance,
+                "confirmed_at": now.isoformat(timespec="seconds"),
+            },
+        }
+        return {"ok": True, "order": self.confirmed_order, "hold_for_review": hold}

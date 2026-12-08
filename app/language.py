@@ -1,0 +1,225 @@
+"""Language support: fixed lines per language, speech locales, and detection of a mid-call language switch.
+
+Design (explainable in Round 2):
+  * The LLM handles nuance; CODE handles the unambiguous signals. If the retailer asks for a language
+    ("English mein baat karo") or clearly speaks another one (a different Indian script, or a full English
+    sentence with no Hindi words), the session language is switched in code before the LLM runs.
+    Everything weaker is left to the LLM, which can call set_language itself.
+  * Fixed lines (greeting, holding, closing) are templated so the opener plays instantly and never
+    depends on an LLM call. Regional lines should be reviewed by a native speaker before a pilot.
+"""
+from __future__ import annotations
+
+import re
+
+# ----------------------------------------------------------------------------- fixed lines
+GREETINGS: dict[str, str | dict[str, str]] = {
+    "Hindi": {
+        "roman": "Namaste ji! Main {agent}, Marico ki taraf se digital sales assistant bol raha hoon. "
+                 "Kya {shop} se baat ho rahi hai?",
+        "devanagari": "नमस्ते जी! मैं {agent}, Marico की तरफ़ से डिजिटल सेल्स असिस्टेंट बोल रहा हूँ। "
+                      "क्या {shop} से बात हो रही है?",
+    },
+    "English": "Hello! This is {agent}, a digital sales assistant calling on behalf of Marico. "
+               "Am I speaking with {shop}?",
+    "Tamil": "வணக்கம்! நான் {agent}, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது {shop} தானா?",
+    "Marathi": "नमस्कार! मी {agent}, Marico तर्फे डिजिटल सेल्स असिस्टंट बोलतोय. {shop} शी बोलतोय का?",
+    "Gujarati": "નમસ્તે! હું {agent}, Marico તરફથી ડિજિટલ સેલ્સ આસિસ્ટન્ટ બોલું છું. શું {shop} સાથે વાત થઈ રહી છે?",
+    "Telugu": "నమస్కారం! నేను {agent}, Marico తరఫున డిజిటల్ సేల్స్ అసిస్టెంట్‌ని. ఇది {shop} నా?",
+    "Kannada": "ನಮಸ್ಕಾರ! ನಾನು {agent}, Marico ಪರವಾಗಿ ಡಿಜಿಟಲ್ ಸೇಲ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್. ಇದು {shop} ಅಲ್ಲವೇ?",
+    "Malayalam": "നമസ്കാരം! ഞാൻ {agent}, Marico-യുടെ ഡിജിറ്റൽ സെയിൽസ് അസിസ്റ്റന്റ് ആണ്. ഇത് {shop} ആണോ?",
+    "Bengali": "নমস্কার! আমি {agent}, Marico-র পক্ষ থেকে ডিজিটাল সেলস অ্যাসিস্ট্যান্ট বলছি। এটা কি {shop}?",
+    "Odia": "ନମସ୍କାର! ମୁଁ {agent}, Marico ତରଫରୁ ଡିଜିଟାଲ ସେଲ୍ସ ଆସିଷ୍ଟାଣ୍ଟ କହୁଛି। ଏହା କ'ଣ {shop}?",
+    "Assamese": "নমস্কাৰ! মই {agent}, Marico-ৰ তৰফৰ পৰা ডিজিটেল ছেলছ এছিষ্টেণ্ট কৈছোঁ। এইটো {shop} নেকি?",
+}
+HOLDING_LINE = {
+    "Hindi": {"roman": "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+              "devanagari": "एक सेकंड जी, लाइन थोड़ी स्लो है। क्या आप दोबारा बोलेंगे?"},
+    "English": "Sorry, one second please - could you repeat that?",
+    "Tamil": "ஒரு நிமிடம், மீண்டும் சொல்ல முடியுமா?",
+    "Marathi": "एक सेकंद, कृपया पुन्हा सांगाल का?",
+    "Gujarati": "એક સેકન્ડ, કૃપા કરીને ફરી કહેશો?",
+    "Telugu": "ఒక్క క్షణం, దయచేసి మళ్ళీ చెప్పగలరా?",
+    "Kannada": "ಒಂದು ಕ್ಷಣ, ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಹೇಳುತ್ತೀರಾ?",
+    "Malayalam": "ഒരു നിമിഷം, ദയവായി ഒന്നുകൂടി പറയാമോ?",
+    "Bengali": "এক সেকেন্ড, আবার একটু বলবেন?",
+    "Odia": "ଗୋଟିଏ ମିନିଟ୍, ଦୟାକରି ପୁଣି କହିବେ କି?",
+    "Assamese": "এক চেকেণ্ড, অনুগ্ৰহ কৰি আকৌ এবাৰ ক'বনে?",
+}
+CLOSING_LINE = {
+    "Hindi": {"roman": "Dhanyavaad ji, aapka din shubh ho!", "devanagari": "धन्यवाद जी, आपका दिन शुभ हो!"},
+    "English": "Thank you, have a good day!",
+    "Tamil": "நன்றி, நல்ல நாள்!",
+    "Marathi": "धन्यवाद, तुमचा दिवस छान जावो!",
+    "Gujarati": "આભાર, તમારો દિવસ શુભ રહે!",
+    "Telugu": "ధన్యవాదాలు, మీ రోజు శుభంగా ఉండాలి!",
+    "Kannada": "ಧನ್ಯವಾದಗಳು, ನಿಮ್ಮ ದಿನ ಶುಭವಾಗಲಿ!",
+    "Malayalam": "നന്ദി, നല്ലൊരു ദിവസം ആശംസിക്കുന്നു!",
+    "Bengali": "ধন্যবাদ, আপনার দিন ভালো কাটুক!",
+    "Odia": "ଧନ୍ୟବାଦ, ଆପଣଙ୍କ ଦିନ ଶୁଭ ହେଉ!",
+    "Assamese": "ধন্যবাদ, আপোনাৰ দিনটো ভাল হওক!",
+}
+ORDER_DONE_LINE = {   # used only if the LLM fails AFTER the order was placed
+    "Hindi": {"roman": "Aapka order number {ref} confirm ho gaya hai ji. Dhanyavaad!",
+              "devanagari": "आपका ऑर्डर नंबर {ref} कन्फ़र्म हो गया है जी। धन्यवाद!"},
+    "English": "Your order number {ref} is confirmed. Thank you!",
+    "Tamil": "உங்கள் ஆர்டர் எண் {ref} உறுதி செய்யப்பட்டது. நன்றி!",
+}
+
+CONFIRM_ASK_LINE = {  # used when the model claimed an order it never placed (see agent.claims_order_placed)
+    "Hindi": {"roman": "Ek baar pakka kar loon ji - kya main yeh order abhi place kar doon?",
+              "devanagari": "एक बार पक्का कर लूँ जी - क्या मैं यह ऑर्डर अभी प्लेस कर दूँ?"},
+    "English": "Just to be sure - shall I place this order now?",
+    "Tamil": "உறுதி செய்ய - இந்த ஆர்டரை இப்போது போடலாமா?",
+}
+REPROMPT_LINE = {     # first silence: said by code, no LLM call
+    "Hindi": {"roman": "Hello ji, kya aap mujhe sun pa rahe hain?", "devanagari": "हैलो जी, क्या आप मुझे सुन पा रहे हैं?"},
+    "English": "Hello, can you hear me?",
+    "Tamil": "ஹலோ, நான் பேசுவது கேட்கிறதா?",
+}
+NO_RESPONSE_END_LINE = {  # second silence in a row: call ends, a retry is scheduled
+    "Hindi": {"roman": "Lagta hai abhi baat nahi ho pa rahi. Main thodi der baad call karta hoon. Dhanyavaad ji!",
+              "devanagari": "लगता है अभी बात नहीं हो पा रही। मैं थोड़ी देर बाद कॉल करता हूँ। धन्यवाद जी!"},
+    "English": "I can't hear you right now, so I'll call back a little later. Thank you!",
+    "Tamil": "இப்போது கேட்க முடியவில்லை, சிறிது நேரத்தில் மீண்டும் அழைக்கிறேன். நன்றி!",
+}
+
+# A reply telling the retailer the order is placed / giving an order number. The agent checks this only while a
+# cart is waiting and NO order exists, so "callback confirm kar diya" on an empty cart is never matched.
+_ORDER = r"(order|ऑर्डर|ஆர்டர்)"
+_DONE = (r"(placed|confirmed|confirm\w*\s+(ho\s+gay[ai]|kar\s+di(ya)?\b|ho\s+chuka)|place\w*\s+(ho\s+gay[ai]|kar\s+di(ya)?\b)"
+         r"|book\w*\s+(ho\s+gay[ai]|kar\s+di(ya)?\b)|capture\w*\s+(ho\s+gay[ai]|kar\s+li(ya)?\b)"
+         r"|(कन्फर्म|प्लेस|बुक)\s+(हो\s+गया|हो\s+गई|कर\s+दिया)|உறுதி\s*செய்யப்பட்டது|போடப்பட்டது)")
+ORDER_CLAIM_PATTERNS = [
+    rf"{_ORDER}\s*(number|no\.?|id|ref(erence)?|नंबर|எண்)",       # "order number 0001", "ऑर्डर नंबर"
+    rf"{_ORDER}.{{0,40}}?{_DONE}",                                # "aapka order confirm ho gaya", "Order confirmed!"
+    r"\b(has|have)\s+been\s+(placed|confirmed)\b",
+    r"\b[A-Z]{2,5}-\d{4,}",                                       # an invented reference like "MO-20231120-001"
+]
+
+
+_NOT_YET = re.compile(r"\b(before|once|after|will|shall|can|could|should|would|to be|if|when|kya|agar|jab)\b",
+                      re.IGNORECASE)
+
+
+def claims_order_placed(text: str) -> bool:
+    """True if the text tells the retailer an order exists ("order confirmed", "order number 0001").
+    Future/conditional phrasing ("once your order is confirmed", "kya order confirm kar doon") is ignored."""
+    text = text or ""
+    for p in ORDER_CLAIM_PATTERNS:
+        for m in re.finditer(p, text, flags=re.IGNORECASE):
+            context = text[max(0, m.start() - 20):m.end()]
+            if not _NOT_YET.search(context):
+                return True
+    return False
+
+
+# BCP-47 locales for browser speech recognition / synthesis (and Whisper language hints)
+LOCALES = {"Hindi": "hi-IN", "English": "en-IN", "Tamil": "ta-IN", "Telugu": "te-IN", "Kannada": "kn-IN",
+           "Malayalam": "ml-IN", "Marathi": "mr-IN", "Gujarati": "gu-IN", "Bengali": "bn-IN", "Odia": "or-IN",
+           "Assamese": "as-IN"}
+WHISPER_CODES = {"Hindi": "hi", "English": "en", "Tamil": "ta", "Telugu": "te", "Kannada": "kn", "Malayalam": "ml",
+                 "Marathi": "mr", "Gujarati": "gu", "Bengali": "bn", "Odia": "or", "Assamese": "as"}
+LANGUAGES = list(LOCALES)
+
+
+def line(table: dict, language: str, script: str = "roman", **fmt) -> str:
+    """Fixed line in `language`; Hindi entries may hold {"roman", "devanagari"} variants (voice calls use Devanagari)."""
+    text = table.get(language) or table["English"]
+    if isinstance(text, dict):
+        text = text.get(script) or text["roman"]
+    return text.format(**fmt) if fmt else text
+
+
+def greeting(language: str, hindi_script: str, **fmt) -> str | None:
+    template = GREETINGS.get(language)
+    if isinstance(template, dict):
+        template = template.get(hindi_script, template["roman"])
+    return template.format(**fmt) if template else None
+
+
+# ----------------------------------------------------------------------------- detection
+_SCRIPT_RANGES = [  # (start, end, script)
+    (0x0900, 0x097F, "devanagari"), (0x0980, 0x09FF, "bengali"), (0x0A80, 0x0AFF, "gujarati"),
+    (0x0B00, 0x0B7F, "odia"), (0x0B80, 0x0BFF, "tamil"), (0x0C00, 0x0C7F, "telugu"),
+    (0x0C80, 0x0CFF, "kannada"), (0x0D00, 0x0D7F, "malayalam"),
+]
+_SCRIPT_TO_LANGUAGE = {"gujarati": "Gujarati", "odia": "Odia", "tamil": "Tamil", "telugu": "Telugu",
+                       "kannada": "Kannada", "malayalam": "Malayalam"}
+
+# explicit requests: "English mein", "in English", "speak Hindi", "Tamil-la pesunga"
+_REQUEST_WORDS = {"English": ("english", "angrezi", "angreji", "ingrezi"), "Hindi": ("hindi",),
+                  "Tamil": ("tamil",), "Telugu": ("telugu",), "Kannada": ("kannada",), "Malayalam": ("malayalam",),
+                  "Marathi": ("marathi",), "Gujarati": ("gujarati",), "Bengali": ("bengali", "bangla"),
+                  "Odia": ("odia", "oriya"), "Assamese": ("assamese",)}
+_REQUEST_CUES = re.compile(r"\b(in|mein|me|mai|main|speak|talk|baat|bolo|boliye|continue|language|bhasha|la|lo)\b")
+# Chrome's hi-IN recogniser often writes English words in Devanagari ("इंग्लिश में बात करो")
+_NATIVE_REQUEST_WORDS = {"English": ("इंग्लिश", "अंग्रेजी", "अंग्रेज़ी", "इंगलिश"), "Hindi": ("हिंदी", "हिन्दी")}
+_NATIVE_CUES = ("में", "मे ", "बात", "बोल")
+
+# Function words only (product/commerce words like order, stock, pieces are used in Hinglish too)
+_ENGLISH = {"the", "is", "are", "please", "can", "could", "would", "we", "i", "you", "want", "need", "send",
+            "yes", "okay", "ok", "that", "that's", "thats", "all", "how", "much", "what", "will", "my", "your",
+            "it", "this", "don't", "dont", "have", "has", "give", "me", "thanks", "thank", "sure", "let's", "lets",
+            "of", "for", "and", "but", "not", "any", "anything", "else", "just", "right", "now", "today", "also",
+            "with", "be", "am", "was", "were", "there", "here", "go", "ahead", "fine", "good", "nothing"}
+_HINGLISH = {"hai", "haan", "han", "nahi", "nahin", "nai", "ji", "kar", "karo", "kardo", "bhej", "bhejo", "bhejna",
+             "ke", "ka", "ki", "mein", "hoon", "hu", "theek", "thik", "kitna", "kitne", "aur", "bhi", "wala", "wali",
+             "dijiye", "chahiye", "rehne", "abhi", "kal", "baje", "kya", "mat", "accha", "achha", "acha", "hain",
+             "se", "toh", "liya", "dena", "batao", "boliye", "bolo", "kijiye", "haa", "nako", "pahije", "dyaa"}
+
+
+def _script_counts(text: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for ch in text:
+        cp = ord(ch)
+        for start, end, script in _SCRIPT_RANGES:
+            if start <= cp <= end:
+                counts[script] = counts.get(script, 0) + 1
+                break
+        else:
+            if ch.isascii() and ch.isalpha():
+                counts["latin"] = counts.get("latin", 0) + 1
+    return counts
+
+
+def detect_switch(text: str, current: str, home: str) -> str | None:
+    """Return the language to switch to, or None when there is no clear signal.
+
+    current = the session's language now; home = the retailer's preferred language from the data.
+    """
+    clean = re.sub(r"\[[^\]]*\]", " ", text or "").strip()        # drop tags like [low confidence]
+    if not clean:
+        return None
+    low = clean.lower()
+
+    # 1. explicit request, e.g. "English mein baat karo", "can we continue in English"
+    for lang, words in _REQUEST_WORDS.items():
+        if any(re.search(rf"\b{w}\b", low) for w in words) and _REQUEST_CUES.search(low):
+            return lang if lang != current else None
+    for lang, words in _NATIVE_REQUEST_WORDS.items():
+        if any(w in clean for w in words) and any(c in clean for c in _NATIVE_CUES):
+            return lang if lang != current else None
+
+    # 2. a different Indian script
+    counts = _script_counts(clean)
+    indic = {k: v for k, v in counts.items() if k != "latin"}
+    if indic and sum(indic.values()) >= counts.get("latin", 0):
+        script = max(indic, key=indic.get)
+        if script == "devanagari":
+            lang = home if home in ("Marathi", "Hindi") else "Hindi"
+        elif script == "bengali":
+            lang = home if home in ("Bengali", "Assamese") else "Bengali"
+        else:
+            lang = _SCRIPT_TO_LANGUAGE[script]
+        return lang if lang != current else None
+
+    # 3. Latin script: full English sentence vs. romanised Hindi
+    tokens = re.findall(r"[a-z']+", low)
+    eng = sum(t in _ENGLISH for t in tokens)
+    hing = sum(t in _HINGLISH for t in tokens)
+    if current != "English" and len(tokens) >= 4 and eng >= 3 and hing == 0:
+        return "English"
+    if current == "English" and home == "Hindi" and hing >= 2 and eng == 0:
+        return "Hindi"
+    return None

@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,reason,urgency,sla_hours,details
+ESC-c9cf28,2026-12-08T19:10:40+05:30,CALL-3701125d,R064,Mahalaxmi Agency,complaint,normal,4,wrong_product: Received Nihar instead of Parachute in previous order

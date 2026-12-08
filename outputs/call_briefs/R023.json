@@ -1,0 +1,150 @@
+{
+  "retailer": {
+    "retailer_id": "R023",
+    "name": "Patel Agency",
+    "city": "Delhi",
+    "language": "Hindi",
+    "outlet_type": "General Store",
+    "segment": "Low",
+    "distributor_id": "D003",
+    "calling_window": "12:00-14:00",
+    "purchase_frequency_days": 25,
+    "typical_order_value_inr": 3227,
+    "preferred_brands": [
+      "Livon",
+      "Saffola"
+    ]
+  },
+  "as_of": "2026-11-20",
+  "days_since_last_order_any_sku": 8,
+  "replenish": [
+    {
+      "sku_id": "P007",
+      "product": "Saffola Gold 5 litre",
+      "price_inr": 820,
+      "last_qty": 5,
+      "prev_qty": 6,
+      "avg_monthly_qty": 7,
+      "days_since_last_order": 38,
+      "trend": "down",
+      "need_ratio": 1.77,
+      "suggested_qty": 7,
+      "distributor_stock": 15,
+      "stock_status": "Low stock",
+      "talking_point": "last order 5 was below usual 7"
+    },
+    {
+      "sku_id": "P004",
+      "product": "Parachute Advansed Jasmine 200 ml",
+      "price_inr": 96,
+      "last_qty": 5,
+      "prev_qty": 6,
+      "avg_monthly_qty": 8,
+      "days_since_last_order": 31,
+      "trend": "down",
+      "need_ratio": 1.65,
+      "suggested_qty": 8,
+      "distributor_stock": 17,
+      "stock_status": "Available",
+      "talking_point": "last order 5 was below usual 8"
+    },
+    {
+      "sku_id": "P014",
+      "product": "Set Wet Hair Gel 250 g",
+      "price_inr": 100,
+      "last_qty": 4,
+      "prev_qty": 6,
+      "avg_monthly_qty": 5,
+      "days_since_last_order": 28,
+      "trend": "down",
+      "need_ratio": 1.17,
+      "suggested_qty": 5,
+      "distributor_stock": 100,
+      "stock_status": "Available",
+      "talking_point": ""
+    },
+    {
+      "sku_id": "P005",
+      "product": "Parachute Advansed Aloe Vera 200 ml",
+      "price_inr": 100,
+      "last_qty": 4,
+      "prev_qty": 6,
+      "avg_monthly_qty": 7,
+      "days_since_last_order": 18,
+      "trend": "down",
+      "need_ratio": 1.05,
+      "suggested_qty": 7,
+      "distributor_stock": 27,
+      "stock_status": "Available",
+      "talking_point": "last order 4 was below usual 7"
+    }
+  ],
+  "other_history": [
+    {
+      "sku_id": "P018",
+      "product": "Nihar Naturals Coconut Oil 500 ml",
+      "last_qty": 10,
+      "avg_monthly_qty": 9,
+      "distributor_stock": 36
+    },
+    {
+      "sku_id": "P002",
+      "product": "Parachute Coconut Oil 200 ml",
+      "last_qty": 3,
+      "avg_monthly_qty": 3,
+      "distributor_stock": 134
+    },
+    {
+      "sku_id": "P003",
+      "product": "Parachute Coconut Oil 1 litre",
+      "last_qty": 6,
+      "avg_monthly_qty": 5,
+      "distributor_stock": 85
+    },
+    {
+      "sku_id": "P001",
+      "product": "Parachute Coconut Oil 500 ml",
+      "last_qty": 1,
+      "avg_monthly_qty": 2,
+      "distributor_stock": 11
+    },
+    {
+      "sku_id": "P006",
+      "product": "Saffola Gold 1 litre",
+      "last_qty": 9,
+      "avg_monthly_qty": 9,
+      "distributor_stock": 167
+    },
+    {
+      "sku_id": "P016",
+      "product": "Parachute Hair Cream 100 g",
+      "last_qty": 2,
+      "avg_monthly_qty": 2,
+      "distributor_stock": 64
+    }
+  ],
+  "unavailable_history_skus": [],
+  "cross_sell": {
+    "sku_id": "P011",
+    "product": "Saffola Masala Oats 40 g",
+    "price_inr": 16,
+    "trial_qty": 12,
+    "trial_value_inr": 192,
+    "available": 49,
+    "reason": "Saffola is a stated preferred brand; already sells other Saffola products; Foods is adjacent to what they stock",
+    "score": 5.14
+  },
+  "upsell": null,
+  "cross_sell_label_check": {
+    "label": "Parachute 200 ml to 500 ml trade-up",
+    "validated_as": "replenish (already buys 500 ml)",
+    "target_skus": []
+  },
+  "guardrails": {
+    "typical_order_value_inr": 3227,
+    "soft_cap_inr": 8068,
+    "hard_cap_inr": 12908,
+    "max_cross_sell_offers": 1,
+    "max_upsell_offers": 1
+  }
+}

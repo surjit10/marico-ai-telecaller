@@ -1,0 +1,13 @@
+{"ts": 1796737214.8249676, "event": "call_start", "retailer_id": "R064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796737214.8251085, "event": "agent", "text": "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796737214.8253133, "event": "retailer", "text": "Haan ji", "stt_confidence": null}
+{"ts": 1796737215.3767114, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 551, "usage": {"input_tokens": 1324, "output_tokens": 39}, "tool_calls": ["verify_identity"]}
+{"ts": 1796737215.3798666, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes, then discuss the top replenish items (last order, suggested_qty) and ask about current stock."}, "ms": 0}
+{"ts": 1796737215.4506664, "event": "llm_fallback", "from": "groq:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kp6n3z"}
+{"ts": 1796737215.9563313, "event": "llm", "provider": "groq", "model": "qwen/qwen3.8-27b", "latency_ms": 505, "usage": {"input_tokens": 3449, "output_tokens": 21}, "tool_calls": []}
+{"ts": 1796737215.958935, "event": "agent", "text": "Shukriya ji! Kya main 2 minute ka time le sakta hoon?", "latency_ms": 1133}
+{"ts": 1796737218.9595053, "event": "retailer", "text": "Parachute 200 ml 10 bhej do", "stt_confidence": null}
+{"ts": 1796737219.0262663, "event": "llm_fallback", "from": "groq:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kp6n3z"}
+{"ts": 1796737219.3402982, "event": "llm_fallback", "from": "groq:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796737230.509536, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 11165, "usage": {"input_tokens": 3190, "output_tokens": 40}, "tool_calls": []}
+{"ts": 1796737230.5124922, "event": "agent", "text": "Ji, Parachute Coconut Oil 200 ml abhi stock mein nahi hai, kya iske badle Nihar Naturals Coconut Oil 200 ml bhej doon ji?", "latency_ms": 11550}

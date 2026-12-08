@@ -1,0 +1,189 @@
+"""FastAPI server: the voice Call Console, the call API and the mock distributor OMS endpoint.
+
+Run:  .venv/bin/uvicorn app.server:app --port 8000      then open http://localhost:8000 in Chrome.
+
+Voice loop (prototype, turn-based and hands-free): the browser recognises speech (Web Speech API, or an
+audio clip sent to /api/stt for Groq Whisper), posts the text to /api/turn, and speaks the reply with
+speechSynthesis. All business rules stay in the same Agent/tools used by the tests and the CLI.
+Endpoints are plain `def` so FastAPI runs them in a thread pool (the agent and LLM SDKs are blocking).
+"""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from collections import OrderedDict
+from functools import lru_cache
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from app import config, oms_mock
+from app.agent import Agent, AgentTurn
+from app.data_store import get_store
+from app.language import LANGUAGES, LOCALES
+from app.llm import LLMError
+from app.recommender import compact_brief_for_llm
+from app.voice import stt
+
+WEB_DIR = config.BASE_DIR / "web"
+MAX_SESSIONS = 50
+
+app = FastAPI(title="Marico AI Sales Telecaller", version="1.0")
+app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
+
+
+class _Call:
+    def __init__(self, agent: Agent):
+        self.agent = agent
+        self.lock = threading.Lock()      # one turn at a time per call (barge-in can double-post)
+        self.created = time.time()
+
+
+_calls: OrderedDict[str, _Call] = OrderedDict()
+_calls_lock = threading.Lock()
+
+
+def _get_call(call_id: str) -> _Call:
+    with _calls_lock:
+        call = _calls.get(call_id)
+    if not call:
+        raise HTTPException(404, f"Unknown call {call_id}. Start a new call.")
+    return call
+
+
+def _turn_json(agent: Agent, turn: AgentTurn) -> dict:
+    lang = agent.session.language
+    return {"call_id": agent.session.call_id, "text": turn.text, "ended": turn.ended, "error": turn.error,
+            "latency_ms": turn.latency_ms, "usage": turn.usage, "tool_trace": turn.tool_trace,
+            "state": turn.state or agent.session.snapshot(), "language": lang, "locale": LOCALES.get(lang, "en-IN"),
+            "order": agent.session.order.confirmed_order}
+
+
+@lru_cache(maxsize=1)
+def _call_plan() -> dict[str, dict]:
+    from app.planner import build_call_plan
+    return {row["retailer_id"]: row for row in build_call_plan(get_store())}
+
+
+# ----------------------------------------------------------------------------- pages & config
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/api/health")
+def health() -> dict:
+    return {"ok": True, "sim_date": config.SIM_DATE.isoformat(), "llm_provider": config.LLM_PROVIDER,
+            "llm_key_set": bool({"groq": config.GROQ_API_KEY, "gemini": config.GEMINI_API_KEY,
+                                 "anthropic": config.ANTHROPIC_API_KEY}.get(config.LLM_PROVIDER)),
+            "whisper_stt": stt.available(), "active_calls": len(_calls)}
+
+
+@app.get("/api/config")
+def ui_config() -> dict:
+    return {"languages": LANGUAGES, "locales": LOCALES, "whisper_stt": stt.available(),
+            "agent_name": config.AGENT_NAME, "sim_date": config.SIM_DATE.isoformat(),
+            "default_hindi_script": "devanagari"}
+
+
+@app.get("/api/retailers")
+def retailers() -> list[dict]:
+    store, plan = get_store(), _call_plan()
+    out = []
+    for rid, r in store.retailers.items():
+        p = plan.get(rid, {})
+        out.append({"retailer_id": rid, "name": r["name"], "city": r["city"], "language": r["language"],
+                    "distributor_id": r["distributor_id"], "calling_window": r["calling_window"],
+                    "dnc": store.is_dnc(rid), "plan_status": p.get("status"), "priority": p.get("priority"),
+                    "call_sequence": p.get("call_sequence"), "reasons": p.get("reasons", "")})
+    out.sort(key=lambda x: (x["call_sequence"] is None, x["call_sequence"] or 0, x["retailer_id"]))
+    return out
+
+
+# ----------------------------------------------------------------------------- calls
+class StartRequest(BaseModel):
+    retailer_id: str
+    hindi_script: str = Field("devanagari", pattern="^(roman|devanagari)$")
+
+
+class TurnRequest(BaseModel):
+    call_id: str
+    text: str = ""
+    confidence: float | None = Field(None, ge=0, le=1)
+
+
+@app.post("/api/call/start")
+def start_call(req: StartRequest) -> dict:
+    rid = req.retailer_id.strip().upper()
+    store = get_store()
+    if rid not in store.retailers:
+        raise HTTPException(404, f"Unknown retailer {rid}")
+    try:
+        agent = Agent(rid, hindi_script=req.hindi_script)
+    except LLMError as exc:
+        raise HTTPException(503, f"LLM not configured: {exc}") from exc
+    turn = agent.start()
+    with _calls_lock:
+        _calls[agent.session.call_id] = _Call(agent)
+        while len(_calls) > MAX_SESSIONS:
+            _calls.popitem(last=False)
+    out = _turn_json(agent, turn)
+    out["retailer"] = {k: agent.session.retailer[k] for k in ("retailer_id", "name", "city", "language",
+                                                             "distributor_id", "calling_window", "segment")}
+    out["brief"] = compact_brief_for_llm(agent.session.brief)
+    out["plan"] = _call_plan().get(rid)
+    return out
+
+
+@app.post("/api/turn")
+def turn(req: TurnRequest) -> dict:
+    call = _get_call(req.call_id)
+    with call.lock:
+        try:
+            result = call.agent.respond(req.text, stt_confidence=req.confidence)
+        except LLMError as exc:                       # auth/config problems surface to the operator
+            raise HTTPException(503, str(exc)) from exc
+        return _turn_json(call.agent, result)
+
+
+@app.post("/api/call/{call_id}/hangup")
+def hangup(call_id: str) -> dict:
+    call = _get_call(call_id)
+    with call.lock:
+        snap = call.agent.hangup()
+    return {"state": snap, "order": call.agent.session.order.confirmed_order}
+
+
+@app.get("/api/call/{call_id}/state")
+def call_state(call_id: str) -> dict:
+    agent = _get_call(call_id).agent
+    return {"state": agent.session.snapshot(), "order": agent.session.order.confirmed_order,
+            "totals": agent.totals, "language": agent.session.language}
+
+
+@app.post("/api/stt")
+def speech_to_text(audio: UploadFile = File(...), language_hint: str = Form("")) -> dict:
+    """Groq Whisper. Send no hint to let Whisper detect the language (useful for language switching)."""
+    try:
+        return stt.transcribe(audio.file.read(), audio.filename or "turn.webm", language_hint or None)
+    except stt.STTError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+
+# ----------------------------------------------------------------------------- mock distributor OMS
+@app.post("/oms/orders")
+def oms_submit(order: dict) -> JSONResponse:
+    """Integration contract for a distributor OMS: idempotent on idempotency_key (201 new, 200 duplicate)."""
+    res = oms_mock.submit_order(order)
+    return JSONResponse(res, status_code=res.get("http_status", 200))
+
+
+@app.get("/api/orders/{order_id}")
+def get_order(order_id: str) -> dict:
+    path = config.ORDERS_DIR / f"{order_id}.json"
+    if "/" in order_id or ".." in order_id or not path.exists():
+        raise HTTPException(404, "Order not found")
+    return json.loads(path.read_text(encoding="utf-8"))

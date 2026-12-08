@@ -1,0 +1,181 @@
+{
+  "retailer": {
+    "retailer_id": "R064",
+    "name": "Mahalaxmi Agency",
+    "city": "Indore",
+    "language": "Hindi",
+    "outlet_type": "Kirana",
+    "segment": "Medium",
+    "distributor_id": "D007",
+    "calling_window": "10:00-12:00",
+    "purchase_frequency_days": 15,
+    "typical_order_value_inr": 6267,
+    "preferred_brands": [
+      "Livon",
+      "Nihar",
+      "Set Wet",
+      "Parachute"
+    ]
+  },
+  "as_of": "2026-11-20",
+  "days_since_last_order_any_sku": 14,
+  "replenish": [
+    {
+      "sku_id": "P001",
+      "product": "Parachute Coconut Oil 500 ml",
+      "price_inr": 176,
+      "last_qty": 9,
+      "prev_qty": 18,
+      "avg_monthly_qty": 16,
+      "days_since_last_order": 32,
+      "trend": "down",
+      "need_ratio": 1.9,
+      "suggested_qty": 10,
+      "distributor_stock": 26,
+      "stock_status": "Available",
+      "talking_point": "last order 9 was below usual 16"
+    },
+    {
+      "sku_id": "P018",
+      "product": "Nihar Naturals Coconut Oil 500 ml",
+      "price_inr": 148,
+      "last_qty": 11,
+      "prev_qty": 13,
+      "avg_monthly_qty": 13,
+      "days_since_last_order": 42,
+      "trend": "down",
+      "need_ratio": 1.65,
+      "suggested_qty": 8,
+      "distributor_stock": 43,
+      "stock_status": "Available",
+      "talking_point": ""
+    },
+    {
+      "sku_id": "P006",
+      "product": "Saffola Gold 1 litre",
+      "price_inr": 168,
+      "last_qty": 9,
+      "prev_qty": 18,
+      "avg_monthly_qty": 16,
+      "days_since_last_order": 27,
+      "trend": "down",
+      "need_ratio": 1.6,
+      "suggested_qty": 10,
+      "distributor_stock": 19,
+      "stock_status": "Available",
+      "talking_point": "last order 9 was below usual 16; distributor has only 19"
+    },
+    {
+      "sku_id": "P003",
+      "product": "Parachute Coconut Oil 1 litre",
+      "price_inr": 328,
+      "last_qty": 9,
+      "prev_qty": 8,
+      "avg_monthly_qty": 14,
+      "days_since_last_order": 21,
+      "trend": "up",
+      "need_ratio": 1.09,
+      "suggested_qty": 9,
+      "distributor_stock": 136,
+      "stock_status": "Available",
+      "talking_point": "last order 9 was below usual 14"
+    }
+  ],
+  "other_history": [
+    {
+      "sku_id": "P009",
+      "product": "Saffola Oats 500 g",
+      "last_qty": 14,
+      "avg_monthly_qty": 14,
+      "distributor_stock": 8
+    },
+    {
+      "sku_id": "P013",
+      "product": "Livon Serum 50 ml",
+      "last_qty": 14,
+      "avg_monthly_qty": 17,
+      "distributor_stock": 11
+    },
+    {
+      "sku_id": "P010",
+      "product": "Saffola Oats 1 kg",
+      "last_qty": 5,
+      "avg_monthly_qty": 6,
+      "distributor_stock": 18
+    },
+    {
+      "sku_id": "P017",
+      "product": "Nihar Naturals Coconut Oil 200 ml",
+      "last_qty": 10,
+      "avg_monthly_qty": 10,
+      "distributor_stock": 55
+    },
+    {
+      "sku_id": "P015",
+      "product": "Set Wet Deodorant 150 ml",
+      "last_qty": 16,
+      "avg_monthly_qty": 15,
+      "distributor_stock": 41
+    }
+  ],
+  "unavailable_history_skus": [
+    {
+      "sku_id": "P002",
+      "product": "Parachute Coconut Oil 200 ml",
+      "last_qty": 9,
+      "avg_monthly_qty": 10,
+      "alternatives": [
+        {
+          "sku_id": "P017",
+          "product": "Nihar Naturals Coconut Oil 200 ml",
+          "price_inr": 76,
+          "available": 55
+        },
+        {
+          "sku_id": "P001",
+          "product": "Parachute Coconut Oil 500 ml",
+          "price_inr": 176,
+          "available": 26
+        }
+      ]
+    }
+  ],
+  "cross_sell": {
+    "sku_id": "P016",
+    "product": "Parachute Hair Cream 100 g",
+    "price_inr": 76,
+    "trial_qty": 4,
+    "trial_value_inr": 304,
+    "available": 30,
+    "reason": "Parachute is a stated preferred brand; already sells other Parachute products; Personal care is adjacent to what they stock",
+    "score": 5.08
+  },
+  "upsell": {
+    "from_sku": "P013",
+    "from": "Livon Serum 50 ml",
+    "to_sku": "P012",
+    "to": "Livon Serum 100 ml",
+    "to_price_inr": 144,
+    "available": 44,
+    "saving_per_ml_pct": 14,
+    "margin_per_unit_inr": {
+      "P013": 21,
+      "P012": 36
+    },
+    "reason": "Livon Serum 50 ml is short at distributor (11 left); sells 17/month of Livon Serum 50 ml; 14% cheaper per ml/g in 100 ml"
+  },
+  "cross_sell_label_check": {
+    "label": "Saffola Gold replenishment",
+    "validated_as": "already_buys_range; extend with unbought pack",
+    "target_skus": [
+      "P007"
+    ]
+  },
+  "guardrails": {
+    "typical_order_value_inr": 6267,
+    "soft_cap_inr": 15668,
+    "hard_cap_inr": 25068,
+    "max_cross_sell_offers": 1,
+    "max_upsell_offers": 1
+  }
+}

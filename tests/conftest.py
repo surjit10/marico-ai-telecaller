@@ -1,0 +1,21 @@
+import pytest
+
+from app import config, oms_mock
+from app.data_store import DataStore
+
+
+@pytest.fixture(autouse=True)
+def isolated_outputs(tmp_path, monkeypatch):
+    """Every test writes orders/tasks/logs into its own temp folder."""
+    for name in ("ORDERS_DIR", "TASKS_DIR", "CALL_LOGS_DIR", "BRIEFS_DIR"):
+        d = tmp_path / name.lower()
+        d.mkdir()
+        monkeypatch.setattr(config, name, d)
+    monkeypatch.setattr(oms_mock, "_LEDGER", tmp_path / "orders_dir" / "oms_ledger.json")
+    monkeypatch.setattr(config, "HINDI_SCRIPT", "roman")   # tests must not depend on the local .env
+    yield
+
+
+@pytest.fixture
+def store():
+    return DataStore()          # fresh store per test: no reservations / runtime DNC leak between tests

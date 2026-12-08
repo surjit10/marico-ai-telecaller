@@ -1,0 +1,92 @@
+# AI Sales Telecaller for Marico General Trade (prototype)
+
+A voice AI sales agent that calls a General Trade retailer in their language. It makes personalised,
+inventory-aware recommendations, captures an explicitly confirmed order, and produces a structured order record
+for the distributor's order system.
+
+**Design principle: the LLM handles the conversation; deterministic code owns every business rule.** Stock limits,
+prices, catalogue matching, the read-back-then-confirm gate, do-not-call and escalations are enforced in tested
+Python, not in the prompt.
+
+## Quick start
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env                          # add a free GROQ_API_KEY (console.groq.com)
+.venv/bin/python -m pytest                    # unit + scripted-agent + API tests, no API key needed
+.venv/bin/uvicorn app.server:app --port 8000  # then open http://localhost:8000 in Chrome
+```
+
+In the **Call Console** pick a retailer (R064 is a good start), press **Start call** and talk; allow the
+microphone when asked. Typing always works as a fallback.
+
+| Other entry points | Command |
+|---|---|
+| Today's call plan + call briefs | `.venv/bin/python scripts/run_planner.py` |
+| Text-only call in the terminal | `.venv/bin/python scripts/chat_cli.py R064` |
+| Live scenario suite (uses LLM quota) | `.venv/bin/python scripts/run_scenarios.py --only S1,S2,S3,S4,S5,S6 --max-calls 80` |
+| Impact model workbook | `.venv/bin/python scripts/build_impact_model.py` |
+
+**Models.** Runs on free tiers by default: Groq `openai/gpt-oss-120b`. When a model hits its free per-minute limit
+or returns an error, `LLM_FALLBACK_CHAIN` moves the request to the next model (Groq `qwen3.8-27b`, Gemini
+`gemini-3.5-flash-lite`, Groq `gpt-oss-20b`). To use a paid model, set `LLM_PROVIDER=anthropic` and
+`ANTHROPIC_API_KEY` in `.env`; nothing else changes. Free-tier limits add latency when requests fall back; a paid
+tier removes that.
+
+## What the brief asks for → where it is
+
+| Capability (brief §4) | Where |
+|---|---|
+| Two-way voice interface | `web/` Call Console (Chrome speech recognition or Groq Whisper; browser speech synthesis), `app/server.py` |
+| Retailer identification | `verify_identity` tool; call brief revealed only after the shop confirms (`app/agent.py`) |
+| Preferred language + switching | fixed lines in 11 languages and switch detection in `app/language.py`; `set_language` tool |
+| Personalisation, recommendations | `app/recommender.py` (replenish, substitute, 1 cross-sell, 1 upsell, with reasons) |
+| Product discovery, pack sizes, colloquial quantities | `app/catalogue.py` ("ek darjan", "chhoti bottle", litres → packs, boxes never guessed) |
+| Inventory awareness | `check_inventory`; out-of-stock and over-stock blocked in `app/order_state.py` |
+| Validation, read-back, confirmation | `app/order_state.py` (cart versions, read-back gate, atomic stock reservation) |
+| Structured order record + OMS integration | `outputs/orders/*.json`, `orders.csv`; idempotent `POST /oms/orders` (`app/oms_mock.py`) |
+| Objections, callbacks, complaints, escalation, DNC | tools in `app/tools.py` → `outputs/tasks/*.csv` |
+| When to call | `app/planner.py` → `outputs/call_plan_2026-11-20.csv` |
+
+## Deliverables
+
+| | Document |
+|---|---|
+| A. Working prototype | this repo; demo video link in the submission email |
+| B. Architecture + scaling to 5 lakh outlets a day | [`docs/architecture.md`](docs/architecture.md) |
+| C. Business logic | [`docs/business_logic.md`](docs/business_logic.md) |
+| D. Business impact | [`docs/business_impact.md`](docs/business_impact.md), [`docs/impact_model.xlsx`](docs/impact_model.xlsx) |
+| E. Future roadmap | [`docs/roadmap.md`](docs/roadmap.md) |
+| Tests and data | [`docs/test_report.md`](docs/test_report.md), [`docs/data_audit.md`](docs/data_audit.md) |
+
+## Layout
+
+| Layer | Files | Role |
+|---|---|---|
+| Data | `app/data_store.py` | Loads the workbook; lookups; inventory ledger with atomic reservations |
+| Business logic (no AI) | `app/planner.py`, `app/recommender.py`, `app/catalogue.py`, `app/order_state.py`, `app/timeparse.py` | When to call, what and how much, SKU and unit resolution, order state machine, callback times |
+| Bridge | `app/tools.py` | The 15 tools the LLM may call; identity gate; task records |
+| AI | `app/llm.py`, `app/agent.py`, `app/language.py`, `app/prompts/system.md` | Provider adapters + fallback chain, conversation loop, languages |
+| Voice + API | `app/server.py`, `app/voice/stt.py`, `web/` | Call Console, call API, Whisper STT, mock OMS endpoint |
+| Integration | `app/oms_mock.py`, `app/records.py` | Idempotent mock distributor OMS; orders JSON/CSV; task CSVs; call logs |
+
+## Outputs
+
+- `outputs/call_plan_<date>.csv`: ranked calls with reason codes
+- `outputs/call_briefs/R0xx.json`: per-retailer recommendations (3 demo samples committed; `run_planner.py` writes all 100)
+- `outputs/scenario_runs/<timestamp>/`: live scenario-suite results and call logs behind `docs/test_report.md`
+- `outputs/orders/*.json` and `orders.csv`: confirmed orders
+- `outputs/tasks/*.csv`: callbacks, complaints, escalations, DNC, market insights, offers
+- `outputs/call_logs/*.jsonl`: every turn, tool call, model, latency and token count
+
+## Assumptions and limitations
+
+- Simulation date 2026-11-20 (the date the data is measured to). Order value uses the distributor billing price;
+  MRP is reference only. Box/case sizes are not in the data, so they are always clarified. No delivery dates are
+  promised.
+- All calls are simulated in the browser; no real numbers are dialled.
+- Voice quality depends on the browser: Chrome is needed for speech recognition, and spoken replies need a voice
+  for the call's language installed in the browser/OS (Hindi and English are common; others vary). Groq Whisper
+  covers recognition for all languages.
+- Regional-language fixed lines (greeting, closing) should be reviewed by native speakers before a pilot.

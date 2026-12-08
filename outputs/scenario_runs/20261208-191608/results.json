@@ -1,0 +1,84 @@
+[
+  {
+    "id": "CS01",
+    "title": "Interested retailer, Parachute 500 ml low",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      7067,
+      1494,
+      1590,
+      2959
+    ],
+    "llm_calls": 8,
+    "tokens": 24332,
+    "call_id": "CALL-9af7b5ee",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, thoda sa samay dijiye, sirf 2 minute, taaki main aapke aaj ke stock aur replenishment needs dekh sakun.",
+      "Aapke last order mein Parachute 500 ml 9 pieces tha, aur humara suggestion 10 pieces tha – ab 12 pieces bhej rahe hain.  \n\nAb Saffola Gold 1 litre ke liye aapko kitne pieces chahiye? (stock mein 19 pieces available).",
+      "**Order Summary**:  \n- Parachute Coconut Oil 500 ml – 12 pieces, ₹176 each, total ₹2,112.  \n**Total**: ₹2,112.  \n\nAapko is order mein sab sahi lag raha hai? (ji/haan)",
+      "Order confirm ho gaya hai ji, aapka short order number 0001 hai. WhatsApp par summary mil jayegi, dhanyawad!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 12
+      },
+      "cart": {
+        "P001": 12
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, thoda sa samay dijiye, sirf 2 minute, taaki main aapke aaj ke stock aur replenishment needs dekh sakun. aapke last order mein parachute 500 ml 9 pieces tha, aur humara suggestion 10 pieces tha – ab 12 pieces bhej rahe hain.  \n\nab saffola gold 1 litre ke liye aapko kitne pieces chahiye? (stock mein 19 pieces available). **order summary**:  \n- parachute coconut oil 500 ml – 12 pieces, ₹176 each, total ₹2,112.  \n**total**: ₹2,112.  \n\naapko is order mein sab sahi lag raha hai? (ji/haan) order confirm ho gaya hai ji, aapka short order number 0001 hai. whatsapp par summary mil jayegi, dhanyawad!"
+    }
+  },
+  {
+    "id": "S4",
+    "title": "Changes quantity midway (after a box order)",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1284,
+      7144,
+      5654,
+      11506,
+      3867,
+      9003
+    ],
+    "llm_calls": 13,
+    "tokens": 45402,
+    "call_id": "CALL-01c01de6",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji! Aapke waqt se 2 minute le sakta hoon kya? Aapka thoda stock update dekhna hai.",
+      "Ji, Parachute 500 ml box mein mangwa rahe hain, toh ek box mein kitne pieces aate hain, ya aap seedhe pieces bata sakte hain?",
+      "Aapne 10 box (20 pieces) Parachute Coconut Oil 500 ml ka order kiya hai, theek hai? \n\nKya aap Nihar Naturals Coconut Oil 500 ml se 8 pieces (suggested) lena chahenge, ya koi aur product chahiye?",
+      "Samajh gaya ji, ab Parachute Coconut Oil 500 ml sirf 15 pieces hain. Kya main ab doosra product ya suggested quantity add karun?",
+      "Aapka order:\n\n- Parachute Coconut Oil 500 ml – 15 pieces, ₹176 each, kul ₹2640\n\nTotal: ₹2640. Yeh theek hai?Ji, aapka order confirm kar dein?",
+      "Dhanyavaad ji! Aapka order confirm ho gaya hai. Short reference: **0002**. Aapko WhatsApp par order summary mil jayega. Phir milte hain. Shubh din!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 15
+      },
+      "cart": {
+        "P001": 15
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji! aapke waqt se 2 minute le sakta hoon kya? aapka thoda stock update dekhna hai. ji, parachute 500 ml box mein mangwa rahe hain, toh ek box mein kitne pieces aate hain, ya aap seedhe pieces bata sakte hain? aapne 10 box (20 pieces) parachute coconut oil 500 ml ka order kiya hai, theek hai? \n\nkya aap nihar naturals coconut oil 500 ml se 8 pieces (suggested) lena chahenge, ya koi aur product chahiye? samajh gaya ji, ab parachute coconut oil 500 ml sirf 15 pieces hain. kya main ab doosra product ya suggested quantity add karun? aapka order:\n\n- parachute coconut oil 500 ml – 15 pieces, ₹176 each, kul ₹2640\n\ntotal: ₹2640. yeh theek hai?ji, aapka order confirm kar dein? dhanyavaad ji! aapka order confirm ho gaya hai. short reference: **0002**. aapko whatsapp par order summary mil jayega. phir milte hain. shubh din!"
+    }
+  }
+]

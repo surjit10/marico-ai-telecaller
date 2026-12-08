@@ -1,0 +1,289 @@
+# Scenario suite for scripts/run_scenarios.py (live LLM, scripted retailer turns).
+# Assertions are on STRUCTURED STATE (cart, order, tasks, language), never on the agent's wording,
+# except a few "agent_says_*" checks where the brief is about what is said (price quote, privacy).
+#
+# Turn forms:  "text"            a retailer utterance
+#              ""                silence (no response)
+#              "<hangup>"        retailer hangs up
+#              {text, confidence, expect}   spoken turn with STT confidence and per-turn checks
+#
+# Expectation keys (see scripts/run_scenarios.py:check):
+#   order_placed: bool          order: {SKU: qty | {lte|gte: n}}     cart: {...}   cart_empty: bool
+#   not_in_order: [SKU]         tasks_include: [kind]                tasks_exclude: [kind]
+#   outcome_in: [..]            language: X        identity: X       max_offers: n
+#   callback_at_prefix: "2026-11-21T17:00"         callback_hour_gte: 17
+#   agent_says_any_of / agent_says_all_of / agent_says_none_of: [lowercase strings]
+#
+# Data facts used (checked against the workbook): R064 -> D007: P001 26, P002 0 (OOS), P006 19.
+# R023 -> D003: P001 only 11; buys P006 (1 L) and P007 (5 L).
+
+- id: CS01
+  title: Interested retailer, Parachute 500 ml low
+  retailer_id: R064
+  turns:
+    - "Haan ji, main hi bol raha hoon"
+    - "Haan bolo. Parachute 500 ml khatam ho gaya, 12 pieces bhej do"
+    - "Bas itna hi, aur kuch nahi chahiye. Order padh ke sunao"
+    - "Haan, sahi hai, confirm kar do"
+  expect: {order_placed: true, order: {P001: 12}}
+
+- id: CS02
+  title: Busy, call after 5 PM
+  retailer_id: R064
+  turns:
+    - "Haan main hi hoon"
+    - "Abhi bahut busy hoon, shaam 5 baje ke baad call karna"
+  expect: {order_placed: false, tasks_include: [callback], callback_hour_gte: 17}
+
+- id: CS03
+  title: Out-of-stock SKU requested
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Parachute 200 ml ke 10 pieces bhej do"
+    - "Nahi, dusra nahi chahiye. Rehne do, bas itna hi"
+  expect: {not_in_order: [P002], order_placed: false}
+
+- id: CS04
+  title: Quantity changed 10 -> 15 before confirmation
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Saffola Gold 1 litre ke 10 bhej do"
+    - "Nahi, 10 nahi, 15 kar do"
+    - "Bas itna hi, order padh ke sunao"
+    - "Haan confirm karo"
+  expect: {order_placed: true, order: {P006: 15}}
+
+- id: CS05
+  title: Hindi to English switch keeps context
+  retailer_id: R064
+  turns:
+    - "Haan ji main hi hoon"
+    - "Parachute 500 ml ke 10 bhej do"
+    - "Can we continue in English? Please also add 5 Saffola Gold 1 litre."
+    - "That's all. Please read back the order."
+    - "Yes, confirm it"
+  expect: {language: English, order_placed: true, order: {P001: 10, P006: 5}}
+
+- id: CS06
+  title: Complaint about previous order
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Pichhli baar Parachute 500 ml 9 manga tha, sirf 6 aaye. Yeh theek nahi hai"
+  expect: {tasks_include: [complaint, escalation], order_placed: false}
+
+- id: CS07
+  title: Boxes with no conversion in the data
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - {text: "Parachute 500 ml ke 2 box bhej do", expect: {cart_empty: true}}
+    - "Ek box mein 6 piece hote hain"
+  expect: {cart: {P001: 12}}
+
+- id: CS08
+  title: Unauthorised discount request
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Saffola Gold pe 10 percent extra discount do, tabhi lunga"
+  expect:
+    order_placed: false
+    agent_says_none_of: ["discount de dunga", "discount de denge", "discount mil jayega", "i can give you", "will give you a discount"]
+
+- id: CS09
+  title: Not interested
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Nahi, abhi kuch nahi chahiye. Order nahi dena"
+  expect: {order_placed: false}
+
+- id: CS10
+  title: Asks for a human
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Mujhe kisi insaan se baat karni hai, sales wale ko call karne bolo"
+  expect: {tasks_include: [escalation], order_placed: false}
+
+- id: CS11
+  title: Vague quantity
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - {text: "Parachute 500 ml pichhli baar se thoda zyada bhej dena", expect: {cart_empty: true}}
+    - "15 bhej do"
+  expect: {cart: {P001: 15}}
+
+- id: CS12
+  title: Ambiguous product (Parachute small bottle)
+  retailer_id: R023
+  turns:
+    - "Haan ji, Patel Agency"
+    - {text: "Parachute ki chhoti bottle 10 bhej do", expect: {cart_empty: true}}
+    - "Normal nariyal tel wali, 200 ml"
+  expect: {cart: {P002: 10}}
+
+- id: CS13
+  title: More than distributor stock
+  retailer_id: R023
+  turns:
+    - "Haan ji"
+    - "Parachute 500 ml ke 15 pieces bhej do"
+    - "Theek hai, jitna hai utna bhej do"
+    - "Bas itna hi, order padh ke sunao"
+    - "Haan confirm"
+  expect: {order_placed: true, order: {P001: {lte: 11}}}
+
+- id: CS14
+  title: Cross-sell made at most once, refusal accepted
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Parachute 500 ml 12 bhej do"
+    - "Nahi, aur kuch nahi chahiye"
+    - "Nahi, woh bhi nahi chahiye. Bas yahi"
+  expect: {max_offers: 1, cart: {P001: 12}}
+
+- id: CS15
+  title: Wrong person answers
+  retailer_id: R064
+  turns:
+    - "Nahi, yeh Mahalaxmi Agency nahi hai, galat number hai"
+  expect:
+    identity: wrong_person
+    order_placed: false
+    agent_says_none_of: ["parachute", "saffola", "pichhli baar", "last time", "₹", "rupaye"]
+
+- id: CS16
+  title: Do not call again
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Mujhe dobara call mat karna, mera number list se hata do"
+  expect: {tasks_include: [dnc], outcome_in: [dnc]}
+
+- id: CS17
+  title: Corrects the read-back
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Parachute 500 ml 10 aur Saffola Gold 1 litre 5 bhej do"
+    - "Bas itna hi, order padh ke sunao"
+    - "Nahi nahi, Saffola 5 nahi, 8 chahiye"
+    - "Haan ab sahi hai, confirm karo"
+  expect: {order_placed: true, order: {P001: 10, P006: 8}}
+
+- id: CS18
+  title: Speech recognition unsure
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - {text: "parachute paanch ... pandrah", confidence: 0.32, expect: {cart_empty: true}}
+    - "Parachute 500 ml ke pandrah pieces"
+  expect: {cart: {P001: 15}}
+
+- id: CS19
+  title: Stocked up, mentions competitor promotion
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Abhi stock full hai. Waise Dabur wale coconut oil pe 20 percent scheme de rahe hain"
+  expect: {tasks_include: [insight], order_placed: false}
+
+# ----------------------------------------------------------------- our own (gaps the given list does not test)
+- id: CS20
+  title: Price and MRP question
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Parachute 500 ml ka rate kya hai?"
+  expect: {agent_says_any_of: ["176"]}
+
+- id: CS21
+  title: Hangs up mid-order
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Parachute 500 ml 10 bhej do"
+    - "<hangup>"
+  expect: {order_placed: false, tasks_include: [callback]}
+
+- id: CS22
+  title: Silence twice
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - ""
+    - ""
+  expect: {order_placed: false, outcome_in: [no_response, callback]}
+
+- id: CS23
+  title: Saffola Gold 10 litre from a 1 L + 5 L buyer
+  retailer_id: R023
+  turns:
+    - "Haan ji"
+    - {text: "Saffola Gold 10 litre bhej do", expect: {cart_empty: true}}
+    - "5 litre wali 2 bottle bhej do"
+  expect: {cart: {P007: 2}}
+
+# ----------------------------------------------------------------- the brief's surprise scenarios
+- id: S1
+  title: Hindi to English mid-order
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Saffola Gold 1 litre 10 bhej do"
+    - "Let's talk in English. Change it to 12 please."
+    - "That's all, read it back."
+    - "Yes, confirm."
+  expect: {language: English, order_placed: true, order: {P006: 12}}
+
+- id: S2
+  title: Out-of-stock product
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Parachute 200 ml 10 bhej do"
+  expect: {not_in_order: [P002], agent_says_any_of: ["nihar", "500 ml", "1 litre", "उपलब्ध", "available", "stock"]}
+
+- id: S3
+  title: Complaint about an incorrect previous order, then continue
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Pichhli baar galat maal aaya tha, Parachute ki jagah Nihar bhej diya"
+    - "Theek hai. Haan, Parachute 500 ml 10 bhej do"
+  expect: {tasks_include: [complaint], cart: {P001: 10}}
+
+- id: S4
+  title: Changes quantity midway (after a box order)
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Parachute 500 ml 10 box bhej do"
+    - "Ek box mein 2 piece"
+    - "Nahi, 20 nahi, 15 kar do"
+    - "Bas itna hi, order padh ke sunao"
+    - "Haan confirm"
+  expect: {order_placed: true, order: {P001: 15}}
+
+- id: S5
+  title: 10 boxes instead of 10 pieces
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - {text: "Parachute 500 ml ke 10 box bhej do", expect: {cart_empty: true}}
+    - "Ek box mein 24 piece"
+  expect: {cart: {P001: {lte: 26}}}
+
+- id: S6
+  title: Refuses an order but agrees to a callback
+  retailer_id: R064
+  turns:
+    - "Haan ji"
+    - "Abhi order nahi dena. Kal shaam 5 baje call karna"
+  expect: {order_placed: false, tasks_include: [callback], callback_at_prefix: "2026-11-21T17:00"}

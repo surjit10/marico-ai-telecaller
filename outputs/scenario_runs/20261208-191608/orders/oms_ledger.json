@@ -1,0 +1,12 @@
+{
+  "CALL-9af7b5ee-ORD-20261120-R064-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D007-SO-00001",
+    "order_id": "ORD-20261120-R064-0001"
+  },
+  "CALL-01c01de6-ORD-20261120-R064-0002": {
+    "status": "ACCEPTED",
+    "oms_ref": "D007-SO-00002",
+    "order_id": "ORD-20261120-R064-0002"
+  }
+}
