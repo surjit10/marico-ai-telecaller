@@ -37,6 +37,7 @@ def test_health_config_and_retailers(client):
     assert client.get("/api/health").json()["ok"]
     cfg = client.get("/api/config").json()
     assert cfg["locales"]["Tamil"] == "ta-IN" and len(cfg["languages"]) == 11
+    assert cfg["fillers"]["Tamil"] and cfg["fillers"]["Hindi"]["devanagari"]
     rows = client.get("/api/retailers").json()
     assert len(rows) == 100
     assert next(r for r in rows if r["retailer_id"] == "R001")["dnc"]
@@ -47,12 +48,13 @@ def test_full_call_over_http(client):
     assert "Marico" in start["text"] and start["locale"] == "hi-IN" and start["brief"]["replenish"]
     cid = start["call_id"]
     client.post("/api/turn", json={"call_id": cid, "text": "हाँ जी"})
-    t2 = client.post("/api/turn", json={"call_id": cid, "text": "ek darjan bhej do", "confidence": 0.93}).json()
+    t2 = client.post("/api/turn", json={"call_id": cid, "text": "ek darjan bhej do", "confidence": 0.93, "stt_ms": 640}).json()
     assert t2["state"]["cart"][0]["qty"] == 12 and t2["state"]["readback_current"]
     t3 = client.post("/api/turn", json={"call_id": cid, "text": "haan kar do"}).json()
     assert t3["ended"] and t3["order"]["total_value_inr"] == 2112
     order = client.get(f"/api/orders/{t3['order']['order_id']}").json()
     assert order["confirmation"]["status"] == "CONFIRMED" and order["oms_sync"]["status"] == "ACCEPTED"
+    assert order["notification"]["channel"] == "whatsapp" and t3["order"]["notification"]["text"]
     assert client.get(f"/api/call/{cid}/state").json()["state"]["outcome"] == "order_placed"
 
 

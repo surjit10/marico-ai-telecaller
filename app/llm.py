@@ -153,12 +153,16 @@ class GeminiLLM:
     provider = "gemini"
     URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 
-    def __init__(self, model: str | None = None):
-        if not config.GEMINI_API_KEY:
+    def __init__(self, model: str | None = None, api_key: str | None = None, key_no: int = 1):
+        key = api_key or config.GEMINI_API_KEY
+        if not key:
             raise LLMError("auth", "GEMINI_API_KEY is not set in .env")
         import httpx
-        self.http = httpx.Client(timeout=30, headers={"Authorization": f"Bearer {config.GEMINI_API_KEY}"})
+        self.http = httpx.Client(timeout=30, headers={"Authorization": f"Bearer {key}"})
         self.model = model or config.DEFAULT_MODELS["gemini"]
+        self.key_no = key_no
+        if key_no > 1:
+            self.provider = f"gemini#{key_no}"
 
     def chat(self, system: str, messages: list[dict], tools: list[dict]) -> LLMReply:
         import httpx
@@ -341,6 +345,9 @@ def make_fallback_chain() -> list:
             if provider == "groq":            # each fallback Groq model on every key
                 chain += [GroqLLM(model.strip() or None, api_key=k, key_no=n)
                           for n, k in enumerate(config.GROQ_KEYS, start=1)]
+            elif provider == "gemini":        # and each Gemini model on every Gemini key
+                chain += [GeminiLLM(model.strip() or None, api_key=k, key_no=n)
+                          for n, k in enumerate(config.GEMINI_KEYS, start=1)]
             else:
                 chain.append(ADAPTERS[provider](model.strip() or None))
         except (LLMError, KeyError):

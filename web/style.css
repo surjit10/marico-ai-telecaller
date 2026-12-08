@@ -65,3 +65,4 @@ pre { background: var(--code); padding: 8px; border-radius: 7px; overflow: auto;
   .layout { grid-template-columns: 1fr; height: auto; }
   #centre { min-height: 70vh; }
 }
+pre.wa { background: var(--agent); white-space: pre-wrap; font-family: inherit; font-size: 12.5px; }

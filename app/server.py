@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from app import config, oms_mock
 from app.agent import Agent, AgentTurn
 from app.data_store import get_store
-from app.language import LANGUAGES, LOCALES
+from app.language import FILLER_LINE, LANGUAGES, LOCALES
 from app.llm import LLMError
 from app.recommender import compact_brief_for_llm
 from app.voice import stt
@@ -86,7 +86,7 @@ def health() -> dict:
 def ui_config() -> dict:
     return {"languages": LANGUAGES, "locales": LOCALES, "whisper_stt": stt.available(),
             "agent_name": config.AGENT_NAME, "sim_date": config.SIM_DATE.isoformat(),
-            "default_hindi_script": "devanagari"}
+            "default_hindi_script": "devanagari", "fillers": FILLER_LINE}
 
 
 @app.get("/api/retailers")
@@ -113,6 +113,7 @@ class TurnRequest(BaseModel):
     call_id: str
     text: str = ""
     confidence: float | None = Field(None, ge=0, le=1)
+    stt_ms: int | None = Field(None, ge=0)        # time to recognise the retailer's speech (browser-measured)
 
 
 @app.post("/api/call/start")
@@ -142,6 +143,8 @@ def start_call(req: StartRequest) -> dict:
 def turn(req: TurnRequest) -> dict:
     call = _get_call(req.call_id)
     with call.lock:
+        if req.stt_ms is not None:
+            call.agent._log({"event": "stt", "ms": req.stt_ms})
         try:
             result = call.agent.respond(req.text, stt_confidence=req.confidence)
         except LLMError as exc:                       # configuration errors are reported to the operator

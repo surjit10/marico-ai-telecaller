@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,offer_type,sku_id,response,reason
+OFF-f837b6,2026-12-08T22:32:38+05:30,CALL-3fc3af5c,R011,Ganesh Traders,upsell,P001,accepted,Parachute Coconut Oil 200 ml is short at distributor

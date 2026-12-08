@@ -539,3 +539,52 @@ def test_second_groq_key_extends_the_fallback_chain(monkeypatch):
     assert chain == [("groq#2", "openai/gpt-oss-120b"),               # primary model on the second key first
                      ("groq", "qwen/qwen3.8-27b"), ("groq#2", "qwen/qwen3.8-27b"),
                      ("groq", "openai/gpt-oss-20b"), ("groq#2", "openai/gpt-oss-20b")]
+
+
+def test_extra_gemini_keys_extend_the_fallback_chain(monkeypatch):
+    from app import llm
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(config, "GROQ_KEYS", ["k1"])
+    monkeypatch.setattr(config, "GEMINI_KEYS", ["g1", "g2", "g3"])
+    monkeypatch.setattr(config, "LLM_FALLBACK_CHAIN", "groq:openai/gpt-oss-20b,gemini:gemini-3.5-flash-lite")
+    chain = [m.provider for m in llm.make_fallback_chain()]
+    assert chain == ["groq", "gemini", "gemini#2", "gemini#3"]
+
+
+# ------------------------------------------------------------------ native-script safety words, WhatsApp summary
+@pytest.mark.parametrize("utterance,negative", [
+    ("नहीं, अभी नहीं", True), ("रुको, गलत है", True), ("இல்லை, வேண்டாம்", True),
+    ("ના, હમણાં નહીં", True), ("नको, थांबा", True), ("हाँ, कन्फर्म कर दो", False), ("ஆமாம், உறுதி செய்யுங்க", False),
+])
+def test_negative_words_in_indian_scripts(utterance, negative):
+    from app.order_state import is_negative
+    assert is_negative(utterance) is negative
+
+
+def test_devanagari_no_blocks_confirmation(store):
+    from app.order_state import OrderSession
+    order = OrderSession(store, "R064", "T1")
+    order.add_or_update_line("P001", 5)
+    order.summary()
+    order.retailer_turns += 1
+    assert order.confirm("नहीं, अभी नहीं")["error"] == "no_explicit_yes"
+
+
+def test_confirmed_order_gets_a_whatsapp_summary(store):
+    agent = _cart_ready(store, [("", [("confirm_order", {"retailer_utterance": "haan"})]), ("Order ho gaya.", [])])
+    agent.respond("haan confirm")
+    order = agent.session.order.confirmed_order
+    note = order["notification"]
+    assert note["channel"] == "whatsapp" and note["status"] == "SIMULATED"
+    assert order["order_id"] in note["text"] and "Rs 2,640" in note["text"]
+    assert (config.MESSAGES_DIR / f"{order['order_id']}.txt").exists()
+
+
+@pytest.mark.parametrize("text,category", [
+    ("போன தடவை குறைவாக வந்தது", "wrong_quantity"), ("मागच्या वेळी कमी आले", "wrong_quantity"),
+    ("ગયા વખતે ખોટો માલ આવ્યો", "wrong_product"), ("எனக்கு ஒரு புகார் இருக்கு", "other"),
+    ("ஆமாம், பத்து அனுப்புங்க", None), ("હા, દસ મોકલો", None),
+])
+def test_regional_complaint_detection(text, category):
+    from app.language import complaint_category
+    assert complaint_category(text) == category

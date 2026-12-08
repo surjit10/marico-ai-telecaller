@@ -49,7 +49,7 @@ covered by an automated test.
 | **Conversation logic** | Short system prompt + live state note each turn; progressive disclosure; 15 tools; templated greeting/closing in 11 languages; code-level language-switch detection | Rules in code are testable; small prompts are cheap and fast | Same pattern; versioned prompt/policy registry; language packs |
 | **Recommendation engine** | Rule-based, explainable scores and formulas (see `business_logic.md`) | Transparent, works on small synthetic data | Propensity models trained on pilot outcomes, A/B tested against the rules |
 | **Data integration** | Excel workbook loaded into typed in-memory tables; atomic stock reservations | 100 retailers / 20 SKUs fit in memory | Retailer-360 store fed by DMS/SFA/ERP; near-real-time distributor inventory service |
-| **Order integration** | Structured order JSON + CSV; `POST /oms/orders` mock OMS, idempotent on `idempotency_key`, retried 3× | Shows the integration contract | Adapters per distributor DMS (API / SFTP / order inbox); WhatsApp order summary |
+| **Order integration** | Structured order JSON + CSV; `POST /oms/orders` mock OMS, idempotent on `idempotency_key`, retried 3×; a WhatsApp-style order summary for the retailer (simulated, saved in `outputs/messages/`) | Shows the integration contract and closes the loop with the retailer | Adapters per distributor DMS (API / SFTP / order inbox); WhatsApp Business API |
 
 ## 4. One turn, step by step
 
@@ -73,6 +73,9 @@ covered by an automated test.
   or upsell is counted the moment it is offered, so the one-offer limit holds even if the model forgets to log it.
   A reply that says an item was added when it is not in the cart is never spoken, and a complaint about an
   earlier order is always recorded: if the model does not log it, the code does.
+- **Latency masking and measurement:** if the agent needs more than about 1.2 s, the console speaks a short filler
+  in the call's language ("जी, एक सेकंड…"). Each turn shows recognition time, agent time, network time and when the
+  voice starts, so the end-of-speech to agent-voice delay is measured, not guessed.
 - **Silence and echo:** the first silence gets a fixed re-prompt (no model call); a second ends the call and
   schedules a retry. Speech-recognition failures are never treated as silence. In the browser, a phrase that
   repeats the end of the agent's own sentence right after it spoke is ignored as speaker echo.
@@ -85,8 +88,9 @@ covered by an automated test.
 - **Unclear speech:** low-confidence turns are flagged so no order line can come from them (CS18).
 - **Dropped call:** an unconfirmed cart is never placed; a callback task is created instead (CS21).
 - **Every call is logged** turn by turn (text, tool calls, latency, tokens, model used) in `outputs/call_logs/`.
-- **Tests:** 96 automated tests with a scripted model (no API key) plus a live scenario suite of 29 scenarios
-  (the workbook's 19, 4 of our own, and the brief's 6 surprise scenarios) - see `docs/test_report.md`.
+- **Tests:** 139 automated tests with a scripted model (no API key) plus a live scenario suite of 36 scenarios
+  (the workbook's 19, 4 of our own, the brief's 6 surprise scenarios and 7 in Tamil, Gujarati and Marathi) - see
+  `docs/test_report.md`.
 
 ---
 

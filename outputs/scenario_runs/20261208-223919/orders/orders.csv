@@ -1,0 +1,2 @@
+order_id,created_at,retailer_id,distributor_id,sku_id,product,pack_size,qty_units,unit_price_inr,line_value_inr,source,order_total_inr,status,oms_ref
+ORD-20261120-R011-0001,2026-12-08T22:40:53+05:30,R011,D002,P001,Parachute Coconut Oil,500 ml,12,176,2112,requested,2112,CONFIRMED,D002-SO-00001

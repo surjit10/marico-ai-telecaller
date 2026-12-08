@@ -7,7 +7,7 @@ from app.data_store import DataStore
 @pytest.fixture(autouse=True)
 def isolated_outputs(tmp_path, monkeypatch):
     """Every test writes orders/tasks/logs into its own temp folder."""
-    for name in ("ORDERS_DIR", "TASKS_DIR", "CALL_LOGS_DIR", "BRIEFS_DIR"):
+    for name in ("ORDERS_DIR", "TASKS_DIR", "CALL_LOGS_DIR", "BRIEFS_DIR", "MESSAGES_DIR"):
         d = tmp_path / name.lower()
         d.mkdir()
         monkeypatch.setattr(config, name, d)

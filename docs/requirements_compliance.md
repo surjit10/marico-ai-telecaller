@@ -13,7 +13,7 @@ The open points are listed in section 6.
 |---|---|---|---|
 | Voice interaction | Browser Call Console: speech recognition (Chrome Web Speech, or Groq Whisper with language detection), spoken replies, hands-free turn-taking, barge-in, echo guard, typed fallback | `web/`, `app/server.py`, `app/voice/stt.py`; tests `test_server.py` | ✅ |
 | Retailer identification | Confirms the shop before revealing anything; history and prices enter the prompt only after `verify_identity` | `app/agent.py`; tests `test_wrong_person_never_gets_history`; live CS15 | ✅ |
-| Language adaptation | Greets in the retailer's preferred language (fixed lines for all 11 data languages); switches mid-call, detected in code | `app/language.py`; live CS05, S1 | ✅ |
+| Language adaptation | Greets in the retailer's preferred language (fixed lines for all 11 data languages); switches mid-call, detected in code | `app/language.py`; live CS05, S1, and RL1–RL7 in Tamil, Gujarati and Marathi | ✅ |
 | Personalisation | Call brief from purchase history: last order, usual volume, trend, suggested quantity, with reasons | `app/recommender.py`, `outputs/call_briefs/` | ✅ |
 | Product discovery | Closed 20-SKU catalogue with colloquial matching ("chhoti bottle", "nariyal tel") | `app/catalogue.py`; tests `test_catalogue.py`; live CS12 | ✅ |
 | Recommendations | Replenishment, one validated cross-sell and one justified trade-up per call | `app/recommender.py`; live CS14 | ✅ |
@@ -21,7 +21,7 @@ The open points are listed in section 6.
 | Order capture | Products, packs, quantities incl. dozens, litres and boxes (box size always clarified) | `app/catalogue.py`, `app/tools.py`; live CS07, S5 | ✅ |
 | Order validation | Catalogue SKU, whole quantity ≥ MOQ and ≤ stock, enforced in code | `app/order_state.py`; tests `test_order_state.py` | ✅ |
 | Order confirmation | Full read-back required for the current cart; confirmation only on the retailer's next turn | `app/order_state.py`; live CS01, CS17 | ✅ |
-| Structured output | Order JSON with retailer ID, distributor ID, SKU, quantity, value, confirmation status; CSV; idempotent `POST /oms/orders` | `outputs/orders/`, `app/oms_mock.py` | ✅ |
+| Structured output | Order JSON with retailer ID, distributor ID, SKU, quantity, value, confirmation status; CSV; idempotent `POST /oms/orders`; WhatsApp-style summary to the retailer (simulated) | `outputs/orders/`, `outputs/messages/`, `app/oms_mock.py` | ✅ |
 | Exception handling | Objections, callbacks, complaints, do-not-call, human escalation with SLAs, silence and dropped calls | `app/tools.py`; live CS02, CS06, CS09, CS10, CS16, CS21, CS22 | ✅ |
 
 ## 2. Mission bullets (brief Part B)
@@ -78,4 +78,4 @@ The open points are listed in section 6.
 | LLM capacity on free tiers | Rate limits and provider overload cause slower turns or a "please repeat" | Fallback across models and two Groq keys; a paid tier removes this |
 | Voice quality depends on the browser | Chrome provides Hindi; regional voices vary by machine | Groq Whisper for recognition in all languages; vendor TTS in production |
 | Regional fixed lines | Written without native-speaker review | Review before any pilot |
-| Live scenario runs | Results come from runs made while fixes were applied | A single clean run of all 29 scenarios with fresh quota |
+| Live scenario runs | 36/36 pass on their latest run, but the runs were made while fixes were applied | A single clean run of all 36 scenarios with fresh quota |

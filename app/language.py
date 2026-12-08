@@ -70,6 +70,12 @@ CONFIRM_ASK_LINE = {  # used when a reply claimed an order that does not exist (
     "English": "Just to be sure - shall I place this order now?",
     "Tamil": "உறுதி செய்ய - இந்த ஆர்டரை இப்போது போடலாமா?",
 }
+FILLER_LINE = {       # spoken by the voice console while the agent works (latency masking)
+    "Hindi": {"roman": "Ji, ek second...", "devanagari": "जी, एक सेकंड..."},
+    "English": "One moment please...", "Tamil": "ஒரு நிமிடம்...", "Marathi": "एक मिनिट हं...",
+    "Gujarati": "એક મિનિટ...", "Telugu": "ఒక్క క్షణం...", "Kannada": "ಒಂದು ಕ್ಷಣ...", "Malayalam": "ഒരു നിമിഷം...",
+    "Bengali": "এক মিনিট...", "Odia": "ଗୋଟିଏ ମିନିଟ୍...", "Assamese": "এক মিনিট...",
+}
 REPROMPT_LINE = {     # first silence: fixed line, no LLM call
     "Hindi": {"roman": "Hello ji, kya aap mujhe sun pa rahe hain?", "devanagari": "हैलो जी, क्या आप मुझे सुन पा रहे हैं?"},
     "English": "Hello, can you hear me?",
@@ -134,13 +140,21 @@ COMPLAINT_CUES = [
 ]
 
 
+REGIONAL_COMPLAINT_CUES = [   # Tamil | Marathi | Gujarati
+    ("wrong_quantity", r"குறைவா(க|கத்)?\s*வந்த|कमी\s+आल|ઓછા\s+આવ્યા|ઓછું\s+આવ્યું"),
+    ("wrong_product", r"தவறான\s*(பொருள்|சரக்கு)|चुकीचा\s+माल|चुकीचे\s+(सामान|प्रॉडक्ट)|ખોટો\s+માલ"),
+    ("damaged", r"சேதம்|உடைந்த|फुटलेल|ખરાબ|તૂટેલ"),
+    ("other", r"புகார்|तक्रार|ફરિયાદ"),
+]
+
+
 def complaint_category(text: str) -> str | None:
     """Category of a complaint about an earlier order in `text`, or None (scenario CS06)."""
     low = (text or "").lower()
     if re.search(r"galat\s+(number|no|dukaan|shop)|गलत\s+(नंबर|दुकान)|wrong\s+(number|shop)"
                  r"|samajh\s+(me\s+|mein\s+)?nahi\s+aa|समझ\s+(में\s+)?नहीं\s+आ", low):
         return None                         # wrong person, or "I didn't understand"
-    for category, pattern in COMPLAINT_CUES:
+    for category, pattern in COMPLAINT_CUES + REGIONAL_COMPLAINT_CUES:
         if re.search(pattern, low):
             return category
     return None

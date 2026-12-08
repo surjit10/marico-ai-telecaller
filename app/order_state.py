@@ -24,9 +24,17 @@ NEGATIVE_WORDS = {"nahi", "nahin", "nai", "no", "mat", "ruko", "ruk", "wait", "i
 VALID_SOURCES = {"requested", "replenishment", "cross_sell", "upsell", "substitute"}
 
 
+# "no / wait / wrong" in Indian scripts (speech recognition writes these languages in their own script)
+NEGATIVE_WORDS_NATIVE = {"नहीं", "नही", "मत", "रुको", "रुकिए", "गलत", "कैंसल", "नको", "नाही", "थांबा",
+                         "இல்லை", "வேண்டாம்", "வேணாம்", "நில்லுங்க", "ના", "નહીં", "નથી", "ખોટું", "వద్దు", "కాదు",
+                         "ఆగండి", "ಬೇಡ", "ಇಲ್ಲ", "ನಿಲ್ಲಿ", "വേണ്ട", "ഇല്ല", "നിർത്തൂ", "না", "নাহ", "নহয়", "ନା", "ନାହିଁ"}
+
+
 def is_negative(utterance: str) -> bool:
-    toks = set(re.findall(r"[a-z]+", utterance.lower()))
-    return bool(toks & NEGATIVE_WORDS)
+    low = utterance.lower()
+    toks = set(re.findall(r"[a-z]+", low))
+    native = {t.strip(".,!?।") for t in low.split()}
+    return bool(toks & NEGATIVE_WORDS or native & NEGATIVE_WORDS_NATIVE)
 
 
 @dataclass

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "RL4",
+    "title": "Tamil to English switch mid-order",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      4065,
+      58105,
+      7536,
+      7218,
+      6189
+    ],
+    "llm_calls": 11,
+    "outage_turns": 0,
+    "tokens": 40341,
+    "call_id": "CALL-3045869f",
+    "transcript": [
+      "வணக்கம்! நான் Aarav, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "கடைக்கு பொருட்கள் ஸ்டாக் பண்ண இது சரியான நேரமா? Parachute Advansed Jasmine 200 ml கடைசியில் 17 எடுத்தீர்கள், இந்த முறை ஒரு 8 பீஸ் சேர்த்து அனுப்பலாமா?",
+      "Parachute Coconut Oil 500 ml 10 பீஸ் சேர்த்தாச்சுங்க. Saffola Masala Oats 40 g கடைசியில் 21 எடுத்தீர்கள், இந்த முறை ஒரு 7 பீஸ் சேர்த்து அனுப்பலாமா?",
+      "Sure, I have updated Parachute Coconut Oil 500 ml to 12 pieces. Shall we add 7 pieces of Saffola Masala Oats 40 g like last time?",
+      "You have 12 pieces of Parachute Coconut Oil 500 ml. The total comes to Rs 2,112. Should I confirm this order?",
+      "Thank you! Your order has been placed successfully with reference number 0001, and the summary has been sent to your WhatsApp. Have a great day!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 12
+      },
+      "cart": {
+        "P001": 12
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "English",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "கடைக்கு பொருட்கள் ஸ்டாக் பண்ண இது சரியான நேரமா? parachute advansed jasmine 200 ml கடைசியில் 17 எடுத்தீர்கள், இந்த முறை ஒரு 8 பீஸ் சேர்த்து அனுப்பலாமா? parachute coconut oil 500 ml 10 பீஸ் சேர்த்தாச்சுங்க. saffola masala oats 40 g கடைசியில் 21 எடுத்தீர்கள், இந்த முறை ஒரு 7 பீஸ் சேர்த்து அனுப்பலாமா? sure, i have updated parachute coconut oil 500 ml to 12 pieces. shall we add 7 pieces of saffola masala oats 40 g like last time? you have 12 pieces of parachute coconut oil 500 ml. the total comes to rs 2,112. should i confirm this order? thank you! your order has been placed successfully with reference number 0001, and the summary has been sent to your whatsapp. have a great day!"
+    }
+  }
+]

@@ -79,6 +79,7 @@ tier removes that.
 - `outputs/scenario_runs/<timestamp>/`: live scenario-suite results and call logs behind `docs/test_report.md`
 - `outputs/orders/*.json` and `orders.csv`: confirmed orders
 - `outputs/tasks/*.csv`: callbacks, complaints, escalations, DNC, market insights, offers
+- `outputs/messages/*.txt`: the WhatsApp-style order summary sent to the retailer (simulated)
 - `outputs/call_logs/*.jsonl`: every turn, tool call, model, latency and token count
 
 ## Assumptions and limitations

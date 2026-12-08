@@ -20,6 +20,7 @@ ORDERS_DIR = OUTPUT_DIR / "orders"
 TASKS_DIR = OUTPUT_DIR / "tasks"
 CALL_LOGS_DIR = OUTPUT_DIR / "call_logs"
 BRIEFS_DIR = OUTPUT_DIR / "call_briefs"
+MESSAGES_DIR = OUTPUT_DIR / "messages"            # simulated WhatsApp order summaries
 PROMPTS_DIR = BASE_DIR / "app" / "prompts"
 
 # ---------------------------------------------------------------- simulation date
@@ -42,6 +43,9 @@ DEFAULT_MODELS = {
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_API_KEY_2 = os.getenv("GROQ_API_KEY_2", "")                       # optional; its own rate limits
 GROQ_KEYS = [k for k in (GROQ_API_KEY, GROQ_API_KEY_2) if k]
+# optional extra Gemini keys GEMINI_API_KEY_2 ... GEMINI_API_KEY_9, each with its own rate limits
+GEMINI_KEYS = [k for k in [os.getenv("GEMINI_API_KEY", "")] + [os.getenv(f"GEMINI_API_KEY_{n}", "") for n in range(2, 10)]
+               if k]
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
@@ -69,5 +73,5 @@ CALL_TODAY_STOCKOUT_SKUS = 2      # ... or if >= 2 top SKUs are estimated to be 
 STOCKOUT_TRIGGER_MIN_CYCLE = 0.6  #     and at least 60% of the cycle has elapsed (estimate is noisy)
 STOCKOUT_COVER_DAYS = 3
 
-for _d in (ORDERS_DIR, TASKS_DIR, CALL_LOGS_DIR, BRIEFS_DIR):
+for _d in (ORDERS_DIR, TASKS_DIR, CALL_LOGS_DIR, BRIEFS_DIR, MESSAGES_DIR):
     _d.mkdir(parents=True, exist_ok=True)

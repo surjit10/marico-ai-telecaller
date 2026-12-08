@@ -56,6 +56,27 @@ def write_order(order: dict) -> Path:
     return path
 
 
+def order_summary_message(order: dict) -> str:
+    """WhatsApp-style order summary sent to the retailer after confirmation (simulated: saved, not sent)."""
+    lines = [f"Marico order {order['order_id']} confirmed",
+             f"Shop: {order['retailer_name']} ({order['retailer_id']}) | Distributor: {order['distributor_id']}"]
+    for ln in order["lines"]:
+        lines.append(f"- {ln['product']} {ln['pack_size']} x {ln['qty_units']} = Rs {ln['line_value_inr']:,}")
+    lines.append(f"Total: Rs {order['total_value_inr']:,} (distributor billing price)")
+    if order["confirmation"]["status"] != "CONFIRMED":
+        lines.append("Status: a sales colleague will verify this order before dispatch.")
+    lines.append("Reply HELP to speak to the sales team.")
+    return "\n".join(lines)
+
+
+def write_message(order: dict) -> dict:
+    text = order_summary_message(order)
+    path = config.MESSAGES_DIR / f"{order['order_id']}.txt"
+    with _lock:
+        path.write_text(text, encoding="utf-8")
+    return {"channel": "whatsapp", "status": "SIMULATED", "to": order["retailer_id"], "text": text}
+
+
 def append_call_log(call_id: str, event: dict) -> None:
     with _lock:
         with (config.CALL_LOGS_DIR / f"{call_id}.jsonl").open("a", encoding="utf-8") as f:

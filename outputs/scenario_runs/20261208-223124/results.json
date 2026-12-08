@@ -1,0 +1,269 @@
+[
+  {
+    "id": "RL1",
+    "title": "Tamil order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1192,
+      13739,
+      2645
+    ],
+    "llm_calls": 9,
+    "outage_turns": 0,
+    "tokens": 29273,
+    "call_id": "CALL-921880c0",
+    "transcript": [
+      "வணக்கம்! நான் Aarav, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "நன்றாக, உங்கள் பிஸி நேரம் தெரியுமா? 2 நிமிடங்களில் பேச முடியுமா?",
+      "சரி, Parachute Advansed Jasmine 200 ml 8 பாக்ஸ் அனுப்புகிறேன். 10 பீஸ் Parachute Coconut Oil 500 ml மற்றும் 8 பீஸ் Parachute Advansed Jasmine 200 ml சேர்த்து மொத்தம் 2528 ரூபாய் ஆகிறது. இந்த ஆர்டரை உறுதி செய்யலாமா?",
+      "உங்கள் ஆர்டர் எண் 0001 உறுதி செய்யப்பட்டது. நன்றி!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10,
+        "P004": 8
+      },
+      "cart": {
+        "P001": 10,
+        "P004": 8
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Tamil",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "நன்றாக, உங்கள் பிஸி நேரம் தெரியுமா? 2 நிமிடங்களில் பேச முடியுமா? சரி, parachute advansed jasmine 200 ml 8 பாக்ஸ் அனுப்புகிறேன். 10 பீஸ் parachute coconut oil 500 ml மற்றும் 8 பீஸ் parachute advansed jasmine 200 ml சேர்த்து மொத்தம் 2528 ரூபாய் ஆகிறது. இந்த ஆர்டரை உறுதி செய்யலாமா? உங்கள் ஆர்டர் எண் 0001 உறுதி செய்யப்பட்டது. நன்றி!"
+    }
+  },
+  {
+    "id": "RL2",
+    "title": "Tamil out-of-stock request",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2877,
+      4398
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 9817,
+    "call_id": "CALL-a7f45505",
+    "transcript": [
+      "வணக்கம்! நான் Aarav, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "கொஞ்சம் நேரம் பிடிக்கிறது, 2 நிமிடங்கள் போதுமானதா?",
+      "அந்த 500 g பாக்கெட் இல்லை, 40 g பாக்கெட் 37 pieces கிடைக்கிறது. 20 pieces 40 g அனுப்பலாமா?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Tamil",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "கொஞ்சம் நேரம் பிடிக்கிறது, 2 நிமிடங்கள் போதுமானதா? அந்த 500 g பாக்கெட் இல்லை, 40 g பாக்கெட் 37 pieces கிடைக்கிறது. 20 pieces 40 g அனுப்பலாமா?"
+    }
+  },
+  {
+    "id": "RL3",
+    "title": "Tamil complaint about the last order",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      10079,
+      1968
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 11550,
+    "call_id": "CALL-6682df7b",
+    "transcript": [
+      "வணக்கம்! நான் Aarav, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "வணக்கம் ஐயா, ஸ்டாக் ரீஸ்டாக் செய்ய இரண்டு நிமிடங்கள் பேசலாமா? கடந்த முறை நீங்கள் Parachute Advansed Jasmine 200 ml 17 பீஸ்கள் எடுத்தீர்கள், இந்த முறை ஒரு 8 பீஸ்கள் சேர்த்துக்கொள்ளட்டுமா?",
+      "மின்னத்திரமீ தெரிகிறதா, ஐயா. 10 கேட்டு 6 மட்டும்தான் வந்ததா, மன்னிக்கவும். இந்த விஷயத்தை டிஸ்ட்ரிபியூட்டர் டீம் பார்த்துகிறார்கள், இதுக்குரிய நீட் எண் எஸ்.சி.சி-814393. இன்றைக்கு ஒருவேளை ஓர்டர் போட Wanna தானா?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "escalation",
+        "complaint"
+      ],
+      "outcome": "escalated",
+      "language": "Tamil",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "வணக்கம் ஐயா, ஸ்டாக் ரீஸ்டாக் செய்ய இரண்டு நிமிடங்கள் பேசலாமா? கடந்த முறை நீங்கள் parachute advansed jasmine 200 ml 17 பீஸ்கள் எடுத்தீர்கள், இந்த முறை ஒரு 8 பீஸ்கள் சேர்த்துக்கொள்ளட்டுமா? மின்னத்திரமீ தெரிகிறதா, ஐயா. 10 கேட்டு 6 மட்டும்தான் வந்ததா, மன்னிக்கவும். இந்த விஷயத்தை டிஸ்ட்ரிபியூட்டர் டீம் பார்த்துகிறார்கள், இதுக்குரிய நீட் எண் எஸ்.சி.சி-814393. இன்றைக்கு ஒருவேளை ஓர்டர் போட wanna தானா?"
+    }
+  },
+  {
+    "id": "RL4",
+    "title": "Tamil to English switch mid-order",
+    "passed": false,
+    "fails": [
+      "order P001=10, expected 12"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      2013,
+      43603,
+      11340,
+      6478,
+      4891
+    ],
+    "llm_calls": 12,
+    "outage_turns": 0,
+    "tokens": 42145,
+    "call_id": "CALL-3fc3af5c",
+    "transcript": [
+      "வணக்கம்! நான் Aarav, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "இப்போது 2 நிமிடங்கள் உங்களுக்கு சரியா?",
+      "Parachute Coconut Oil 500 ml பத்து பீஸ் சேர்த்தாச்சு. அடுத்து Parachute Advansed Jasmine 200 ml கடந்த முறை பதினேழு எடுத்தீங்க, இந்த முறை எட்டு பீஸ் சேர்த்துலாமா?",
+      "Parachute Advansed Jasmine 200 ml 12 pieces added. Next, Saffola Masala Oats 40 g - last time you took 21, shall I add 7 more?",
+      "You have 10 pieces of Parachute Coconut Oil 500 ml and 12 pieces of Parachute Advansed Jasmine 200 ml, making a total of Rs 2912. Shall I confirm this order?",
+      "Thank you for the order, your order reference is 0002. Have a great day!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10,
+        "P004": 12
+      },
+      "cart": {
+        "P001": 10,
+        "P004": 12
+      },
+      "tasks": [
+        "offer"
+      ],
+      "outcome": "order_placed",
+      "language": "English",
+      "identity": "confirmed",
+      "offers": 1,
+      "callback_at": "",
+      "text": "இப்போது 2 நிமிடங்கள் உங்களுக்கு சரியா? parachute coconut oil 500 ml பத்து பீஸ் சேர்த்தாச்சு. அடுத்து parachute advansed jasmine 200 ml கடந்த முறை பதினேழு எடுத்தீங்க, இந்த முறை எட்டு பீஸ் சேர்த்துலாமா? parachute advansed jasmine 200 ml 12 pieces added. next, saffola masala oats 40 g - last time you took 21, shall i add 7 more? you have 10 pieces of parachute coconut oil 500 ml and 12 pieces of parachute advansed jasmine 200 ml, making a total of rs 2912. shall i confirm this order? thank you for the order, your order reference is 0002. have a great day!"
+    }
+  },
+  {
+    "id": "RL5",
+    "title": "Gujarati order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      46625,
+      26847,
+      25648,
+      38287
+    ],
+    "llm_calls": 8,
+    "outage_turns": 0,
+    "tokens": 26384,
+    "call_id": "CALL-98c144d7",
+    "transcript": [
+      "નમસ્તે! હું Aarav, Marico તરફથી ડિજિટલ સેલ્સ આસિસ્ટન્ટ બોલું છું. શું Mahalaxmi Daily Needs સાથે વાત થઈ રહી છે?",
+      "નમસ્તેજી! સ્ટોક વધારવા માટે બે મિનિટ વાત કરી શકીએ? છેલ્લી વાર તમે 5 પીસ Set Wet Deodorant 150 ml લીધા હતા, તો આ વખતે 4 પીસ મોકલી દઉં?",
+      "ચોક્કસ, Parachute Coconut Oil 500 ml ના 10 પીસ ઉમેરી દીધા છે. છેલ્લી વાર તમે Saffola Active 1 litre 6 પીસ લીધા હતા, તો આ વખતે 4 પીસ મૂકી દઉં?",
+      "તમારા ઓર્ડરમાં Parachute Coconut Oil 500 ml ના 10 પીસ છે, કુલ રકમ 1,760 રૂપિયા થઈ છે. ઓર્ડર પક્કો કરી દઉં?",
+      "તમારો ઓર્ડર નંબર 0001 નોંધી લેવામાં આવ્યો છે, અને ઓર્ડરની વિગતો તમારા WhatsApp પર મોકલી દીધી છે. સમય આપવા બદલ આભારજી, નમસ્તે! કુશળ રહેજો. આભાર, તમારો દિવસ શુભ રહે!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Gujarati",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "નમસ્તેજી! સ્ટોક વધારવા માટે બે મિનિટ વાત કરી શકીએ? છેલ્લી વાર તમે 5 પીસ set wet deodorant 150 ml લીધા હતા, તો આ વખતે 4 પીસ મોકલી દઉં? ચોક્કસ, parachute coconut oil 500 ml ના 10 પીસ ઉમેરી દીધા છે. છેલ્લી વાર તમે saffola active 1 litre 6 પીસ લીધા હતા, તો આ વખતે 4 પીસ મૂકી દઉં? તમારા ઓર્ડરમાં parachute coconut oil 500 ml ના 10 પીસ છે, કુલ રકમ 1,760 રૂપિયા થઈ છે. ઓર્ડર પક્કો કરી દઉં? તમારો ઓર્ડર નંબર 0001 નોંધી લેવામાં આવ્યો છે, અને ઓર્ડરની વિગતો તમારા whatsapp પર મોકલી દીધી છે. સમય આપવા બદલ આભારજી, નમસ્તે! કુશળ રહેજો. આભાર, તમારો દિવસ શુભ રહે!"
+    }
+  },
+  {
+    "id": "RL6",
+    "title": "Marathi order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      4214,
+      55579,
+      44121
+    ],
+    "llm_calls": 8,
+    "outage_turns": 0,
+    "tokens": 26618,
+    "call_id": "CALL-793cab66",
+    "transcript": [
+      "नमस्कार! मी Aarav, Marico तर्फे डिजिटल सेल्स असिस्टंट बोलतोय. Patel General Store शी बोलतोय का?",
+      "नमस्कार पटेलजी, दोन मिनिटं बोलूया का? पिछले वेळी तुम्ही Set Wet Deodorant 150 ml चे १० पीस घेतले होते, यावेळी ८ पीस पाठवू का?",
+      "Parachute Coconut Oil 500 ml चे १० पीस, एकूण १,७६० रुपये झालेत, हे बरोबर आहे का?",
+      "ऑर्डर CONFIRM झाली आहे, तुमचा शॉर्ट नंबर 0001 आहे. धन्यवाद, नमस्कार!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Marathi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "नमस्कार पटेलजी, दोन मिनिटं बोलूया का? पिछले वेळी तुम्ही set wet deodorant 150 ml चे १० पीस घेतले होते, यावेळी ८ पीस पाठवू का? parachute coconut oil 500 ml चे १० पीस, एकूण १,७६० रुपये झालेत, हे बरोबर आहे का? ऑर्डर confirm झाली आहे, तुमचा शॉर्ट नंबर 0001 आहे. धन्यवाद, नमस्कार!"
+    }
+  },
+  {
+    "id": "RL7",
+    "title": "Marathi busy, call back tomorrow evening",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      4079,
+      12622
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 11742,
+    "call_id": "CALL-7935c46b",
+    "transcript": [
+      "नमस्कार! मी Aarav, Marico तर्फे डिजिटल सेल्स असिस्टंट बोलतोय. Patel General Store शी बोलतोय का?",
+      "नमस्कार सर! दोन मिनिटं बोलू शकतो का? सेट वेट डिओडोरंट १५० एमएलचे गेल्या वेळी तुम्ही दहा पीस घेतले होते, यावेळी आठ पीस पाठवून देऊ का?",
+      "ठीक आहे सर, उद्या संध्याकाळी पाच वाजता फोन करतो. धन्यवाद!"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Marathi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "2026-11-21T17:00+05:30",
+      "text": "नमस्कार सर! दोन मिनिटं बोलू शकतो का? सेट वेट डिओडोरंट १५० एमएलचे गेल्या वेळी तुम्ही दहा पीस घेतले होते, यावेळी आठ पीस पाठवून देऊ का? ठीक आहे सर, उद्या संध्याकाळी पाच वाजता फोन करतो. धन्यवाद!"
+    }
+  }
+]

@@ -144,7 +144,7 @@ def check(v: dict, expect: dict) -> list[str]:
 
 # ----------------------------------------------------------------------------- running
 def isolate_outputs(run_dir: Path) -> None:
-    for name, sub in (("ORDERS_DIR", "orders"), ("TASKS_DIR", "tasks"), ("CALL_LOGS_DIR", "call_logs")):
+    for name, sub in (("ORDERS_DIR", "orders"), ("TASKS_DIR", "tasks"), ("CALL_LOGS_DIR", "call_logs"), ("MESSAGES_DIR", "messages")):
         d = run_dir / sub
         d.mkdir(parents=True, exist_ok=True)
         setattr(config, name, d)

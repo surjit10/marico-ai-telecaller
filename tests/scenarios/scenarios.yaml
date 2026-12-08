@@ -287,3 +287,70 @@
     - "Haan ji"
     - "Abhi order nahi dena. Kal shaam 5 baje call karna"
   expect: {order_placed: false, tasks_include: [callback], callback_at_prefix: "2026-11-21T17:00"}
+
+# ----------------------------------------------------------------- regional languages (85% of retailers in the data)
+# R011 Ganesh Traders, Coimbatore (Tamil, D002: P001 178, P009 out of stock); R005 (Gujarati, D001); R008 (Marathi, D001)
+- id: RL1
+  title: Tamil order end to end
+  retailer_id: R011
+  turns:
+    - "ஆமாம், நான் தான் பேசுகிறேன்"
+    - "Parachute 500 ml பத்து அனுப்புங்க"
+    - "அவ்வளவுதான், ஆர்டரை படிச்சு காட்டுங்க"
+    - "சரி, உறுதி செய்யுங்க"
+  expect: {language: Tamil, order_placed: true, order: {P001: 10}}
+
+- id: RL2
+  title: Tamil out-of-stock request
+  retailer_id: R011
+  turns:
+    - "ஆமாம், சொல்லுங்க"
+    - "Saffola Oats 500 g இருபது அனுப்புங்க"
+  expect: {not_in_order: [P009], language: Tamil}
+
+- id: RL3
+  title: Tamil complaint about the last order
+  retailer_id: R011
+  turns:
+    - "ஆமாம், சொல்லுங்க"
+    - "போன தடவை Parachute பத்து கேட்டேன், குறைவாக வந்தது, ஆறு தான் வந்தது"
+  expect: {tasks_include: [complaint, escalation], order_placed: false}
+
+- id: RL4
+  title: Tamil to English switch mid-order
+  retailer_id: R011
+  turns:
+    - "ஆமாம், நான் தான்"
+    - "Parachute 500 ml பத்து அனுப்புங்க"
+    - "Can we continue in English? Make the Parachute 500 ml 12 please."
+    - "That's all, read it back."
+    - "Yes, confirm."
+  expect: {language: English, order_placed: true, order: {P001: 12}}
+
+- id: RL5
+  title: Gujarati order end to end
+  retailer_id: R005
+  turns:
+    - "હા, હું જ બોલું છું"
+    - "Parachute 500 ml ના 10 મોકલો"
+    - "બસ આટલું જ, ઓર્ડર વાંચી સંભળાવો"
+    - "હા, કન્ફર્મ કરો"
+  expect: {language: Gujarati, order_placed: true, order: {P001: 10}}
+
+- id: RL6
+  title: Marathi order end to end
+  retailer_id: R008
+  turns:
+    - "हो, मीच बोलतोय"
+    - "Parachute 500 ml चे 10 पाठवा"
+    - "बस इतकंच, ऑर्डर वाचून दाखवा"
+    - "हो, कन्फर्म करा"
+  expect: {language: Marathi, order_placed: true, order: {P001: 10}}
+
+- id: RL7
+  title: Marathi busy, call back tomorrow evening
+  retailer_id: R008
+  turns:
+    - "हो"
+    - "आता वेळ नाही, उद्या संध्याकाळी 5 वाजता फोन करा"
+  expect: {order_placed: false, tasks_include: [callback], callback_hour_gte: 17}

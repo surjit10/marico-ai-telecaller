@@ -1,0 +1,56 @@
+{
+  "order_id": "ORD-20261120-R011-0001",
+  "idempotency_key": "CALL-921880c0-ORD-20261120-R011-0001",
+  "call_id": "CALL-921880c0",
+  "created_at": "2026-12-08T22:31:49+05:30",
+  "channel": "AI_TELECALL",
+  "retailer_id": "R011",
+  "retailer_name": "Ganesh Traders",
+  "distributor_id": "D002",
+  "lines": [
+    {
+      "sku_id": "P001",
+      "product": "Parachute Coconut Oil",
+      "pack_size": "500 ml",
+      "qty_units": 10,
+      "unit": "piece",
+      "unit_price_inr": 176,
+      "line_value_inr": 1760,
+      "source": "requested",
+      "note": "",
+      "stock_at_confirm": 178
+    },
+    {
+      "sku_id": "P004",
+      "product": "Parachute Advansed Jasmine",
+      "pack_size": "200 ml",
+      "qty_units": 8,
+      "unit": "piece",
+      "unit_price_inr": 96,
+      "line_value_inr": 768,
+      "source": "replenishment",
+      "note": "",
+      "stock_at_confirm": 100
+    }
+  ],
+  "total_value_inr": 2528,
+  "pricing_basis": "Distributor_Billing_Price_INR",
+  "confirmation": {
+    "status": "CONFIRMED",
+    "method": "verbal_after_full_readback",
+    "readback_version": 2,
+    "retailer_utterance": "அவ்வளவுதான், ஆர்டரை உறுதி செய்",
+    "confirmed_at": "2026-12-08T22:31:49+05:30"
+  },
+  "oms_sync": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00001",
+    "attempts": 1
+  },
+  "notification": {
+    "channel": "whatsapp",
+    "status": "SIMULATED",
+    "to": "R011",
+    "text": "Marico order ORD-20261120-R011-0001 confirmed\nShop: Ganesh Traders (R011) | Distributor: D002\n- Parachute Coconut Oil 500 ml x 10 = Rs 1,760\n- Parachute Advansed Jasmine 200 ml x 8 = Rs 768\nTotal: Rs 2,528 (distributor billing price)\nReply HELP to speak to the sales team."
+  }
+}

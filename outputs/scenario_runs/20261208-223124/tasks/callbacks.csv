@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,callback_at,requested_text,reason
+CAL-a7b865,2026-12-08T22:38:44+05:30,CALL-7935c46b,R008,Patel General Store,2026-11-21T17:00+05:30,उद्या संध्याकाळी 5 वाजता,"Retailer busy, requested callback tomorrow at 5 PM"

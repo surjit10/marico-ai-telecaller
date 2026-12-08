@@ -1,0 +1,22 @@
+{
+  "CALL-921880c0-ORD-20261120-R011-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00001",
+    "order_id": "ORD-20261120-R011-0001"
+  },
+  "CALL-3fc3af5c-ORD-20261120-R011-0002": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00002",
+    "order_id": "ORD-20261120-R011-0002"
+  },
+  "CALL-98c144d7-ORD-20261120-R005-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D001-SO-00003",
+    "order_id": "ORD-20261120-R005-0001"
+  },
+  "CALL-793cab66-ORD-20261120-R008-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D001-SO-00004",
+    "order_id": "ORD-20261120-R008-0001"
+  }
+}

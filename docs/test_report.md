@@ -1,12 +1,12 @@
 # Scenario test report
 
-Live runs on 2026-12-08 against the real agent (Groq `openai/gpt-oss-120b` with fallback to other Groq models and
-Gemini; free tier). Every scenario is scripted retailer speech; assertions check **structured state** (cart, order,
-records, language), not the agent's wording. Scenarios: the workbook's 19 (CS01–CS19), 4 additional (CS20–CS23) and
-the case brief's 6 surprise scenarios (S1–S6).
+Live runs on 2026-12-08 against the real agent (Groq `openai/gpt-oss-120b`, falling back to other Groq models and
+Gemini on free-tier keys). Each scenario is scripted retailer speech; assertions check **structured state** (cart,
+order, records, language), not the agent's wording. Scenarios: the workbook's 19 (CS01–CS19), 4 additional
+(CS20–CS23), the case brief's 6 surprise scenarios (S1–S6) and 7 in regional languages (RL1–RL7: Tamil, Gujarati,
+Marathi), written as each language's speech recogniser outputs them.
 
-**Latest result per scenario: 29/29 passing.** Agent turn latency over these runs (LLM + tools, excluding
-speech): p50 **3077 ms**, p90 **11647 ms** over 87 turns.
+**Latest result per scenario: 36/36 passing.**
 
 | ID | Scenario | Latest | History (oldest → latest) | Outage turns | Run |
 |---|---|---|---|---|---|
@@ -39,19 +39,34 @@ speech): p50 **3077 ms**, p90 **11647 ms** over 87 turns.
 | S4 | Changes quantity midway (after a box order) | ✅ pass | fail → pass | 0 | `20261208-201129` |
 | S5 | 10 boxes instead of 10 pieces | ✅ pass | pass | - | `20261208-195124` |
 | S6 | Refuses an order but agrees to a callback | ✅ pass | pass | - | `20261208-195124` |
+| RL1 | Tamil order end to end | ✅ pass | pass | 0 | `20261208-223124` |
+| RL2 | Tamil out-of-stock request | ✅ pass | pass | 0 | `20261208-223124` |
+| RL3 | Tamil complaint about the last order | ✅ pass | pass | 0 | `20261208-223124` |
+| RL4 | Tamil to English switch mid-order | ✅ pass | fail → pass | 0 | `20261208-223919` |
+| RL5 | Gujarati order end to end | ✅ pass | pass | 0 | `20261208-223124` |
+| RL6 | Marathi order end to end | ✅ pass | pass | 0 | `20261208-223124` |
+| RL7 | Marathi busy, call back tomorrow evening | ✅ pass | pass | 0 | `20261208-223124` |
+
+## Latency
+
+Agent turn time (LLM + tools, excluding speech) over these runs: p50 **3812 ms**, p90 **18791 ms**. The spread comes
+from free-tier limits, not the code: while a Groq key has capacity a turn takes about 0.5–2 s; once both keys hit
+their limits, requests fall through to Gemini, which took 1–22 s per request in these runs. The regional-language
+runs were made late in the day on Gemini for that reason. A paid tier, or fresh keys, keeps turns on Groq.
 
 ## What the runs found, and what changed
 
-1. **Provider outages (main cause of the first run's failures).** In the first full run every failure had at least
-   one turn where all models were unavailable (free-tier rate limits plus Gemini "503 high demand"). The agent
-   correctly asked the retailer to repeat; the test script now simulates that repeat and reports *outage turns*
-   separately. A second Groq key was added to the fallback chain.
+1. **Provider outages** caused every failure in the first full run: turns where all models were unavailable. The
+   agent correctly asked the retailer to repeat; the runner now simulates that repeat and reports *outage turns*
+   separately. More keys were added to the fallback chain (2 Groq, 5 Gemini).
 2. **Rules now enforced in code** after fallback models broke them: a vague amount ("thoda zyada") never becomes a
    quantity (CS11); a low-confidence speech turn cannot change or confirm the order (CS18); "10 box" never becomes
    10 pieces (S4); a reply cannot claim an item was added that is not in the cart (CS05); a complaint about an
-   earlier order is always logged, by code if the model does not (CS06).
-3. **Test isolation.** CS16 correctly put R064 on the do-not-call list; the runner now resets that list between
-   scenarios so later scenarios are not blocked.
+   earlier order is always logged, by code if the model does not (CS06); a "no" in an Indian script (नहीं, இல்லை,
+   ના, नको …) blocks confirmation.
+3. **Test fixes.** CS16 correctly put R064 on the do-not-call list; the runner now resets that list between
+   scenarios. RL4's retailer line was ambiguous ("make it 12" right after the agent suggested another product) and
+   now names the product.
 
-Runs were made with successive code versions during the fixes; the 123 automated tests (scripted model, no API key)
+Runs were made with successive code versions during the fixes; the automated tests (scripted model, no API key)
 cover every rule above. Raw results and call logs: `outputs/scenario_runs/<run>/`.

@@ -80,10 +80,15 @@
     <div id="outcome" class="small muted">-</div>
     <details id="orderBox" hidden><summary>Structured order record (sent to distributor OMS)</summary>
       <pre id="orderJson"></pre></details>
+    <div id="waBox" hidden>
+      <h2>WhatsApp summary to retailer <span class="muted small">(simulated)</span></h2>
+      <pre id="waText" class="wa"></pre>
+    </div>
 
     <h2>Tool calls (this turn)</h2>
     <div id="trace" class="small"></div>
     <div id="latency" class="small muted"></div>
+    <div id="timing" class="small muted"></div>
   </section>
 </main>
 <script src="/static/app.js"></script>

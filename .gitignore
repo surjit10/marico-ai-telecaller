@@ -13,6 +13,7 @@ referece/
 outputs/call_logs/*
 outputs/orders/*
 outputs/tasks/*
+outputs/messages/*
 # call briefs: keep the three demo retailers as samples; scripts/run_planner.py regenerates all 100
 outputs/call_briefs/*
 !outputs/call_briefs/R064.json

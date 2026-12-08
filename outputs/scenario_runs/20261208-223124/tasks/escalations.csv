@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,reason,urgency,sla_hours,details
+ESC-814393,2026-12-08T22:32:25+05:30,CALL-6682df7b,R011,Ganesh Traders,complaint,normal,4,"wrong_quantity: Previous order of Parachute Advansed Jasmine 200 ml was 10 requested, only 6 delivered"

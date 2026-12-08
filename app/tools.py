@@ -247,6 +247,7 @@ def _confirm_order(s: CallSession, retailer_utterance: str) -> dict:
             break
         time.sleep(0.2 * attempt)
     order["oms_sync"] = {k: sync.get(k) for k in ("status", "oms_ref", "attempts")}
+    order["notification"] = records.write_message(order)      # WhatsApp summary (simulated)
     records.write_order(order)
     if res.get("hold_for_review"):
         s.task_row("escalation", reason="order_value_review", urgency="normal", sla_hours=2,
@@ -255,7 +256,7 @@ def _confirm_order(s: CallSession, retailer_utterance: str) -> dict:
     return {"ok": True, "order_id": order["order_id"], "short_ref": order["order_id"][-4:],
             "total_inr": order["total_value_inr"], "status": order["confirmation"]["status"],
             "oms": order["oms_sync"],
-            "instruction": "Thank the retailer, give the short order number, say a summary will come on WhatsApp, "
+            "instruction": "Thank the retailer, give the short order number, say the summary has been sent on WhatsApp, "
                            "then end_call."}
 
 

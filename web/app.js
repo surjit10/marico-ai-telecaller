@@ -98,7 +98,8 @@ async function startCall() {
   const rid = $("retailerSelect").value;
   if (!rid) return;
   stopAll();
-  $("transcript").innerHTML = ""; $("trace").innerHTML = ""; $("latency").textContent = "";
+  $("transcript").innerHTML = ""; $("trace").innerHTML = ""; $("latency").textContent = ""; $("timing").textContent = "";
+  $("waBox").hidden = true; S.timing = null;
   $("orderBox").hidden = true; $("outcome").textContent = "-";
   setStatus("Dialling " + rid + "…", "thinking");
   try {
@@ -130,16 +131,22 @@ function setCallUi(live) {
   if (live) $("textInput").focus();
 }
 
-async function sendTurn(text, confidence = null, viaVoice = false) {
+async function sendTurn(text, confidence = null, viaVoice = false, sttMs = null) {
   if (!S.callId || S.ended || S.busy) return;
   S.busy = true;
   addMsg("retailer", text || "(silence)", viaVoice && confidence != null ? `heard, confidence ${confidence.toFixed(2)}` : (viaVoice ? "heard" : "typed"));
   setStatus("Thinking…", "thinking");
+  // filler line if the agent needs more than ~1.2 s, so the retailer does not hear silence
+  const filler = setTimeout(() => { if (S.busy) speakFiller(); }, 1200);
+  const sent = performance.now();
   try {
-    const d = await api("/api/turn", { call_id: S.callId, text, confidence });
+    const d = await api("/api/turn", { call_id: S.callId, text, confidence, stt_ms: sttMs });
+    clearTimeout(filler);
     S.busy = false;
+    S.timing = { stt: sttMs, roundTrip: Math.round(performance.now() - sent), agent: d.latency_ms, replyAt: performance.now() };
     await handleTurn(d);
   } catch (e) {
+    clearTimeout(filler);
     S.busy = false;
     setStatus("Error: " + e.message);
     addMsg("system", e.message);
@@ -207,6 +214,7 @@ function renderState(state, order) {
   const tasks = (state.tasks || []).map((t) => `${t.kind} ${t.task_id}`).join(", ");
   $("outcome").innerHTML = `Outcome: <b>${esc(state.outcome || (state.ended ? "-" : "in progress"))}</b> · identity: ${esc(state.identity)}${tasks ? `<br>Records: ${esc(tasks)}` : ""}`;
   if (order) { $("orderBox").hidden = false; $("orderJson").textContent = JSON.stringify(order, null, 2); }
+  if (order?.notification?.text) { $("waBox").hidden = false; $("waText").textContent = order.notification.text; }
 }
 
 function renderTrace(trace, d) {
@@ -216,6 +224,7 @@ function renderTrace(trace, d) {
     return `<div class="tool ${ok ? "ok" : "err"}"><code>${esc(t.tool)}(${esc(JSON.stringify(t.args))})</code>${detail}</div>`;
   }).join("") || `<span class="muted">No tool calls</span>`;
   const u = d.usage || {};
+  showTiming();
   $("latency").textContent = d.latency_ms ? `Agent turn ${d.latency_ms} ms · tokens in ${u.input_tokens ?? 0} / out ${u.output_tokens ?? 0}${d.error ? " · warning: " + d.error : ""}` : "";
 }
 
@@ -269,12 +278,39 @@ async function speak(text) {
       if (!S.speaking || i >= parts.length) { S.speaking = false; return resolve(); }
       const u = new SpeechSynthesisUtterance(parts[i++].trim());
       u.lang = S.locale; if (voice) u.voice = voice; u.rate = 1.0;
+      if (i === 1) u.onstart = () => { if (S.timing && S.timing.voiceStart == null) { S.timing.voiceStart = Math.round(performance.now() - S.timing.replyAt); showTiming(); } };
       u.onend = next; u.onerror = () => { S.speaking = false; resolve(); };
       speechSynthesis.speak(u);
     };
     if (!voice) { S.speaking = false; return resolve(); }
     next();
   });
+}
+
+function fillerText() {
+  const f = S.cfg?.fillers?.[S.language] || S.cfg?.fillers?.English;
+  return typeof f === "object" ? (f[$("hindiScript").value] || f.roman) : f;
+}
+
+function speakFiller() {
+  if (!$("voiceOn").checked || !("speechSynthesis" in window)) return;
+  const voice = pickVoice(S.locale);
+  const text = fillerText();
+  if (!voice || !text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = S.locale; u.voice = voice;
+  speechSynthesis.speak(u);                  // the reply's speak() cancels it if it is still playing
+}
+
+function showTiming() {
+  const t = S.timing;
+  if (!t) return;
+  const parts = [];
+  if (t.stt != null) parts.push(`heard in ${t.stt} ms`);
+  parts.push(`agent ${t.agent} ms`, `network+server ${t.roundTrip} ms`);
+  if (t.voiceStart != null) parts.push(`voice started ${t.voiceStart} ms after reply`);
+  const total = (t.stt || 0) + t.roundTrip + (t.voiceStart || 0);
+  $("timing").textContent = `Turn timing: ${parts.join(" · ")} · end of speech → agent voice ≈ ${total} ms`;
 }
 
 function stopSpeaking() { S.speaking = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
@@ -294,6 +330,7 @@ function listenBrowser(bargeInMode) {
   r.lang = S.locale; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
   let finalText = "", conf = null, gotSpeech = false;
   r.onspeechstart = () => { r._speechAt = performance.now(); r._duringSpeech = S.speaking; };
+  r.onspeechend = () => { r._speechEndAt = performance.now(); };
   r.onstart = () => { r._startAt = performance.now(); S.listening = true; $("micBtn").classList.add("live"); if (!S.speaking) setStatus(`Listening (${S.locale})…`, "listening"); };
   r.onresult = (ev) => {
     gotSpeech = true;
@@ -336,7 +373,7 @@ function listenBrowser(bargeInMode) {
       addMsg("system", `Ignored "${text}" - it sounds like the agent's own voice. A headset or lower speaker volume helps.`);
       return listen();
     }
-    if (text) return sendTurn(text, conf, true);
+    if (text) return sendTurn(text, conf, true, r._speechEndAt ? Math.round(performance.now() - r._speechEndAt) : null);
     if (r._retryWithWhisper) return listen();
     if (r._error && r._error !== "no-speech") return setStatus("Type what the retailer says, or fix the mic");
     if (bargeInMode && S.speaking) return;                  // agent still talking, nobody interrupted
@@ -385,12 +422,14 @@ async function listenWhisper() {
     form.append("audio", new Blob(chunks, { type: rec.mimeType || "audio/webm" }), "turn.webm");
     form.append("language_hint", "");
     try {
+      const sttStart = performance.now();
       const t = await api("/api/stt", form, true);
+      const sttMs = Math.round(performance.now() - sttStart);
       if (t.text && isLikelyEcho(t.text, rec._speechAt, false)) {
         addMsg("system", `Ignored "${t.text}" - it sounds like the agent's own voice. A headset or lower speaker volume helps.`);
         return listen();
       }
-      if (t.text) sendTurn(t.text, t.confidence, true);
+      if (t.text) sendTurn(t.text, t.confidence, true, sttMs);
       else setStatus("Could not hear that - speak again or type");
     } catch (e) { addMsg("system", "Whisper: " + e.message); setStatus("Type instead"); }
   };
