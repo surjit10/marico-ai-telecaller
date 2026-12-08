@@ -1,7 +1,7 @@
-"""Provider adapters behind ONE interface: chat(system, messages, tools) -> LLMReply.
+"""Provider adapters behind a single interface: chat(system, messages, tools) -> LLMReply.
 
-Switching free <-> paid is a .env change (LLM_PROVIDER=groq|anthropic). The agent keeps history in
-one canonical (OpenAI-style) format; each adapter converts it on the way in and out:
+The provider is selected in .env (LLM_PROVIDER=groq|gemini|anthropic). The agent keeps history in one
+OpenAI-style format; each adapter converts it on the way in and out:
 
   {"role": "user", "content": str}
   {"role": "assistant", "content": str | None, "tool_calls": [{"id", "name", "arguments": dict}],
@@ -61,7 +61,7 @@ class GroqLLM:
         if not config.GROQ_API_KEY:
             raise LLMError("auth", "GROQ_API_KEY is not set. Create a free key at console.groq.com and put it in .env")
         from groq import Groq
-        # max_retries=0: on a rate limit we move to the next free model at once instead of the SDK sleeping
+        # max_retries=0: on a rate limit the agent moves to the next model instead of waiting in the SDK
         self.client = Groq(api_key=config.GROQ_API_KEY, max_retries=0, timeout=30)
         self.model = model or config.DEFAULT_MODELS["groq"]
 
@@ -111,7 +111,7 @@ class GroqLLM:
                 break
             except groq.RateLimitError as exc:
                 wait = re.search(r"try again in ([\d.]+)s", str(exc))
-                if wait and float(wait.group(1)) <= 2.5 and not waited:   # short per-minute wait: worth it
+                if wait and float(wait.group(1)) <= 2.5 and not waited:   # wait only for short per-minute limits
                     waited = True
                     time.sleep(float(wait.group(1)) + 0.2)
                     continue
@@ -161,7 +161,7 @@ class GeminiLLM:
         msgs = GroqLLM._to_openai(system, messages)
         for m in msgs:
             # Gemini 3 requires a thought signature on every past function call. Calls made by another model
-            # (e.g. Groq before a fallback) have none, so we send Google's documented placeholder.
+            # (e.g. Groq before a fallback) have none, so Google's documented placeholder is sent.
             for tc in m.get("tool_calls") or []:
                 tc.setdefault("extra_content", {"google": {"thought_signature": "skip_thought_signature_validator"}})
         payload = {
@@ -317,9 +317,9 @@ def make_llm(provider: str | None = None, model: str | None = None):
 
 
 def make_fallback_chain() -> list:
-    """Backup models tried in order when the primary is rate-limited or down (free-tier load spreading).
+    """Fallback models, tried in order when the primary is rate-limited or unavailable.
 
-    Each Groq model has its OWN per-minute token budget, so rotating models multiplies free capacity.
+    Each Groq model has its own per-minute token budget, so rotating models increases free-tier capacity.
     Configure with LLM_FALLBACK_CHAIN="groq:qwen/qwen3.8-27b,groq:openai/gpt-oss-20b,gemini:gemini-3.5-flash-lite".
     """
     specs = [s.strip() for s in config.LLM_FALLBACK_CHAIN.split(",") if s.strip()]
@@ -331,5 +331,5 @@ def make_fallback_chain() -> list:
         try:
             chain.append(ADAPTERS[provider.strip().lower()](model.strip() or None))
         except (LLMError, KeyError):
-            continue                       # missing key / unknown provider -> skip silently
+            continue                       # skip providers without a key or with an unknown name
     return chain

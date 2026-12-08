@@ -1,4 +1,4 @@
-"""Data audit of the synthetic workbook -> docs/data_audit.md (source for the 'imperfect data' slide).
+"""Data audit of the synthetic workbook; writes docs/data_audit.md.
 
 Run:  .venv/bin/python scripts/data_audit.py
 """

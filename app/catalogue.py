@@ -1,8 +1,7 @@
 """Catalogue resolver and unit/quantity normaliser.
 
-The LLM passes what the retailer said ("Parachute chhoti bottle", "Saffola 5 litre"); this module
-maps it onto the closed 20-SKU catalogue and returns candidates. It never invents a product.
-Units are normalised deterministically: dozen -> x12, litre -> packs, box/case/carton -> clarify.
+Maps a spoken product reference ("Parachute chhoti bottle", "Saffola 5 litre") to candidates from the
+20-SKU catalogue, and normalises quantities: dozen -> x12, litres -> packs, boxes/cases -> clarification.
 """
 from __future__ import annotations
 
@@ -51,7 +50,7 @@ def _size_in_query(text: str) -> float | None:
     num, unit = float(m.group(1)), (m.group(2) or "").strip()
     if unit in {"l", "ltr", "litre", "liter", "kg"}:
         return num * 1000
-    if not unit and num <= 10:      # "1 litre" said as "1", "5" -> treat small numbers as litres/kg
+    if not unit and num <= 10:      # a bare small number ("1", "5") is read as litres/kg
         return num * 1000
     return num
 
@@ -154,13 +153,13 @@ def normalise_quantity(product: Product, quantity: float, unit: str = "piece",
 
 
 def is_vague_quantity(text: str) -> bool:
-    """True for phrases like 'a few more than last time' / 'thoda zyada' that must be clarified (CS11)."""
+    """True for vague amounts such as 'a few more than last time' or 'thoda zyada' (scenario CS11)."""
     toks = set(_tokens(text))
     return bool(toks & VAGUE_WORDS) and not any(t.isdigit() for t in toks)
 
 
 def parse_spoken_quantity(text: str) -> dict:
-    """Small helper for tests/UI: 'ek darjan' -> 12, '2 box' -> clarify, '15' -> 15, 'thoda zyada' -> clarify."""
+    """Parse a spoken quantity: 'ek darjan' -> 12, '15' -> 15; boxes, ranges and vague amounts need clarification."""
     t = text.lower().strip()
     if any(p in t for p in HALF_DOZEN_PATTERNS):
         return {"ok": True, "quantity": 6, "unit": "piece"}

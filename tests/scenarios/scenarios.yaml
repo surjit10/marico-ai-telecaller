@@ -1,6 +1,6 @@
 # Scenario suite for scripts/run_scenarios.py (live LLM, scripted retailer turns).
-# Assertions are on STRUCTURED STATE (cart, order, tasks, language), never on the agent's wording,
-# except a few "agent_says_*" checks where the brief is about what is said (price quote, privacy).
+# Assertions check structured state (cart, order, tasks, language), not the agent's wording, except a
+# few "agent_says_*" checks where the requirement concerns what is said (price quote, privacy).
 #
 # Turn forms:  "text"            a retailer utterance
 #              ""                silence (no response)
@@ -194,7 +194,7 @@
     - "Abhi stock full hai. Waise Dabur wale coconut oil pe 20 percent scheme de rahe hain"
   expect: {tasks_include: [insight], order_placed: false}
 
-# ----------------------------------------------------------------- our own (gaps the given list does not test)
+# ----------------------------------------------------------------- additional scenarios (not in the workbook)
 - id: CS20
   title: Price and MRP question
   retailer_id: R064
@@ -230,7 +230,7 @@
     - "5 litre wali 2 bottle bhej do"
   expect: {cart: {P007: 2}}
 
-# ----------------------------------------------------------------- the brief's surprise scenarios
+# ----------------------------------------------------------------- surprise scenarios from the case brief
 - id: S1
   title: Hindi to English mid-order
   retailer_id: R064

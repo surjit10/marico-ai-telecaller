@@ -1,12 +1,12 @@
-"""Order state machine: the cart, its validators, and the read-back -> confirm gate.
+"""Order state machine: cart, validation and the read-back/confirmation gate.
 
-Hard guarantees enforced here (never by the prompt):
-  * only catalogue SKUs; prices = Distributor_Billing_Price_INR x quantity (computed in code)
+Rules enforced here rather than in the prompt:
+  * only catalogue SKUs; line value = Distributor_Billing_Price_INR x quantity
   * quantity is a whole number >= MOQ and <= distributor stock (net of reservations)
   * out-of-stock SKUs cannot be added
-  * an order can be confirmed only after a read-back of the CURRENT cart version
-    (any change after the read-back makes it stale -> the agent must read back again)
-  * confirmation reserves stock atomically; orders above 4x typical value are held for a human
+  * an order can be confirmed only after a read-back of the current cart version; any change
+    after the read-back requires a new one
+  * confirmation reserves stock atomically; orders above 4x the typical value are held for review
 """
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ class OrderSession:
         self.call_id = call_id
         self.cart = Cart()
         self.confirmed_order: dict | None = None
-        self.retailer_turns = 0          # incremented by the agent each time the retailer speaks
+        self.retailer_turns = 0          # incremented each time the retailer speaks
         self.readback_turn: int | None = None
 
     @property
@@ -93,7 +93,7 @@ class OrderSession:
             out = {"ok": False, "error": "exceeds_stock", "available": available, "requested": units,
                    "message": f"Only {available} pieces of {product.label} are available. Tell the retailer and "
                               f"ask whether to take {available} now."}
-            if norm.get("pieces_per_box"):          # the order was in boxes: give box numbers, computed here
+            if norm.get("pieces_per_box"):          # quantity given in boxes: report box counts
                 ppb = norm["pieces_per_box"]
                 out["pieces_per_box"] = ppb
                 out["available_full_boxes"] = available // ppb

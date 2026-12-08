@@ -1,7 +1,7 @@
-"""Recommendation engine: WHAT to recommend, HOW MUCH, and WHICH single cross-sell / upsell.
+"""Recommendation engine: what to recommend, how much, and which single cross-sell / upsell.
 
-Output is a "call brief" per retailer: compact, explainable (every item carries a reason) and
-inventory-aware (nothing is suggested that the mapped distributor cannot supply).
+Output is a call brief per retailer. Every item carries a reason, and only SKUs the mapped distributor
+can supply are suggested.
 Formulas are documented in docs/business_logic.md.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from statistics import median
 from app import config
 from app.data_store import DataStore, Product
 
-# Validated meaning of the workbook's Cross_Sell_Opportunity labels -> SKU groups
+# SKU groups behind the workbook's Cross_Sell_Opportunity labels
 LABEL_SKUS = {
     "Parachute 200 ml to 500 ml trade-up": {"from": ["P002"], "to": ["P001"]},
     "Saffola Gold replenishment": {"group": ["P006", "P007"]},
@@ -42,7 +42,7 @@ def _safety_days(segment: str) -> int:
 
 
 def sku_metrics(row: dict) -> dict:
-    """Per retailer-SKU depletion maths (synthetic data is noisy -> use for ranking, then ASK the retailer)."""
+    """Depletion metrics for one retailer-SKU row. Used for ranking; the retailer is asked for actual stock."""
     daily = row["avg_monthly_qty"] / 30 if row["avg_monthly_qty"] else 0.0
     est_on_hand = max(0.0, row["last_qty"] - daily * row["days_since"]) if daily else float(row["last_qty"])
     expected_cover = (row["last_qty"] / daily) if daily else float("inf")
@@ -56,7 +56,7 @@ def sku_metrics(row: dict) -> dict:
 
 
 def suggested_quantity(row: dict, retailer: dict, on_hand: float | None = None) -> int:
-    """ceil(daily x (cycle + safety) - on_hand), trend-adjusted, >= 1. Stock clamping is done by the caller."""
+    """ceil(daily_rate x (cycle + safety days) - on_hand), trend-adjusted, minimum 1. The caller clamps to stock."""
     m = sku_metrics(row)
     cycle = retailer["purchase_frequency_days"] + _safety_days(retailer["segment"])
     stock_now = m["est_on_hand"] if on_hand is None else on_hand
@@ -80,7 +80,7 @@ def substitutes(store: DataStore, distributor_id: str, sku_id: str, limit: int =
 
 
 def validate_cross_sell_label(store: DataStore, retailer: dict, bought: set[str]) -> dict:
-    """The workbook label is often inconsistent with history; reclassify it before pitching."""
+    """Reclassify the workbook's cross-sell label against purchase history (the two often disagree)."""
     label = retailer["cross_sell_label"]
     spec = LABEL_SKUS.get(label)
     if not spec:
@@ -144,7 +144,7 @@ def pick_cross_sell(store: DataStore, retailer: dict, bought: set[str], label_ch
         return None
     score, p, why = best
     trial = max(3, math.ceil(0.35 * _peer_median_qty(store, p.sku_id)))
-    if p.price <= 30:                     # sachets: trial in a sensible multiple
+    if p.price <= 30:                     # low-priced sachets: trial quantity of at least 12
         trial = max(trial, 12)
     trial = min(trial, store.available(dist, p.sku_id))
     return {"sku_id": p.sku_id, "product": p.label, "price_inr": p.price, "trial_qty": trial,
@@ -245,7 +245,7 @@ def build_call_brief(store: DataStore, retailer_id: str) -> dict:
 
 
 def compact_brief_for_llm(brief: dict) -> dict:
-    """Smaller version sent to the LLM (token budget on free tiers): only what the conversation needs."""
+    """Reduced brief for the LLM prompt: only the fields the conversation needs."""
     keep_line = ("sku_id", "product", "last_qty", "avg_monthly_qty", "days_since_last_order",
                  "suggested_qty", "distributor_stock", "talking_point")
     return {

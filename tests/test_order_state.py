@@ -70,7 +70,7 @@ def test_confirm_reserves_stock(store):
     assert other.add_or_update_line("P001", 10)["error"] == "exceeds_stock"
 
 
-def test_order_record_has_required_fields(store):                  # brief: retailer, distributor, SKU, qty, value, status
+def test_order_record_has_required_fields(store):                  # required fields: retailer, distributor, SKU, qty, value, status
     s = session(store)
     s.add_or_update_line("P001", 2)
     read_back(s)

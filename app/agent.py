@@ -1,12 +1,11 @@
-"""Conversation orchestrator: retailer utterance -> LLM -> tool calls -> spoken reply.
+"""Conversation orchestrator: retailer utterance -> LLM -> tool calls -> reply text.
 
-Design notes (explainable in Round 2):
-  * Progressive disclosure: the system prompt only knows the shop name/city until verify_identity
-    returns "confirmed"; then the compact call brief is added.
-  * Token budget (free tiers): only the last N exchanges are sent, cut at a clean user boundary;
-    the live cart state is appended to the newest user message instead of being remembered.
-  * Resilience: a rate-limited/unreachable primary LLM falls back to a second provider if configured,
-    otherwise the agent says a short holding line instead of crashing.
+* Progressive disclosure: the system prompt contains only the shop name and city until
+  verify_identity returns "confirmed"; the call brief is added after that.
+* Token budget: on free-tier providers only the last N exchanges are sent, and the current cart
+  state is attached to the newest user message rather than kept in history.
+* Resilience: on a rate limit or provider error the request moves to the next model in the
+  fallback chain; if every model fails, a short holding line is returned instead of an error.
 """
 from __future__ import annotations
 
@@ -24,7 +23,7 @@ from app.timeparse import parse_callback_time
 from app.tools import PRE_VERIFY_TOOL_DEFS, TOOL_DEFS, CallSession, execute_tool
 
 KICKOFF = "[Call connected. The retailer picked up and said: \"Hello?\"]"
-# errors worth retrying on the next model in the chain (auth errors are a config problem -> raised)
+# error kinds retried on the next model in the chain; auth errors are configuration problems and are raised
 FALLBACK_KINDS = ("rate_limit", "connection", "other", "bad_request")
 LOW_STT_CONFIDENCE = 0.6
 FALSE_CLAIM_CORRECTION = (
@@ -32,7 +31,7 @@ FALSE_CLAIM_CORRECTION = (
     "but confirm_order was NOT called and NO order exists. That reply was not spoken. If the retailer clearly said "
     "yes to the latest full read-back, call confirm_order now with their words and give the short_ref it returns. "
     "Otherwise ask them to confirm. Never invent an order number.]")
-TOOL_JSON = re.compile(r'\{\s*"[A-Za-z_]+"\s*:')          # a JSON object written into the spoken reply
+TOOL_JSON = re.compile(r'\{\s*"[A-Za-z_]+"\s*:')          # JSON object embedded in reply text
 TOOL_JSON_CORRECTION = (
     "[system check, not the retailer: your last reply contained raw JSON / tool arguments as text, so it was not "
     "spoken. Call tools only through function calling, then speak to the retailer in plain sentences.]")
@@ -41,11 +40,11 @@ GOODBYE = re.compile(r"dhanyavaad|dhanyawad|धन्यवाद|thank|நன�
 
 
 def speakable(text: str) -> str:
-    """Replies are spoken on a phone line: strip markdown (bold, bullets, headings) and collapse line breaks."""
+    """Prepare reply text for speech: remove markdown (bold, list markers, headings) and line breaks."""
     text = re.sub(r"[*_`#]{1,3}", "", text or "")
     text = re.sub(r"(?m)^\s*(?:[-•]|\d+[.)])\s+", "", text)          # list markers at line start
     text = re.sub(r"\s*\n+\s*", " ", text)
-    text = re.sub(r"([?!।])(?=[^\s?!।\d])", r"\1 ", text)              # "theek hai?Ji" -> "theek hai? Ji"
+    text = re.sub(r"([?!।])(?=[^\s?!।\d])", r"\1 ", text)              # space after sentence punctuation
     return re.sub(r"\s{2,}", " ", text).strip()
 
 
@@ -64,7 +63,7 @@ class Agent:
     def __init__(self, retailer_id: str, llm=None, store: DataStore | None = None, call_id: str | None = None,
                  fallback_llm="auto", log: bool = True, hindi_script: str | None = None):
         self.store = store or get_store()
-        # per-call override: voice calls use Devanagari (Hindi TTS voices read it far better than Hinglish)
+        # Hindi script for this call; voice calls use Devanagari, which Hindi TTS voices read more reliably
         self.hindi_script = (hindi_script or config.HINDI_SCRIPT).lower()
         self.session = CallSession(self.store, retailer_id, call_id)
         self.llm = llm or make_llm()
@@ -75,7 +74,7 @@ class Agent:
         else:
             self.fallbacks = list(fallback_llm) if isinstance(fallback_llm, (list, tuple)) else [fallback_llm]
         self.messages: list[dict] = []
-        self.silences = 0                       # consecutive turns with no response (CS22)
+        self.silences = 0                       # consecutive turns without a response
         self.log = log
         self.totals = {"input_tokens": 0, "output_tokens": 0, "llm_calls": 0}
         self._base_prompt = (config.PROMPTS_DIR / "system.md").read_text(encoding="utf-8")
@@ -95,8 +94,8 @@ class Agent:
         return prompt
 
     def _context(self, provider: str) -> list[dict]:
-        """History sent to the LLM. Append-only (never edited) so paid models' history checks and prompt
-        caching stay valid; on free providers only the last N exchanges are sent (token budget)."""
+        """Messages sent to the LLM. History is append-only so prompt caching stays valid on paid providers;
+        free providers receive only the last N exchanges."""
         msgs = self.messages
         if provider == "anthropic":
             return msgs
@@ -106,15 +105,15 @@ class Agent:
             user_idx = [i for i, m in enumerate(msgs) if m["role"] == "user"]
         last_user = user_idx[-1] if user_idx else 0
         out = []
-        for i, m in enumerate(msgs):            # shorten tool results from earlier turns (token budget)
+        for i, m in enumerate(msgs):            # truncate tool results from earlier turns
             if m["role"] == "tool" and i < last_user and len(m["content"]) > config.OLD_TOOL_RESULT_CHARS:
                 m = {**m, "content": m["content"][:config.OLD_TOOL_RESULT_CHARS] + "…(truncated)"}
             out.append(m)
         return out
 
     def _tools(self, provider: str) -> list[dict]:
-        # free providers: before identity is verified only the 6 relevant tools are sent (saves ~1/2 the tokens).
-        # paid (Anthropic): keep the tool list constant so prompt caching and preserved thinking stay valid.
+        # Before identity is verified, free providers receive only the pre-verification tools (about half the
+        # tokens). Anthropic always receives the full list so prompt caching stays valid.
         if self.session.identity == "confirmed" or provider == "anthropic":
             return TOOL_DEFS
         return PRE_VERIFY_TOOL_DEFS
@@ -128,7 +127,7 @@ class Agent:
 
     # ------------------------------------------------------------------ LLM with fallback
     def _chat(self) -> LLMReply:
-        """Primary model first; on rate limit / outage try each backup in order for THIS request only."""
+        """Try the primary model, then each fallback model in order, for this request only."""
         last_exc: LLMError | None = None
         for llm in [self.llm, *self.fallbacks]:
             try:
@@ -146,7 +145,7 @@ class Agent:
         s = self.session
         self._log({"event": "call_start", "retailer_id": s.retailer["retailer_id"], "language": s.language,
                    "provider": getattr(self.llm, "provider", "?"), "model": getattr(self.llm, "model", "?")})
-        if self.store.is_dnc(s.retailer["retailer_id"]):           # second DNC check at dial time
+        if self.store.is_dnc(s.retailer["retailer_id"]):           # DNC is checked again at dial time
             s.ended, s.outcome = True, "blocked_dnc"
             self._log({"event": "call_blocked", "reason": "DNC"})
             return AgentTurn(text="", state=s.snapshot(), ended=True, error="Retailer is on the Do-Not-Call list.")
@@ -156,10 +155,10 @@ class Agent:
             self.messages.append({"role": "assistant", "content": text, "tool_calls": []})
             self._log({"event": "agent", "text": text, "templated": True})
             return AgentTurn(text=text, state=s.snapshot())
-        return self._run_loop()                                     # unknown language: LLM writes the greeting
+        return self._run_loop()                                     # no template for this language: the LLM writes the greeting
 
     def respond(self, retailer_text: str, stt_confidence: float | None = None) -> AgentTurn:
-        """One retailer turn. stt_confidence (0-1) comes from speech recognition when the turn was spoken."""
+        """Process one retailer turn. `stt_confidence` (0-1) is set when the text came from speech recognition."""
         s = self.session
         if s.ended:
             return AgentTurn(text="", state=s.snapshot(), ended=True)
@@ -167,7 +166,7 @@ class Agent:
         s.order.retailer_turns += 1
         if said:
             s.recent_utterances.append(said)
-            # unambiguous language switches are applied in code before the LLM runs (S1 / CS05)
+            # clear language switches are applied before the LLM runs (scenario CS05)
             switch = detect_switch(said, s.language, s.retailer["language"])
             if switch:
                 self._log({"event": "language_switch", "from": s.language, "to": switch, "by": "code"})
@@ -176,18 +175,20 @@ class Agent:
             return self._silence()
         self.silences = 0
         content = said
-        if stt_confidence is not None and stt_confidence < LOW_STT_CONFIDENCE:   # CS18
+        if stt_confidence is not None and stt_confidence < LOW_STT_CONFIDENCE:   # scenario CS18
             content += (f"\n[speech recognition unsure (confidence {stt_confidence:.2f}): do not add or change "
                         "any order line from this turn; ask the retailer to repeat the product and quantity]")
-        # live state is frozen into the message when it arrives (history is never edited afterwards)
+        # the state snapshot is stored with the message; history is not edited later
         self.messages.append({"role": "user", "content": f"{content}\n[state: {self._state_note()}]",
                               "display": content})
         self._log({"event": "retailer", "text": content, "stt_confidence": stt_confidence})
         return self._run_loop()
 
     def _silence(self) -> AgentTurn:
-        """CS22, handled in code (seen live: the model hung up after ONE silence). 1st silence -> fixed re-prompt
-        with no LLM call; 2nd in a row -> end the call politely and schedule a retry; a draft cart is never placed."""
+        """Handle a turn with no response (scenario CS22) without calling the LLM.
+
+        The first silence gets a fixed re-prompt. A second consecutive silence ends the call and schedules
+        a retry; a draft cart is never placed."""
         s = self.session
         self.silences += 1
         self.messages.append({"role": "user", "content": f"[no response from the retailer]\n[state: {self._state_note()}]",
@@ -207,7 +208,7 @@ class Agent:
             self._log({"event": "call_end", "outcome": s.outcome, "summary": "no response twice", "totals": self.totals})
         return AgentTurn(text=text, state=s.snapshot(), ended=s.ended)
 
-    # ------------------------------------------------------------------ what was actually SAID (checked in code)
+    # ------------------------------------------------------------------ checks on the reply text
     @staticmethod
     def _numbers(text: str) -> set[str]:
         t = text.translate(DEVANAGARI_DIGITS)
@@ -215,9 +216,11 @@ class Agent:
         return set(re.findall(r"\d+", t))
 
     def _note_spoken_readback(self, text: str) -> None:
-        """Seen live: the model read the order back in its own words without get_order_summary, so the retailer's
-        "haan" was refused once. If the reply itself states every line (brand, pack, quantity) and the total of
-        the CURRENT cart, code records that as the read-back - it is verified against what was actually spoken."""
+        """Record a read-back when the reply itself states the whole cart.
+
+        The model sometimes reads the order back in its own words instead of calling get_order_summary.
+        If the reply contains every line (brand, pack size, quantity) and the total of the current cart,
+        it counts as the read-back."""
         order = self.session.order
         cart = order.cart
         if not cart.lines or order.confirmed_order or cart.readback_version == cart.version:
@@ -235,8 +238,9 @@ class Agent:
         self._log({"event": "readback_spoken", "cart_version": cart.version, "total": cart.total})
 
     def _note_spoken_offers(self, text: str) -> None:
-        """Seen live: a cross-sell was offered but record_offer was never called. An offer of the brief's cross-sell
-        or upsell product is detected from the reply, so the 1-offer limit and offers.csv hold either way."""
+        """Count an offer of the brief's cross-sell or upsell product when it appears in the reply.
+
+        Keeps the one-offer limit and offers.csv accurate when the model does not call record_offer."""
         s, low = self.session, text.lower()
         nums = self._numbers(text)
         brief = s.brief
@@ -258,14 +262,14 @@ class Agent:
         return line(table, self.session.language, self.hindi_script, **fmt)
 
     def _recovery_line(self) -> str:
-        """What to say when the LLM fails mid-turn and nothing has been said yet."""
+        """Line used when the LLM fails mid-turn before any reply text was produced."""
         order = self.session.order.confirmed_order
         if order:
             return self._line(ORDER_DONE_LINE, ref=order["order_id"][-4:])
         return self._line(HOLDING_LINE)
 
     def hangup(self) -> dict:
-        """Retailer hung up / line dropped. Never place an unconfirmed order; keep a callback for the draft."""
+        """Handle a dropped call. An unconfirmed cart is never placed; a callback task keeps the draft."""
         s = self.session
         if not s.ended:
             if s.order.cart.lines and not s.order.confirmed_order:
@@ -286,8 +290,8 @@ class Agent:
         usage = {"input_tokens": 0, "output_tokens": 0}
         error = self._rounds(spoken, trace, usage)
 
-        # Guard (seen live): gpt-oss wrote tool arguments as text ('{"retailer_utterance": "..."}') instead of
-        # calling the tool, and it was spoken. Raw JSON is never spoken; the model is corrected once.
+        # Some models emit tool arguments as plain text instead of a function call. That text is never
+        # spoken; the model is asked once to retry with function calling.
         if TOOL_JSON.search(" ".join(spoken)):
             self._log({"event": "tool_json_as_text", "text": " ".join(spoken)[:300]})
             spoken.clear()
@@ -296,13 +300,13 @@ class Agent:
             if not spoken or TOOL_JSON.search(" ".join(spoken)):
                 spoken[:] = [self._recovery_line()]
 
-        # Guard (seen live): the model told the retailer "order confirmed, number MO-…" without calling
-        # confirm_order. Such a reply is never spoken; the model is corrected once, then a safe re-ask is used.
+        # A reply that claims an order exists when none was created (e.g. with an invented order number) is
+        # never spoken. The model is asked once to call confirm_order; otherwise a confirmation question is used.
         s = self.session
         if s.order.cart.lines and not s.order.confirmed_order and claims_order_placed(" ".join(spoken)):
             self._log({"event": "false_order_claim", "text": " ".join(spoken)[:300]})
             spoken.clear()
-            if s.ended:                                  # it may also have ended the call; the retailer heard nothing
+            if s.ended:                                  # undo an end_call from the same reply; nothing has been said yet
                 s.ended, s.outcome = False, None
             self.messages.append({"role": "user", "content": FALSE_CLAIM_CORRECTION})
             error = self._rounds(spoken, trace, usage) or error
@@ -313,11 +317,11 @@ class Agent:
         text = speakable(" ".join(spoken))
         order = self.session.order.confirmed_order
         if order and not had_order:
-            # the order was placed this turn: the retailer must always hear the order number
+            # order placed in this turn: the reply must include the order reference
             if order["order_id"][-4:] not in text:
                 done = self._line(ORDER_DONE_LINE, ref=order["order_id"][-4:])
                 text = done if text in ("", self._line(CLOSING_LINE)) else f"{done} {text}"
-            # seen live: the model said goodbye but did not end the call. Unless it asked something, end it here.
+            # end the call after the order unless the reply asks the retailer something
             if not self.session.ended and not text.rstrip().endswith(("?", "？")):
                 self.session.ended, self.session.outcome = True, "order_placed"
                 self._log({"event": "auto_end_after_order"})
@@ -336,7 +340,7 @@ class Agent:
                          latency_ms=latency, usage=usage, error=error)
 
     def _rounds(self, spoken: list[str], trace: list[dict], usage: dict) -> str | None:
-        """Model ↔ tools rounds for one turn. Appends what is said to `spoken`; returns an error string or None."""
+        """Run model/tool rounds for one turn. Appends reply text to `spoken`; returns an error message or None."""
         error = None
         for _ in range(config.MAX_TOOL_ROUNDS_PER_TURN):
             try:
@@ -346,7 +350,7 @@ class Agent:
                     raise
                 error = str(exc)[:300]
                 self._log({"event": "llm_error", "kind": exc.kind, "message": error})
-                if not spoken:                  # a reply already spoken this turn stands on its own
+                if not spoken:                  # keep reply text already produced in this turn
                     spoken.append(self._recovery_line())
                 break
             self.totals["llm_calls"] += 1

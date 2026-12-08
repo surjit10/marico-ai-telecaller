@@ -25,7 +25,7 @@ def test_brief_is_inventory_aware(store):
     assert all(x["suggested_qty"] <= x["distributor_stock"] for x in b["replenish"])
     assert "P002" in {x["sku_id"] for x in b["unavailable_history_skus"]}         # 0 at D007
     p001 = next(x for x in b["replenish"] if x["sku_id"] == "P001")
-    assert p001["suggested_qty"] == 10                                             # worked example in README
+    assert p001["suggested_qty"] == 10                                             # worked example in docs/business_logic.md
 
 
 def test_cross_sell_is_new_to_store_and_in_stock(store):

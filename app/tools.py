@@ -1,8 +1,7 @@
-"""Tools the LLM may call. This module is the ONLY bridge between the LLM and business logic.
+"""Tools available to the LLM; the only interface between the model and the business logic.
 
-Tool definitions are provider-neutral (name / description / JSON-schema parameters); llm.py
-converts them for Groq (OpenAI format) or Anthropic. Every handler returns a JSON-ready dict with
-an "ok" flag so the model always gets an unambiguous answer.
+Tool definitions are provider-neutral (name, description, JSON-schema parameters) and are converted
+per provider in llm.py. Every handler returns a JSON-serialisable dict with an "ok" flag.
 """
 from __future__ import annotations
 
@@ -20,7 +19,7 @@ from app.order_state import OrderSession
 from app.recommender import build_call_brief, substitutes
 from app.timeparse import parse_callback_time, window_start
 
-# box/case words in Indian scripts (Latin ones come from catalogue.CASE_WORDS)
+# box/case words in Indian scripts (Latin-script words are in catalogue.CASE_WORDS)
 CASE_WORDS_NATIVE = ("बॉक्स", "डिब्बा", "डब्बा", "पेटी", "केस", "பெட்டி", "బాక్స్", "ಬಾಕ್ಸ್", "പെട്ടി", "બોક્સ")
 
 
@@ -34,7 +33,7 @@ OUTCOMES = ["order_placed", "callback", "declined", "escalated", "wrong_person",
 
 
 class CallSession:
-    """Everything the tools need to know about one live call."""
+    """State shared by the tools during one call."""
 
     def __init__(self, store: DataStore, retailer_id: str, call_id: str | None = None):
         self.store = store
@@ -46,14 +45,14 @@ class CallSession:
         self.offers = {"cross_sell": 0, "upsell": 0}
         self.offered_skus: set[str] = set()
         self.clarify_failures: dict[str, int] = {}
-        self.recent_utterances: list[str] = []  # what the retailer actually said (box-unit rule, G05)
+        self.recent_utterances: list[str] = []  # retailer utterances, used by the box-unit check
         self.tasks: list[dict] = []
         self.insights: list[dict] = []
         self.outcome: str | None = None
         self.summary: str = ""
         self.ended = False
         self.brief = build_call_brief(store, retailer_id)
-        # the call "happens" inside the retailer's preferred window on the simulation date
+        # simulated call time: start of the retailer's preferred window on the simulation date
         self.now = datetime.combine(config.SIM_DATE, dtime(window_start(self.retailer["calling_window"]), 10)
                                     ).astimezone()
 
@@ -144,11 +143,11 @@ NEEDS_IDENTITY = {"add_or_update_line", "remove_line", "get_order_summary", "con
 def _verify_identity(s: CallSession, status: str, owner_name: str = "") -> dict:
     s.identity = status
     if status == "wrong_person":
-        s.outcome = "wrong_person"          # kept if the line is then dropped / hung up
+        s.outcome = "wrong_person"          # kept if the call is dropped afterwards
     elif s.outcome == "wrong_person":
-        s.outcome = None                    # it was the shop after all
+        s.outcome = None                    # identity confirmed after an earlier wrong_person
     if status == "confirmed":
-        # the brief is added to the system prompt from now on (not repeated here: saves tokens every request)
+        # the brief is added to the system prompt from now on rather than returned here (saves tokens)
         out = {"ok": True, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 "
                                           "minutes. Then go ONE item per turn: start with the first replenish "
                                           "item only (what they took last time + suggested_qty) in one short "
@@ -185,8 +184,8 @@ def _check_inventory(s: CallSession, sku_id: str) -> dict:
 
 def _add_or_update_line(s: CallSession, sku_id: str, quantity: float, unit: str = "piece",
                         source: str = "requested", pieces_per_box: int | None = None) -> dict:
-    # Surprise S4: after a box order, "20 nahi, 15 kar do" means 15 pieces. A box unit is accepted only if the
-    # retailer said box/case/peti in the last two turns; otherwise the model is told to use pieces.
+    # After a box order, a later change such as "20 nahi, 15 kar do" refers to pieces. A box unit is
+    # accepted only if the retailer mentioned boxes in the last two turns.
     if (unit or "").strip().lower() in CASE_WORDS and s.recent_utterances and not mentions_case(
             s.recent_utterances[-2:]):
         return {"ok": False, "error": "unit_not_said",
@@ -226,7 +225,7 @@ def _confirm_order(s: CallSession, retailer_utterance: str) -> dict:
         return res
     order = res["order"]
     sync = {"status": "FAILED", "attempts": 0}
-    for attempt in range(1, 4):                         # idempotent -> safe to retry
+    for attempt in range(1, 4):                         # idempotent, so retries are safe
         sync = oms_mock.submit_order(order)
         sync["attempts"] = attempt
         if sync.get("http_status") in (200, 201):
@@ -293,7 +292,7 @@ def _set_language(s: CallSession, language: str) -> dict:
 
 def _end_call(s: CallSession, outcome: str, summary: str = "") -> dict:
     if not s.order.confirmed_order and outcome == "order_placed":
-        # the model may believe an order exists; only confirm_order creates one. Keep the draft as a callback.
+        # only confirm_order creates an order; keep the draft as a callback task
         outcome = "callback" if s.order.cart.lines else "declined"
         if s.order.cart.lines:
             s.task_row("callback", callback_at="", requested_text="call ended before confirmation",
@@ -328,7 +327,7 @@ def execute_tool(session: CallSession, name: str, args: dict[str, Any] | None) -
         return HANDLERS[name](session, **clean)
     except TypeError as exc:
         return {"ok": False, "error": "bad_arguments", "message": str(exc)}
-    except Exception as exc:  # never crash the call because of one tool
+    except Exception as exc:  # a failing tool must not end the call
         return {"ok": False, "error": "tool_failed", "message": f"{type(exc).__name__}: {exc}"}
 
 

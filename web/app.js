@@ -167,16 +167,15 @@ async function handleTurn(d) {
   } else setStatus("Your turn - speak (🎤) or type");
 }
 
-// Echo guard: on speakers the mic can catch the end of the agent's own sentence
-// (seen live: greeting "...से बात हो रही है?" came back as "दूसरों से बात हो रही है").
+// Echo guard: with speakers, the microphone can pick up the end of the agent's own sentence.
 // A phrase heard right after (or during) the agent's speech that mostly repeats its words is ignored.
 const words = (t) => (t || "").toLowerCase().replace(/[.,!?।:;"'()\-–]/g, " ").split(/\s+/).filter(Boolean);
 function isLikelyEcho(heard, speechStartedAt, duringSpeech) {
   if (!S.lastAgentText) return false;
   const soon = duringSpeech || (speechStartedAt && S.ttsEndedAt && speechStartedAt - S.ttsEndedAt < 2500);
   if (!soon) return false;
-  // compare with the END of the agent's sentence only - that is the part an echo picks up, and it avoids
-  // ignoring a genuine answer that repeats the question ("महालक्ष्मी जी से बात हो रही है")
+  // compare with the end of the agent's sentence only: that is what an echo contains, and a genuine
+  // answer that repeats the question is not discarded
   const h = words(heard), agent = new Set(words(S.lastAgentText).slice(-8));
   if (h.length < 3) return false;
   return h.filter((w) => agent.has(w)).length / h.length >= 0.8;
@@ -309,8 +308,8 @@ function listenBrowser(bargeInMode) {
   };
   r.onerror = (ev) => {
     r._error = ev.error;
-    if (ev.error === "no-speech" || ev.error === "aborted") return;   // a real silence / our own abort
-    // anything else is a FAILURE of the recogniser, never a silence from the retailer
+    if (ev.error === "no-speech" || ev.error === "aborted") return;   // silence, or aborted by this page
+    // any other error is a recogniser failure, not silence
     const reasons = {
       "network": "Browser speech recognition could not reach its service (Brave and Chromium block it; use Google Chrome or Edge).",
       "service-not-allowed": "This browser does not allow speech recognition here (Brave blocks it; use Google Chrome or Edge).",

@@ -26,7 +26,7 @@ def test_unknown_product_returns_no_candidates(store):
     assert res["candidates"] == [] and res["needs_clarification"]
 
 
-def test_box_is_never_guessed(store):                            # CS07 / surprise S5
+def test_box_is_never_guessed(store):                            # CS07 / S5
     p = store.product("P001")
     assert normalise_quantity(p, 10, "box")["needs_clarification"]
     stated = normalise_quantity(p, 10, "box", pieces_per_box=24)
@@ -35,7 +35,7 @@ def test_box_is_never_guessed(store):                            # CS07 / surpri
 
 def test_units(store):
     assert normalise_quantity(store.product("P001"), 1, "dozen")["units"] == 12
-    assert normalise_quantity(store.product("P006"), 10, "litre")["units"] == 10     # data README rule
+    assert normalise_quantity(store.product("P006"), 10, "litre")["units"] == 10     # rule from the workbook README
     assert normalise_quantity(store.product("P007"), 10, "litre")["units"] == 2      # 2 x 5 L
     assert normalise_quantity(store.product("P007"), 7, "litre")["needs_clarification"]
     assert normalise_quantity(store.product("P010"), 2, "kg")["units"] == 2

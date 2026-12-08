@@ -1,5 +1,5 @@
-"""The live scenario suite is checked here without an LLM: the YAML is valid, it references real
-retailers and SKUs, it covers every brief scenario, and the assertion engine judges state correctly."""
+"""Checks the live scenario suite without an LLM: the YAML is valid, references real retailers and SKUs,
+covers the workbook and case-brief scenarios, and the assertion engine judges state correctly."""
 from scripts.run_scenarios import check, load_scenarios, view
 
 from app.agent import Agent

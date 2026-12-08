@@ -1,8 +1,8 @@
 """Data layer: loads the synthetic workbook once and serves typed lookups.
 
-Prototype choice: everything is held in memory (100 retailers, 20 SKUs) with a thread-safe
-inventory ledger for reservations. In production this layer becomes a Retailer-360 store plus a
-near-real-time inventory service (see docs/architecture.md); callers would not change.
+All data is held in memory (100 retailers, 20 SKUs) with a thread-safe ledger for stock reservations.
+In production this would be backed by a retailer-360 store and an inventory service behind the same
+interface (see docs/architecture.md).
 """
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ class Product:
 
 
 class DataStore:
-    """Read-only master data + a mutable inventory ledger (reservations) + runtime DNC list."""
+    """Read-only master data, a stock reservation ledger and the runtime DNC list."""
 
     def __init__(self, path: Path = config.DATA_PATH):
         if not Path(path).exists():

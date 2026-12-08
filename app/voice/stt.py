@@ -1,8 +1,8 @@
 """Server-side speech-to-text: Groq Whisper (free tier) behind one function.
 
-Why it exists next to the browser's Web Speech API: the browser recogniser is locked to one locale,
-while Whisper detects the spoken language itself, which is what a mid-call language switch needs.
-The adapter returns a confidence so the agent can ask the retailer to repeat (scenario CS18).
+Complements the browser's Web Speech API, which is fixed to one locale: Whisper detects the spoken
+language, which mid-call language switches need. A confidence score is returned so the agent can ask
+the retailer to repeat (scenario CS18).
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from app import config
 from app.language import LANGUAGES, WHISPER_CODES
 
 STT_MODEL = "whisper-large-v3-turbo"
-# Whisper reports a language name or code; map the ones we can meet in this market
+# Whisper returns a language name or code; map the ones relevant here
 _NAME_TO_LANGUAGE = {**{lang.lower(): lang for lang in LANGUAGES}, **{c: lang for lang, c in WHISPER_CODES.items()},
                      "urdu": "Hindi", "ur": "Hindi", "oriya": "Odia"}
 

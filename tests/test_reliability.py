@@ -1,6 +1,6 @@
-"""Guards for the fixes found in the live smoke test of 2026-12-08 (tracker items G04-G07, G10, G21).
+"""Reliability checks: model failures, unit handling, language switching, reply checks and silence.
 
-All scripted: no API key, no tokens.
+All tests use a scripted model (no API key).
 """
 import pytest
 
@@ -43,8 +43,8 @@ class FailAfter(ScriptedLLM):
         return super().chat(*a, **k)
 
 
-# ------------------------------------------------------------------ G05 / G07: box unit and stock maths
-def test_quantity_change_after_box_order_is_pieces(store):           # surprise S4 as seen live
+# ------------------------------------------------------------------ box units and stock limits
+def test_quantity_change_after_box_order_is_pieces(store):           # S4: quantity change after a box order
     agent = make_agent(store, "R064", [
         ("", [("verify_identity", {"status": "confirmed"})]), ("Ji, boliye.", []),
         ("Ek box mein kitne pieces?", []),
@@ -68,7 +68,7 @@ def test_quantity_change_after_box_order_is_pieces(store):           # surprise 
     assert second["ok"] and agent.session.order.cart.lines["P001"].qty_units == 15
 
 
-def test_box_unit_allowed_when_retailer_said_box(store):            # surprise S5
+def test_box_unit_allowed_when_retailer_said_box(store):            # S5
     agent = make_agent(store, "R064", [
         ("", [("verify_identity", {"status": "confirmed"})]), ("Ji.", []),
         ("", [("add_or_update_line", {"sku_id": "P001", "quantity": 10, "unit": "box", "pieces_per_box": 2})]),
@@ -80,7 +80,7 @@ def test_box_unit_allowed_when_retailer_said_box(store):            # surprise S
     assert results(turn, "add_or_update_line")[0]["ok"]
 
 
-def test_exceeds_stock_in_boxes_gives_box_numbers(store):           # G07: code does the maths, not the LLM
+def test_exceeds_stock_in_boxes_gives_box_numbers(store):           # box counts are computed in code
     from app.order_state import OrderSession
     order = OrderSession(store, "R064", "T1")               # D007 has 26 x P001
     res = order.add_or_update_line("P001", 15, "box", pieces_per_box=2)
@@ -88,7 +88,7 @@ def test_exceeds_stock_in_boxes_gives_box_numbers(store):           # G07: code 
     assert res["available_full_boxes"] == 13 and "13 full boxes" in res["message"]
 
 
-# ------------------------------------------------------------------ G06: language switch
+# ------------------------------------------------------------------ language switching
 @pytest.mark.parametrize("text,current,home,expected", [
     ("Actually let's continue in English. That's all.", "Hindi", "Hindi", "English"),
     ("English mein baat karo", "Hindi", "Hindi", "English"),
@@ -107,7 +107,7 @@ def test_detect_switch(text, current, home, expected):
     assert detect_switch(text, current, home) == expected
 
 
-def test_language_switch_is_recorded_without_the_model(store):     # surprise S1
+def test_language_switch_is_recorded_without_the_model(store):     # S1
     agent = make_agent(store, "R064", [
         ("", [("verify_identity", {"status": "confirmed"}), ("add_or_update_line", {"sku_id": "P006", "quantity": 10})]),
         ("Sure, I have noted it.", []),        # the model forgets set_language
@@ -119,7 +119,7 @@ def test_language_switch_is_recorded_without_the_model(store):     # surprise S1
     assert agent.session.order.cart.lines["P006"].qty_units == 10
 
 
-def test_every_data_language_has_fixed_lines(store):                 # G10
+def test_every_data_language_has_fixed_lines(store):                 # every language in the data
     langs = {r["language"] for r in store.retailers.values()}
     for lang in langs:
         assert lang in GREETINGS and lang in HOLDING_LINE and lang in CLOSING_LINE, lang
@@ -135,7 +135,7 @@ def test_regional_retailer_greeted_without_llm(store):
         assert store.retailer(rid)["name"] in turn.text and llm.calls == 0
 
 
-# ------------------------------------------------------------------ G04: LLM failures
+# ------------------------------------------------------------------ LLM failures
 def test_bad_request_falls_back_to_next_model(store):
     backup = ScriptedLLM([("", [("verify_identity", {"status": "confirmed"})]), ("Ji, boliye.", [])])
     agent = Agent("R064", llm=FailingLLM("bad_request"), store=store, fallback_llm=[backup])
@@ -181,7 +181,7 @@ def test_auth_error_is_not_hidden(store):
         agent.respond("haan")
 
 
-def test_order_number_always_spoken_when_order_placed(store):     # seen live: model ended with no text
+def test_order_number_always_spoken_when_order_placed(store):     # model ends the call without any text
     agent = make_agent(store, "R064", [
         ("", [("verify_identity", {"status": "confirmed"}), ("add_or_update_line", {"sku_id": "P001", "quantity": 5})]),
         ("", [("get_order_summary", {})]),
@@ -195,7 +195,7 @@ def test_order_number_always_spoken_when_order_placed(store):     # seen live: m
     assert ref in turn.text and turn.ended and turn.text.lower().count("dhanyavaad") == 1   # one goodbye only
 
 
-# ------------------------------------------------------------------ G25: invented order confirmation (seen live, S4)
+# ------------------------------------------------------------------ replies claiming an order that does not exist
 def _cart_ready(store, steps):
     agent = make_agent(store, "R064", [
         ("", [("verify_identity", {"status": "confirmed"}), ("add_or_update_line", {"sku_id": "P001", "quantity": 15})]),
@@ -259,16 +259,16 @@ def test_replies_are_speakable():
     assert speakable("Saffola Gold 1 litre - 10 pieces") == "Saffola Gold 1 litre - 10 pieces"   # mid-line dash kept
 
 
-# ------------------------------------------------------------------ G21: unclear speech (CS18)
+# ------------------------------------------------------------------ unclear speech (CS18)
 def test_low_stt_confidence_is_flagged_to_the_model(store):
     agent = make_agent(store, "R064", [("Ji?", [])])
     agent.start()
     agent.respond("parachute paanch sau ke pandrah", stt_confidence=0.31)
     assert "speech recognition unsure" in agent.messages[-2]["content"]
-    assert config.SIM_DATE  # config import used
+    assert config.SIM_DATE
 
 
-# ------------------------------------------------------------------ CS22: silence handled in code (seen live in the browser)
+# ------------------------------------------------------------------ silence (CS22)
 def test_first_silence_reprompts_without_llm_and_never_ends(store):
     llm = ScriptedLLM([("Dhanyavaad.", [("end_call", {"outcome": "no_response"})])])   # model would hang up
     agent = Agent("R064", llm=llm, store=store, fallback_llm=None)
@@ -302,17 +302,17 @@ def test_voice_calls_use_devanagari_fixed_lines(store):
     assert agent.respond("").text == line(REPROMPT_LINE, "Hindi", "devanagari")
 
 
-def test_hangup_after_wrong_person_records_wrong_person(store):   # seen live: was recorded as no_response
+def test_hangup_after_wrong_person_records_wrong_person(store):   # outcome stays wrong_person
     agent = make_agent(store, "R064", [("Maaf kijiye, galat number.", [("verify_identity", {"status": "wrong_person"})])])
     agent.start()
     agent.respond("Yeh doosri dukaan hai")
     assert agent.hangup()["outcome"] == "wrong_person"
 
 
-# ------------------------------------------------------------------ seen in the first full voice call (Chrome)
+# ------------------------------------------------------------------ tool arguments as text; ending after an order
 def test_tool_arguments_written_as_text_are_never_spoken(store):
     agent = _cart_ready(store, [
-        ('{ "retailer_utterance": "हां यह सही है" }', []),                          # gpt-oss did this live
+        ('{ "retailer_utterance": "हां यह सही है" }', []),                          # tool arguments emitted as text
         ("", [("confirm_order", {"retailer_utterance": "हां यह सही है"})]),          # after the correction
         ("Order ho gaya ji.", []),
     ])
@@ -346,8 +346,8 @@ def test_call_stays_open_if_agent_asks_after_order(store):
     assert not turn.ended and agent.session.order.confirmed_order
 
 
-# ------------------------------------------------------------------ read-back and offers verified from what was SAID
-def test_spoken_readback_counts_without_the_summary_tool(store):    # seen live: one extra "is this right?"
+# ------------------------------------------------------------------ read-back and offers detected from the reply text
+def test_spoken_readback_counts_without_the_summary_tool(store):    # no summary tool call
     agent = make_agent(store, "R064", [
         ("", [("verify_identity", {"status": "confirmed"}), ("add_or_update_line", {"sku_id": "P018", "quantity": 2})]),
         ("तो आपका ऑर्डर: Nihar Naturals Coconut Oil 500 ml – 2 टुकड़े, कुल ₹296. क्या मैं इसे कन्फर्म कर दूँ?", []),

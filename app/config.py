@@ -1,7 +1,6 @@
 """Central configuration: paths, environment, simulation date and business-rule thresholds.
 
-Every tunable number used by the planner, recommender and order engine lives here so the
-business logic stays explainable ("why 2.5x?" -> one place to look and change).
+All thresholds used by the planner, recommender and order engine are defined here.
 """
 from __future__ import annotations
 
@@ -29,7 +28,7 @@ PROMPTS_DIR = BASE_DIR / "app" / "prompts"
 SIM_DATE = date.fromisoformat(os.getenv("SIM_DATE", "2026-11-20"))
 
 # ---------------------------------------------------------------- LLM
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq").strip().lower()          # groq | anthropic
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq").strip().lower()          # groq | gemini | anthropic
 LLM_MODEL = os.getenv("LLM_MODEL", "").strip()                              # empty -> provider default
 LLM_FALLBACK_CHAIN = os.getenv("LLM_FALLBACK_CHAIN", "").strip()            # "provider:model,provider:model"
 LLM_FALLBACK_PROVIDER = os.getenv("LLM_FALLBACK_PROVIDER", "").strip().lower()  # legacy single fallback
@@ -38,7 +37,7 @@ LLM_EFFORT = os.getenv("LLM_EFFORT", "low").strip()                         # re
 DEFAULT_MODELS = {
     "groq": "openai/gpt-oss-120b",
     "anthropic": "claude-opus-5-5",
-    "gemini": "gemini-3.5-flash-lite",   # older 2.5 models are closed to new keys; flash-latest was overloaded
+    "gemini": "gemini-3.5-flash-lite",   # default Gemini model for the fallback chain
 }
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
@@ -46,11 +45,11 @@ ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 # ---------------------------------------------------------------- conversation
 AGENT_NAME = os.getenv("AGENT_NAME", "Aarav")
-# Script the agent writes Hindi in. "roman" (Hinglish in Latin letters) reads well in text mode;
-# switch to "devanagari" if your TTS voice sounds better with it.
+# Default script for Hindi replies: "roman" (Hinglish in Latin letters) or "devanagari".
+# The voice console overrides it per call (Devanagari for speech).
 HINDI_SCRIPT = os.getenv("HINDI_SCRIPT", "roman").strip().lower()
 MAX_TOOL_ROUNDS_PER_TURN = 8
-HISTORY_TURNS_KEPT = 6           # retailer turns kept in context on free providers (8k tokens/min budget)
+HISTORY_TURNS_KEPT = 6           # retailer turns kept in context on free providers (per-minute token limits)
 OLD_TOOL_RESULT_CHARS = 240      # older tool results are shortened to this many characters (free providers)
 
 # ---------------------------------------------------------------- business rules

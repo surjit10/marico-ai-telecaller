@@ -1,13 +1,13 @@
-"""Run the scenario suite against the LIVE agent (real LLM) and write docs/test_report.md.
+"""Run the scenario suite against the live agent (real LLM) and write docs/test_report.md.
 
 Usage:
   .venv/bin/python scripts/run_scenarios.py --list
   .venv/bin/python scripts/run_scenarios.py --only S1,S2,S3,S4,S5,S6 --max-calls 80
   .venv/bin/python scripts/run_scenarios.py --runs 3 --only S4 --pause 2
 
-Free-tier note: one scenario costs ~5-12 LLM requests of ~3-5k tokens. --max-calls stops the run before it
-burns the day's quota; --pause spaces turns out to stay under per-minute token limits. Every run writes its
-orders, tasks and call logs to outputs/scenario_runs/<timestamp>/ so it never mixes with demo outputs.
+A scenario uses about 5-12 LLM requests of 3-5k tokens each. --max-calls caps the total number of requests;
+--pause spaces out turns to stay within per-minute token limits. Each run writes its orders, tasks and call
+logs to outputs/scenario_runs/<timestamp>/.
 """
 from __future__ import annotations
 

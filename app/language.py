@@ -1,12 +1,10 @@
-"""Language support: fixed lines per language, speech locales, and detection of a mid-call language switch.
+"""Language support: fixed lines per language, speech locales and mid-call language-switch detection.
 
-Design (explainable in Round 2):
-  * The LLM handles nuance; CODE handles the unambiguous signals. If the retailer asks for a language
-    ("English mein baat karo") or clearly speaks another one (a different Indian script, or a full English
-    sentence with no Hindi words), the session language is switched in code before the LLM runs.
-    Everything weaker is left to the LLM, which can call set_language itself.
-  * Fixed lines (greeting, holding, closing) are templated so the opener plays instantly and never
-    depends on an LLM call. Regional lines should be reviewed by a native speaker before a pilot.
+* Clear signals are handled in code: an explicit request ("English mein baat karo"), a different Indian
+  script, or a full English sentence with no Hindi words switches the session language before the LLM
+  runs. Weaker signals are left to the LLM, which can call set_language.
+* Fixed lines (greeting, holding, closing) are templates and need no LLM call. Regional-language lines
+  should be reviewed by native speakers before use with retailers.
 """
 from __future__ import annotations
 
@@ -59,33 +57,33 @@ CLOSING_LINE = {
     "Odia": "ଧନ୍ୟବାଦ, ଆପଣଙ୍କ ଦିନ ଶୁଭ ହେଉ!",
     "Assamese": "ধন্যবাদ, আপোনাৰ দিনটো ভাল হওক!",
 }
-ORDER_DONE_LINE = {   # used only if the LLM fails AFTER the order was placed
+ORDER_DONE_LINE = {   # used only if the LLM fails after the order was placed
     "Hindi": {"roman": "Aapka order number {ref} confirm ho gaya hai ji. Dhanyavaad!",
               "devanagari": "आपका ऑर्डर नंबर {ref} कन्फ़र्म हो गया है जी। धन्यवाद!"},
     "English": "Your order number {ref} is confirmed. Thank you!",
     "Tamil": "உங்கள் ஆர்டர் எண் {ref} உறுதி செய்யப்பட்டது. நன்றி!",
 }
 
-CONFIRM_ASK_LINE = {  # used when the model claimed an order it never placed (see agent.claims_order_placed)
+CONFIRM_ASK_LINE = {  # used when a reply claimed an order that does not exist (see claims_order_placed)
     "Hindi": {"roman": "Ek baar pakka kar loon ji - kya main yeh order abhi place kar doon?",
               "devanagari": "एक बार पक्का कर लूँ जी - क्या मैं यह ऑर्डर अभी प्लेस कर दूँ?"},
     "English": "Just to be sure - shall I place this order now?",
     "Tamil": "உறுதி செய்ய - இந்த ஆர்டரை இப்போது போடலாமா?",
 }
-REPROMPT_LINE = {     # first silence: said by code, no LLM call
+REPROMPT_LINE = {     # first silence: fixed line, no LLM call
     "Hindi": {"roman": "Hello ji, kya aap mujhe sun pa rahe hain?", "devanagari": "हैलो जी, क्या आप मुझे सुन पा रहे हैं?"},
     "English": "Hello, can you hear me?",
     "Tamil": "ஹலோ, நான் பேசுவது கேட்கிறதா?",
 }
-NO_RESPONSE_END_LINE = {  # second silence in a row: call ends, a retry is scheduled
+NO_RESPONSE_END_LINE = {  # second consecutive silence: the call ends and a retry is scheduled
     "Hindi": {"roman": "Lagta hai abhi baat nahi ho pa rahi. Main thodi der baad call karta hoon. Dhanyavaad ji!",
               "devanagari": "लगता है अभी बात नहीं हो पा रही। मैं थोड़ी देर बाद कॉल करता हूँ। धन्यवाद जी!"},
     "English": "I can't hear you right now, so I'll call back a little later. Thank you!",
     "Tamil": "இப்போது கேட்க முடியவில்லை, சிறிது நேரத்தில் மீண்டும் அழைக்கிறேன். நன்றி!",
 }
 
-# A reply telling the retailer the order is placed / giving an order number. The agent checks this only while a
-# cart is waiting and NO order exists, so "callback confirm kar diya" on an empty cart is never matched.
+# Phrases stating that an order exists or giving an order number. Checked only while a cart is pending and
+# no order exists, so a confirmed callback on an empty cart is not matched.
 _ORDER = r"(order|ऑर्डर|ஆர்டர்)"
 _DONE = (r"(placed|confirmed|confirm\w*\s+(ho\s+gay[ai]|kar\s+di(ya)?\b|ho\s+chuka)|place\w*\s+(ho\s+gay[ai]|kar\s+di(ya)?\b)"
          r"|book\w*\s+(ho\s+gay[ai]|kar\s+di(ya)?\b)|capture\w*\s+(ho\s+gay[ai]|kar\s+li(ya)?\b)"
@@ -103,8 +101,10 @@ _NOT_YET = re.compile(r"\b(before|once|after|will|shall|can|could|should|would|t
 
 
 def claims_order_placed(text: str) -> bool:
-    """True if the text tells the retailer an order exists ("order confirmed", "order number 0001").
-    Future/conditional phrasing ("once your order is confirmed", "kya order confirm kar doon") is ignored."""
+    """Return True if the text states that an order exists ("order confirmed", "order number 0001").
+
+    Future or conditional phrasing ("once your order is confirmed", "kya order confirm kar doon") is ignored.
+    """
     text = text or ""
     for p in ORDER_CLAIM_PATTERNS:
         for m in re.finditer(p, text, flags=re.IGNORECASE):
@@ -124,7 +124,7 @@ LANGUAGES = list(LOCALES)
 
 
 def line(table: dict, language: str, script: str = "roman", **fmt) -> str:
-    """Fixed line in `language`; Hindi entries may hold {"roman", "devanagari"} variants (voice calls use Devanagari)."""
+    """Return a fixed line in `language`. Hindi entries may have "roman" and "devanagari" variants."""
     text = table.get(language) or table["English"]
     if isinstance(text, dict):
         text = text.get(script) or text["roman"]
@@ -186,7 +186,7 @@ def _script_counts(text: str) -> dict[str, int]:
 def detect_switch(text: str, current: str, home: str) -> str | None:
     """Return the language to switch to, or None when there is no clear signal.
 
-    current = the session's language now; home = the retailer's preferred language from the data.
+    `current` is the session language; `home` is the retailer's preferred language from the master data.
     """
     clean = re.sub(r"\[[^\]]*\]", " ", text or "").strip()        # drop tags like [low confidence]
     if not clean:

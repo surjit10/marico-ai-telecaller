@@ -1,6 +1,6 @@
 """Mock distributor Order Management System.
 
-Demonstrates the integration contract: JSON order in, OMS reference out, idempotent on
+Implements the integration contract: JSON order in, OMS reference out, idempotent on
 `idempotency_key` (a retried POST never creates a duplicate order). The same function backs the
 HTTP endpoint POST /oms/orders in server.py.
 """

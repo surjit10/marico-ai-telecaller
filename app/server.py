@@ -2,7 +2,7 @@
 
 Run:  .venv/bin/uvicorn app.server:app --port 8000      then open http://localhost:8000 in Chrome.
 
-Voice loop (prototype, turn-based and hands-free): the browser recognises speech (Web Speech API, or an
+Voice loop (turn-based, hands-free): the browser recognises speech (Web Speech API, or an
 audio clip sent to /api/stt for Groq Whisper), posts the text to /api/turn, and speaks the reply with
 speechSynthesis. All business rules stay in the same Agent/tools used by the tests and the CLI.
 Endpoints are plain `def` so FastAPI runs them in a thread pool (the agent and LLM SDKs are blocking).
@@ -144,7 +144,7 @@ def turn(req: TurnRequest) -> dict:
     with call.lock:
         try:
             result = call.agent.respond(req.text, stt_confidence=req.confidence)
-        except LLMError as exc:                       # auth/config problems surface to the operator
+        except LLMError as exc:                       # configuration errors are reported to the operator
             raise HTTPException(503, str(exc)) from exc
         return _turn_json(call.agent, result)
 
@@ -166,7 +166,7 @@ def call_state(call_id: str) -> dict:
 
 @app.post("/api/stt")
 def speech_to_text(audio: UploadFile = File(...), language_hint: str = Form("")) -> dict:
-    """Groq Whisper. Send no hint to let Whisper detect the language (useful for language switching)."""
+    """Transcribe a clip with Groq Whisper. Without a hint, Whisper detects the language."""
     try:
         return stt.transcribe(audio.file.read(), audio.filename or "turn.webm", language_hint or None)
     except stt.STTError as exc:

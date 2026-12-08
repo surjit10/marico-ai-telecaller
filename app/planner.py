@@ -1,4 +1,4 @@
-"""Call Planner: WHEN to call a retailer (and in what order), with reason codes.
+"""Call planner: which retailers to call today and in what order, with reason codes.
 
 Hard filters (DNC, frequency cap, stock) decide eligibility; a weighted 0-100 priority score
 orders the list inside each preferred calling window. Weights live in config.PRIORITY_WEIGHTS.
@@ -67,7 +67,7 @@ def score_retailer(store: DataStore, retailer_id: str, value_rank: float) -> dic
     elif not brief["replenish"]:
         exclusion = "EXCLUDED:NO_STOCK_AT_DISTRIBUTOR"
 
-    # the depletion estimate is noisy in this data, so it only triggers a call once >= 60% of the cycle passed
+    # the depletion estimate is noisy, so on its own it triggers a call only after 60% of the cycle
     call_today = exclusion is None and (cycle_ratio >= config.CALL_TODAY_CYCLE_RATIO
                                         or (len(stockout_skus) >= config.CALL_TODAY_STOCKOUT_SKUS
                                             and cycle_ratio >= config.STOCKOUT_TRIGGER_MIN_CYCLE))

@@ -1,6 +1,6 @@
 """End-to-end agent loop tests with a scripted LLM (no API key, no tokens).
 
-They prove the guardrails hold even when the 'model' tries to do the wrong thing.
+The scripted model deliberately attempts invalid actions to check that the guardrails hold.
 """
 import csv
 

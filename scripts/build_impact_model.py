@@ -1,7 +1,7 @@
 """Build docs/impact_model.xlsx (live Excel formulas) and print the same numbers computed in Python.
 
-Every input is an ASSUMPTION, shown in blue in the workbook and labelled with its basis. Change an input in
-Excel and every result recalculates. Three cases: conservative / base / aggressive.
+Every input is an assumption, shown in blue in the workbook together with its basis. Changing an input in
+Excel recalculates all results. Three cases: conservative, base and aggressive.
 
 Run:  .venv/bin/python scripts/build_impact_model.py
 """
