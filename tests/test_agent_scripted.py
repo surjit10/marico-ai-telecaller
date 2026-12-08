@@ -56,7 +56,7 @@ def test_confirm_in_same_turn_as_readback_is_blocked(store):
         ("Parachute 500 ml 5 pieces. Confirm karoon?", []),
     ])
     agent.start()
-    turn = agent.respond("haan 5 bhej do")
+    turn = agent.respond("haan, Parachute 500 ml 5 bhej do")
     assert tool_results(turn, "confirm_order")[0]["error"] == "await_retailer_answer"
     assert agent.session.order.confirmed_order is None
 
@@ -92,7 +92,7 @@ def test_model_cannot_skip_readback(store):                       # CS17
         ("Pehle order padh deta hoon.", []),
     ])
     agent.start()
-    turn = agent.respond("haan 5 bhej do")
+    turn = agent.respond("haan, Parachute 500 ml 5 bhej do")
     assert tool_results(turn, "confirm_order")[0]["error"] == "readback_required"
     assert agent.session.order.confirmed_order is None
 
@@ -126,7 +126,7 @@ def test_complaint_creates_complaint_and_escalation(store):       # CS06 / S3
         ("Maaf kijiye, complaint darj kar li.", []),
     ])
     agent.start()
-    agent.respond("Pichhli baar 9 ki jagah 6 hi aaye")
+    agent.respond("Haan ji. Pichhli baar 9 ki jagah 6 hi aaye")
     assert (config.TASKS_DIR / "complaints.csv").exists() and (config.TASKS_DIR / "escalations.csv").exists()
 
 
@@ -146,7 +146,7 @@ def test_second_cross_sell_offer_is_refused(store):               # CS14
         ("Koi baat nahi.", []),
     ])
     agent.start()
-    turn = agent.respond("nahi chahiye")
+    turn = agent.respond("haan ji, par woh nahi chahiye")
     results = tool_results(turn, "record_offer")
     assert results[0]["ok"] and results[1]["error"] == "offer_limit_reached"
 
@@ -163,7 +163,7 @@ def test_hangup_mid_order_places_nothing(store):                  # CS21
     agent = make_agent(store, "R064", [("", [("verify_identity", {"status": "confirmed"}),
                                              ("add_or_update_line", {"sku_id": "P001", "quantity": 5})])])
     agent.start()
-    agent.respond("haan 5 bhej do")
+    agent.respond("haan, Parachute 500 ml 5 bhej do")
     snap = agent.hangup()
     assert snap["order_id"] is None and snap["outcome"] == "callback"
 

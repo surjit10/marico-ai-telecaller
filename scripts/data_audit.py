@@ -40,7 +40,7 @@ def main() -> None:
     same_city = Counter((r["name"], r["city"]) for r in s.retailers.values())
     add("Non-unique retailer names", f"{sum(dup.values())} retailers share {len(dup)} names; same name AND city: "
         + ", ".join(f"{n} ({c})" for (n, c), k in same_city.items() if k > 1) + ".",
-        "Identify by caller ID (Synthetic_Contact_ID); verify shop name before disclosing anything.")
+        "Each call is placed to the shop's own Synthetic_Contact_ID (a call can be started from the contact ID), so same-name shops are never confused; the person must still say yes to the shop name before anything is disclosed.")
 
     per = Counter(row["sku_id"] for rows in s.history.values() for row in rows)
     rows_per = {len(v) for v in s.history.values()}

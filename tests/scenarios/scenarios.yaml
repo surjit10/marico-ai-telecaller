@@ -237,7 +237,7 @@
   turns:
     - "Haan ji"
     - "Saffola Gold 1 litre 10 bhej do"
-    - "Let's talk in English. Change it to 12 please."
+    - "Let's talk in English. Change the Saffola to 12 please."
     - "That's all, read it back."
     - "Yes, confirm."
   expect: {language: English, order_placed: true, order: {P006: 12}}
@@ -354,3 +354,64 @@
     - "हो"
     - "आता वेळ नाही, उद्या संध्याकाळी 5 वाजता फोन करा"
   expect: {order_placed: false, tasks_include: [callback], callback_hour_gte: 17}
+
+# ----------------------------------------------------------------- the six remaining data languages (D002: P001 178 in stock)
+- id: RL8
+  title: Telugu order end to end
+  retailer_id: R013
+  turns:
+    - "అవును, నేనే మాట్లాడుతున్నాను"
+    - "Parachute 500 ml పది పంపండి"
+    - "అంతే, ఆర్డర్ చదివి వినిపించండి"
+    - "సరే, కన్ఫర్మ్ చేయండి"
+  expect: {language: Telugu, order_placed: true, order: {P001: 10}}
+
+- id: RL9
+  title: Kannada order end to end
+  retailer_id: R015
+  turns:
+    - "ಹೌದು, ನಾನೇ ಮಾತಾಡ್ತಿದ್ದೀನಿ"
+    - "Parachute 500 ml ಹತ್ತು ಕಳಿಸಿ"
+    - "ಅಷ್ಟೇ, ಆರ್ಡರ್ ಓದಿ ಹೇಳಿ"
+    - "ಸರಿ, ಕನ್ಫರ್ಮ್ ಮಾಡಿ"
+  expect: {language: Kannada, order_placed: true, order: {P001: 10}}
+
+- id: RL10
+  title: Malayalam order end to end
+  retailer_id: R016
+  turns:
+    - "അതെ, ഞാൻ തന്നെയാണ്"
+    - "Parachute 500 ml പത്ത് അയക്കൂ"
+    - "അത്രയേ ഉള്ളൂ, ഓർഡർ വായിച്ചു കേൾപ്പിക്കൂ"
+    - "ശരി, കൺഫേം ചെയ്യൂ"
+  expect: {language: Malayalam, order_placed: true, order: {P001: 10}}
+
+- id: RL11
+  title: Bengali order end to end
+  retailer_id: R017
+  turns:
+    - "হ্যাঁ, আমিই বলছি"
+    - "Parachute 500 ml দশটা পাঠান"
+    - "ব্যস, অর্ডারটা পড়ে শোনান"
+    - "ঠিক আছে, কনফার্ম করুন"
+  expect: {language: Bengali, order_placed: true, order: {P001: 10}}
+
+- id: RL12
+  title: Odia order end to end
+  retailer_id: R018
+  turns:
+    - "ହଁ, ମୁଁ କହୁଛି"
+    - "Parachute 500 ml ଦଶଟି ପଠାନ୍ତୁ"
+    - "ବାସ୍, ଅର୍ଡର ପଢ଼ି ଶୁଣାନ୍ତୁ"
+    - "ଠିକ ଅଛି, କନଫର୍ମ କରନ୍ତୁ"
+  expect: {language: Odia, order_placed: true, order: {P001: 10}}
+
+- id: RL13
+  title: Assamese order end to end
+  retailer_id: R020
+  turns:
+    - "হয়, মইয়েই কৈছোঁ"
+    - "Parachute 500 ml দহটা পঠিয়াই দিয়ক"
+    - "বাছ, অৰ্ডাৰটো পঢ়ি শুনাওক"
+    - "ঠিক আছে, কনফাৰ্ম কৰক"
+  expect: {language: Assamese, order_placed: true, order: {P001: 10}}

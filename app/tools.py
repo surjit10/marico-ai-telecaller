@@ -11,11 +11,11 @@ from datetime import datetime, time as dtime
 from typing import Any, Callable
 
 from app import config, oms_mock, records
-from app.catalogue import CASE_WORDS, _tokens, mentions_pieces, vague_without_number
+from app.catalogue import CASE_WORDS, _tokens, agent_offered, mentions_pieces, retailer_named, vague_without_number
 from app.catalogue import search_products as _search
 from app.data_store import DataStore
-from app.language import LANGUAGES
-from app.order_state import OrderSession
+from app.language import LANGUAGES, confirms_identity
+from app.order_state import OrderSession, is_negative
 from app.recommender import build_call_brief, substitutes
 from app.timeparse import parse_callback_time, window_start
 
@@ -47,6 +47,8 @@ class CallSession:
         self.clarify_failures: dict[str, int] = {}
         self.recent_utterances: list[str] = []  # retailer utterances, used by the box-unit check
         self.low_confidence_turn = False         # set by the agent when speech recognition was unsure
+        self.last_agent_text = ""                # the agent's previous reply (what it offered)
+        self.contact_id = self.retailer["contact_id"]  # the number dialled (Synthetic_Contact_ID)
         self.tasks: list[dict] = []
         self.insights: list[dict] = []
         self.outcome: str | None = None
@@ -143,6 +145,13 @@ NEEDS_IDENTITY = {"add_or_update_line", "remove_line", "get_order_summary", "con
 
 # --------------------------------------------------------------------------- handlers
 def _verify_identity(s: CallSession, status: str, owner_name: str = "") -> dict:
+    # The call was placed to this shop's own number (s.contact_id); the person must also say yes to the shop
+    # name before any history is revealed. "hello?" or talk about stock alone is not a confirmation.
+    if status == "confirmed" and s.recent_utterances and not confirms_identity(s.recent_utterances[-1],
+                                                                                s.retailer["name"]):
+        return {"ok": False, "error": "identity_unclear",
+                "message": (f"They have not confirmed this is {s.retailer['name']}. Ask once, briefly: is this "
+                            f"{s.retailer['name']}? Reveal nothing about the shop until they say yes.")}
     s.identity = status
     if status == "wrong_person":
         s.outcome = "wrong_person"          # kept if the call is dropped afterwards
@@ -184,8 +193,25 @@ def _check_inventory(s: CallSession, sku_id: str) -> dict:
     return out
 
 
+def _retailer_consented(s: CallSession, product) -> bool:
+    """A NEW line needs the retailer's consent: they named the product in their last two turns, or the agent's
+    previous reply offered it and the retailer did not say no. Without live retailer speech (direct tool
+    calls) there is nothing to check against."""
+    if not s.recent_utterances:
+        return True
+    if any(retailer_named(s.store, u, product) for u in s.recent_utterances[-2:]):
+        return True
+    return agent_offered(s.last_agent_text, product) and not is_negative(s.recent_utterances[-1])
+
+
 def _add_or_update_line(s: CallSession, sku_id: str, quantity: float, unit: str = "piece",
                         source: str = "requested", pieces_per_box: int | None = None) -> dict:
+    product = s.store.product(sku_id)
+    # Only items the retailer asked for or agreed to can enter the order; a suggestion is asked first.
+    if product and product.sku_id not in s.order.cart.lines and not _retailer_consented(s, product):
+        return {"ok": False, "error": "needs_retailer_consent",
+                "message": (f"The retailer has not asked for {product.label} or agreed to it. Ask first (one short "
+                            "question) and add it only after they say yes.")}
     # After a box order, a later change such as "20 nahi, 15 kar do" refers to pieces. A box unit is
     # accepted only if the retailer mentioned boxes in the last two turns.
     if (unit or "").strip().lower() in CASE_WORDS and s.recent_utterances and not mentions_case(

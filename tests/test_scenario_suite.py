@@ -27,7 +27,7 @@ def test_check_engine_against_a_scripted_call(store):
         ("Order 0001 ho gaya.", [("end_call", {"outcome": "order_placed"})]),
     ]))
     texts = [agent.start().text]
-    texts.append(agent.respond("haan 12 bhej do").text)
+    texts.append(agent.respond("haan, Parachute 500 ml 12 bhej do").text)
     texts.append(agent.respond("haan confirm").text)
     v = view(agent, texts)
     assert check(v, {"order_placed": True, "order": {"P001": 12}, "not_in_order": ["P002"],

@@ -93,6 +93,10 @@ suggested_qty  = ceil( daily_rate × (Purchase_Frequency_Days + safety_days) −
 cross-sell trial qty = max(3, 35% of the peer median monthly quantity); ≥ 12 for sachets ≤ ₹30
 ```
 
+Computed without intermediate rounding: a test recalculates all 1,000 rows with exact fractions and requires an
+exact match. The minimum is 1, not 0: a well-stocked SKU still gets the smallest suggestion, ranked last, and the
+agent asks about current stock before suggesting anything (91 rows of the data fall in this case).
+
 The agent **anchors on history and then asks**: "Last time you took 9, you usually sell about 16 a month.
 Shall I send 10?" What the retailer says about current stock always overrides the estimate.
 
@@ -156,5 +160,10 @@ Escalations are written to `outputs/tasks/escalations.csv` with reason, urgency 
 | One silence never ends a call; two in a row end it and schedule a retry | `agent._silence` |
 | A reply never claims an item was added unless it is in the cart | `agent._false_add_claims` |
 | A complaint about an earlier order is always logged and escalated (by code if the model does not) | `language.complaint_category`, `agent._run_loop` |
+| Only items the retailer asked for or agreed to can enter the order: a new line needs the product named in the retailer's last two turns, or offered by the agent and not refused | `tools._retailer_consented` |
+| A "yes" that also asks for a change ("haan, lekin Saffola hata do", "make it 12") does not confirm the order | `order_state.requests_change` |
+| Identity needs a spoken yes (or the shop's name) from the person; "hello?" or stock talk is not enough. The call is placed to the shop's own contact ID | `tools._verify_identity`, `language.confirms_identity` |
+| Order numbers are unique even when two calls confirm at once | `order_state.next_order_id` |
+| A turn stops calling further models after a time budget (`TURN_TIME_BUDGET_S`, 20 s) and says a holding line | `agent._chat` |
 | Vague amounts ("thoda zyada"), unclear speech, and boxes without a stated box size never become a quantity | `tools._add_or_update_line`, `tools.execute_tool` |
 | DNC checked at planning and again at dial time | `planner`, `agent.start` |

@@ -197,6 +197,44 @@ def mentions_pieces(text: str) -> bool:
     return bool(toks & PIECE_WORDS or toks & PIECE_WORDS_NATIVE)
 
 
+# Brand names as speech recognisers write them in Indian scripts
+BRAND_NATIVE = {
+    "Parachute": ("पैराशूट", "पेराशूट", "பாராசூட்", "પેરાશૂટ", "పారాచూట్", "ಪ್ಯಾರಾಶೂಟ್", "പാരച്യൂട്ട്", "প্যারাসুট", "ପାରାସୁଟ"),
+    "Saffola": ("सफोला", "सफ़ोला", "சஃபோலா", "சபோலா", "સફોલા", "సఫోలా", "ಸಫೋಲಾ", "സഫോള", "সাফোলা", "ସଫୋଲା"),
+    "Nihar": ("निहार", "நிஹார்", "નિહાર", "నిహార్", "ನಿಹಾರ್", "നിഹാർ", "নিহার", "ନିହାର"),
+    "Livon": ("लिवॉन", "लिवोन", "லிவான்", "લિવોન", "లివాన్", "ಲಿವಾನ್", "ലിവോൺ", "লিভন", "ଲିଭନ"),
+    "Set Wet": ("सेट वेट", "செட் வெட்", "સેટ વેટ", "సెట్ వెట్", "ಸೆಟ್ ವೆಟ್", "സെറ്റ് വെറ്റ്", "সেট ওয়েট", "ସେଟ ୱେଟ"),
+}
+
+
+def _pack_number(product: Product) -> str:
+    return (re.findall(r"\d+", product.pack_size) or [""])[0]
+
+
+def names_brand(text: str, product: Product) -> bool:
+    low = (text or "").lower()
+    brand = product.brand.lower()
+    return (brand in low or brand.replace(" ", "") in low.replace(" ", "")
+            or any(n in (text or "") for n in BRAND_NATIVE.get(product.brand, ())))
+
+
+def retailer_named(store: DataStore, text: str, product: Product) -> bool:
+    """The retailer's words point at this product: its brand, or a description that matches it
+    ("nariyal tel 500")."""
+    if names_brand(text, product):
+        return True
+    return any(c["sku_id"] == product.sku_id for c in search_products(store, text or "", limit=5)["candidates"])
+
+
+def agent_offered(text: str, product: Product) -> bool:
+    """The agent's words offered this product: its full name, or its brand together with its pack size."""
+    low = (text or "").lower()
+    if product.name.lower() in low:
+        return True
+    nums = set(re.findall(r"\d+", (text or "").translate(str.maketrans("०१२३४५६७८९", "0123456789"))))
+    return names_brand(text, product) and _pack_number(product) in nums
+
+
 def parse_spoken_quantity(text: str) -> dict:
     """Parse a spoken quantity: 'ek darjan' -> 12, '15' -> 15; boxes, ranges and vague amounts need clarification."""
     t = text.lower().strip()

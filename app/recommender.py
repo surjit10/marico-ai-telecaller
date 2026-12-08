@@ -57,13 +57,14 @@ def sku_metrics(row: dict) -> dict:
 
 def suggested_quantity(row: dict, retailer: dict, on_hand: float | None = None) -> int:
     """ceil(daily_rate x (cycle + safety days) - on_hand), trend-adjusted, minimum 1. The caller clamps to stock."""
-    m = sku_metrics(row)
+    daily = row["avg_monthly_qty"] / 30                       # unrounded: rounding here shifted ceil by one
     cycle = retailer["purchase_frequency_days"] + _safety_days(retailer["segment"])
-    stock_now = m["est_on_hand"] if on_hand is None else on_hand
-    qty = m["daily_rate"] * cycle - stock_now
-    if m["trend"] == "up" and row["last_qty"] > row["avg_monthly_qty"]:
+    stock_now = max(0.0, row["last_qty"] - daily * row["days_since"]) if on_hand is None else on_hand
+    qty = daily * cycle - stock_now
+    if row["last_qty"] > row["prev_qty"] and row["last_qty"] > row["avg_monthly_qty"]:
         qty *= 1.10
-    return max(1, math.ceil(qty))
+    # minimum 1: a well-stocked SKU still gets the smallest suggestion, and the agent asks about stock first
+    return max(1, math.ceil(round(qty, 6)))
 
 
 def substitutes(store: DataStore, distributor_id: str, sku_id: str, limit: int = 2) -> list[dict]:

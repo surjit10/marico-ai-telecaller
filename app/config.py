@@ -55,6 +55,7 @@ AGENT_NAME = os.getenv("AGENT_NAME", "Aarav")
 # The voice console overrides it per call (Devanagari for speech).
 HINDI_SCRIPT = os.getenv("HINDI_SCRIPT", "roman").strip().lower()
 MAX_TOOL_ROUNDS_PER_TURN = 8
+TURN_TIME_BUDGET_S = float(os.getenv("TURN_TIME_BUDGET_S", "20"))  # after this, no new model request in a turn
 HISTORY_TURNS_KEPT = 6           # retailer turns kept in context on free providers (per-minute token limits)
 OLD_TOOL_RESULT_CHARS = 240      # older tool results are shortened to this many characters (free providers)
 

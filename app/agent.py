@@ -88,6 +88,7 @@ class Agent:
             self.fallbacks = list(fallback_llm) if isinstance(fallback_llm, (list, tuple)) else [fallback_llm]
         self.messages: list[dict] = []
         self.silences = 0                       # consecutive turns without a response
+        self._turn_deadline = float("inf")      # set per turn in _run_loop
         self.log = log
         self.totals = {"input_tokens": 0, "output_tokens": 0, "llm_calls": 0}
         self._base_prompt = (config.PROMPTS_DIR / "system.md").read_text(encoding="utf-8")
@@ -143,6 +144,8 @@ class Agent:
         """Try the primary model, then each fallback model in order, for this request only."""
         last_exc: LLMError | None = None
         for llm in [self.llm, *self.fallbacks]:
+            if time.perf_counter() > self._turn_deadline:      # do not keep the retailer waiting for minutes
+                raise LLMError("timeout", f"turn time budget of {config.TURN_TIME_BUDGET_S:g} s used up")
             try:
                 provider = getattr(llm, "provider", "")
                 return llm.chat(self.system_prompt(), self._context(provider), self._tools(provider))
@@ -156,7 +159,8 @@ class Agent:
     # ------------------------------------------------------------------ public API
     def start(self) -> AgentTurn:
         s = self.session
-        self._log({"event": "call_start", "retailer_id": s.retailer["retailer_id"], "language": s.language,
+        self._log({"event": "call_start", "retailer_id": s.retailer["retailer_id"], "dialled": s.contact_id,
+                   "language": s.language,
                    "provider": getattr(self.llm, "provider", "?"), "model": getattr(self.llm, "model", "?")})
         if self.store.is_dnc(s.retailer["retailer_id"]):           # DNC is checked again at dial time
             s.ended, s.outcome = True, "blocked_dnc"
@@ -166,6 +170,7 @@ class Agent:
         text = greeting(s.language, self.hindi_script, agent=config.AGENT_NAME, shop=s.retailer["name"])
         if text:
             self.messages.append({"role": "assistant", "content": text, "tool_calls": []})
+            self.session.last_agent_text = text
             self._log({"event": "agent", "text": text, "templated": True})
             return AgentTurn(text=text, state=s.snapshot())
         return self._run_loop()                                     # no template for this language: the LLM writes the greeting
@@ -218,6 +223,7 @@ class Agent:
             s.task_row("callback", callback_at=retry["callback_at"], requested_text="no response twice", reason=reason)
             s.ended, s.outcome = True, "no_response"
         self.messages.append({"role": "assistant", "content": text, "tool_calls": []})
+        self.session.last_agent_text = text
         self._log({"event": "agent", "text": text, "templated": True})
         if s.ended:
             self._log({"event": "call_end", "outcome": s.outcome, "summary": "no response twice", "totals": self.totals})
@@ -323,6 +329,7 @@ class Agent:
     # ------------------------------------------------------------------ core loop
     def _run_loop(self) -> AgentTurn:
         t0 = time.perf_counter()
+        self._turn_deadline = t0 + config.TURN_TIME_BUDGET_S
         had_order = bool(self.session.order.confirmed_order)
         spoken: list[str] = []
         trace: list[dict] = []
@@ -398,6 +405,7 @@ class Agent:
         self._note_spoken_readback(text)
         self._note_spoken_offers(text)
         latency = int((time.perf_counter() - t0) * 1000)
+        self.session.last_agent_text = text
         self._log({"event": "agent", "text": text, "latency_ms": latency})
         if self.session.ended:
             self._log({"event": "call_end", "outcome": self.session.outcome, "summary": self.session.summary,

@@ -11,6 +11,7 @@ Rules enforced here rather than in the prompt:
 from __future__ import annotations
 
 import re
+import threading
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 
@@ -21,6 +22,22 @@ from app.recommender import substitutes
 
 NEGATIVE_WORDS = {"nahi", "nahin", "nai", "no", "mat", "ruko", "ruk", "wait", "illa", "illai", "vendam",
                   "venda", "nako", "cancel", "galat", "wrong", "beda", "vendaam"}
+_ID_LOCK = threading.Lock()
+_ISSUED_IDS: set[str] = set()      # order IDs handed out in this process (two calls can confirm at once)
+
+
+def next_order_id(retailer_id: str) -> str:
+    """ORD-<date>-<retailer>-<seq>, unique across concurrent calls in this process and across saved orders."""
+    prefix = f"ORD-{config.SIM_DATE:%Y%m%d}-{retailer_id}-"
+    with _ID_LOCK:
+        seq = len(list(config.ORDERS_DIR.glob(f"{prefix}*.json"))) + 1
+        while (f"{config.ORDERS_DIR}|{prefix}{seq:04d}" in _ISSUED_IDS
+               or (config.ORDERS_DIR / f"{prefix}{seq:04d}.json").exists()):
+            seq += 1
+        _ISSUED_IDS.add(f"{config.ORDERS_DIR}|{prefix}{seq:04d}")
+        return f"{prefix}{seq:04d}"
+
+
 VALID_SOURCES = {"requested", "replenishment", "cross_sell", "upsell", "substitute"}
 
 
@@ -28,6 +45,21 @@ VALID_SOURCES = {"requested", "replenishment", "cross_sell", "upsell", "substitu
 NEGATIVE_WORDS_NATIVE = {"नहीं", "नही", "मत", "रुको", "रुकिए", "गलत", "कैंसल", "नको", "नाही", "थांबा",
                          "இல்லை", "வேண்டாம்", "வேணாம்", "நில்லுங்க", "ના", "નહીં", "નથી", "ખોટું", "వద్దు", "కాదు",
                          "ఆగండి", "ಬೇಡ", "ಇಲ್ಲ", "ನಿಲ್ಲಿ", "വേണ്ട", "ഇല്ല", "നിർത്തൂ", "না", "নাহ", "নহয়", "ନା", "ନାହିଁ"}
+
+
+# A "yes" that also asks for a change ("haan, lekin Saffola hata do") is not a confirmation of the order as read.
+CHANGE_CUES = re.compile(
+    r"\b(lekin|magar|but|except|however|instead|remove|hata|hatao|hata\s+do|nikal|nikaalo|kam\s+kar|zyada\s+kar|"
+    r"badal|change|jagah|replace|minus|plus|add\s+(karo|kar\s+do)|aur\s+bhi|also\s+add)\b"
+    r"|लेकिन|मगर|हटा|निकाल|बदल|की\s+जगह|कम\s+कर|ज़्यादा\s+कर|ज्यादा\s+कर|और\s+भी|ஆனா|ஆனால்|மாத்த|மாற்ற|நீக்க"
+    r"|પણ\s|કાઢી|બદલ|पण\s|काढ|बदला|కానీ|తీసేయ|ಆದರೆ|ತೆಗೆ|പക്ഷേ|മാറ്റ|কিন্তু|বাদ\s+দি|କିନ୍ତୁ|কিন্তু",
+    re.IGNORECASE)
+
+
+def requests_change(utterance: str) -> bool:
+    """True if the reply asks for a change: a change word, or a quantity (a bare confirmation has no number)."""
+    text = utterance or ""
+    return bool(CHANGE_CUES.search(text) or re.search(r"[0-9०-९]", text))
 
 
 def is_negative(utterance: str) -> bool:
@@ -166,6 +198,10 @@ class OrderSession:
         if not retailer_utterance or is_negative(retailer_utterance):
             return {"ok": False, "error": "no_explicit_yes",
                     "message": "Retailer did not clearly confirm. Ask again or make the requested change."}
+        if requests_change(retailer_utterance):
+            return {"ok": False, "error": "change_requested",
+                    "message": ("The retailer said yes but also asked for a change. Make the change first, read the "
+                                "full order back again, then ask for confirmation.")}
 
         quantities = {sku: line.qty_units for sku, line in self.cart.lines.items()}
         ok, short = self.store.reserve(self.distributor_id, quantities)
@@ -176,8 +212,7 @@ class OrderSession:
 
         now = datetime.now().astimezone()
         rid = self.retailer["retailer_id"]
-        seq = len(list(config.ORDERS_DIR.glob(f"ORD-{config.SIM_DATE:%Y%m%d}-{rid}-*.json"))) + 1
-        order_id = f"ORD-{config.SIM_DATE:%Y%m%d}-{rid}-{seq:04d}"
+        order_id = next_order_id(rid)
         hold = self.cart.total > self.retailer["typical_order_value_inr"] * config.HARD_CAP_MULTIPLIER
         self.confirmed_order = {
             "order_id": order_id,
@@ -186,6 +221,7 @@ class OrderSession:
             "created_at": now.isoformat(timespec="seconds"),
             "channel": "AI_TELECALL",
             "retailer_id": rid, "retailer_name": self.retailer["name"],
+            "dialled_contact_id": self.retailer["contact_id"],
             "distributor_id": self.distributor_id,
             "lines": [{**asdict(line), "stock_at_confirm": self.store.available(self.distributor_id, sku) + line.qty_units}
                       for sku, line in self.cart.lines.items()],

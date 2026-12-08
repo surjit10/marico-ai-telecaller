@@ -76,7 +76,7 @@ def test_box_unit_allowed_when_retailer_said_box(store):            # S5
     ])
     agent.start()
     agent.respond("haan")
-    turn = agent.respond("10 box, ek box mein 2 piece")
+    turn = agent.respond("Parachute 500 ml 10 box, ek box mein 2 piece")
     assert results(turn, "add_or_update_line")[0]["ok"]
 
 
@@ -161,7 +161,7 @@ def test_failure_after_order_placed_says_order_line(store):
     ], n=4)
     agent = Agent("R064", llm=llm, store=store, fallback_llm=None)
     agent.start()
-    agent.respond("haan 5 bhej do")
+    agent.respond("haan, Parachute 500 ml 5 bhej do")
     turn = agent.respond("haan confirm")
     assert agent.session.order.confirmed_order
     assert "confirm ho gaya" in turn.text and "dobara" not in turn.text
@@ -189,7 +189,7 @@ def test_order_number_always_spoken_when_order_placed(store):     # model ends t
         ("", [("confirm_order", {"retailer_utterance": "yes"}), ("end_call", {"outcome": "order_placed"})]),
     ])
     agent.start()
-    agent.respond("haan 5 bhej do")
+    agent.respond("haan, Parachute 500 ml 5 bhej do")
     turn = agent.respond("Yes, confirm it")
     ref = agent.session.order.confirmed_order["order_id"][-4:]
     assert ref in turn.text and turn.ended and turn.text.lower().count("dhanyavaad") == 1   # one goodbye only
@@ -204,7 +204,7 @@ def _cart_ready(store, steps):
         *steps,
     ])
     agent.start()
-    agent.respond("15 bhej do")
+    agent.respond("Haan ji, Parachute 500 ml 15 bhej do")
     return agent
 
 
@@ -355,7 +355,7 @@ def test_spoken_readback_counts_without_the_summary_tool(store):    # no summary
         ("Order 0001 ho gaya. Dhanyavaad!", []),
     ])
     agent.start()
-    agent.respond("निहार की दो चाहिए")
+    agent.respond("हाँ जी, निहार की दो चाहिए")
     assert agent.session.snapshot()["readback_current"]
     agent.respond("हां जरूर")
     assert agent.session.order.confirmed_order["total_value_inr"] == 296
@@ -369,7 +369,7 @@ def test_partial_readback_is_not_a_readback(store):
         ("", [("confirm_order", {"retailer_utterance": "haan"})]), ("Ji?", []),
     ])
     agent.start()
-    agent.respond("nihar 2 aur parachute 5")
+    agent.respond("haan, nihar 2 aur parachute 5")
     turn = agent.respond("haan")
     assert results(turn, "confirm_order")[0]["error"] == "readback_required"
 
@@ -456,7 +456,7 @@ def test_claimed_addition_is_corrected_into_a_real_one(store):
         ("Saffola Gold 1 litre, 5 pieces added.", []),
     ])
     agent.start()
-    turn = agent.respond("Parachute 500 ml 10, and please also add 5 Saffola Gold 1 litre")
+    turn = agent.respond("Yes, Parachute 500 ml 10, and please also add 5 Saffola Gold 1 litre")
     assert agent.session.order.cart.lines["P006"].qty_units == 5
     assert "Saffola Gold 1 litre, 5 pieces added." in turn.text
 
@@ -479,7 +479,7 @@ def test_suggestion_of_a_new_product_is_not_a_false_addition(store):
     ])
     agent = Agent("R064", llm=llm, store=store, fallback_llm=None)
     agent.start()
-    turn = agent.respond("Parachute 500 ml 10 bhej do")
+    turn = agent.respond("Haan, Parachute 500 ml 10 bhej do")
     assert llm.calls == 2 and "Would you also like Saffola Gold 1 litre?" in turn.text
 
 

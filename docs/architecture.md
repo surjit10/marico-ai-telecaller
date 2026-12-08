@@ -66,6 +66,10 @@ covered by an automated test.
 
 ## 5. Reliability by design
 
+- **Consent and identity in code:** a product enters the order only if the retailer named it or said yes to the
+  agent's offer; a "yes" that also asks for a change does not confirm; identity needs a spoken yes to the shop name,
+  on a call placed to that shop's own contact ID. Order numbers stay unique across simultaneous calls, and each
+  turn has a time budget so fallbacks cannot keep the retailer waiting.
 - **Read-back gate:** `confirm_order` fails unless the *current* cart version was read back and the retailer has
   spoken since. Any change makes the read-back stale.
 - **Checks on what is actually said:** a read-back counts only if a summary was produced or the reply itself states

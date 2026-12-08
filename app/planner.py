@@ -19,6 +19,11 @@ def _percentile_ranks(values: dict[str, float]) -> dict[str, float]:
 def score_retailer(store: DataStore, retailer_id: str, value_rank: float) -> dict:
     r = store.retailer(retailer_id)
     history = store.retailer_history(retailer_id)
+    if not history:                                   # nothing to base a call on: skip it, do not crash
+        return {"retailer_id": retailer_id, "name": r["name"], "city": r["city"], "language": r["language"],
+                "distributor_id": r["distributor_id"], "calling_window": r["calling_window"],
+                "segment": r["segment"], "priority": 0.0, "call_today": False, "status": "EXCLUDED:NO_HISTORY",
+                "cycle_ratio": 0.0, "reasons": "EXCLUDED:NO_HISTORY"}
     brief = build_call_brief(store, retailer_id)
     reasons: list[str] = []
 

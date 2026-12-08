@@ -160,6 +160,27 @@ def complaint_category(text: str) -> str | None:
     return None
 
 
+# "Yes / speaking" in the languages of the data (identity confirmation)
+AFFIRMATIVE_LATIN = re.compile(r"\b(haan|haa|han|ha|haanji|hanji|ji|jee|yes|yeah|yep|bilkul|boliye|bolo|bolie|"
+                               r"speaking|main\s+hi|hum\s+hi|aama|aamam|houdu|avunu|athe|hoy|ho)\b", re.IGNORECASE)
+AFFIRMATIVE_NATIVE = ("हाँ", "हां", "जी", "बोलिए", "बोलो", "मैं ही", "हम ही", "हो", "होय", "ஆமாம்", "ஆம்", "சொல்லுங்க",
+                      "நான் தான்", "હા", "હું જ", "అవును", "నేనే", "ಹೌದು", "ನಾನೇ", "അതെ", "ഞാൻ തന്നെ", "হ্যাঁ",
+                      "আমিই", "ହଁ", "ମୁଁ", "হয়", "মইয়েই")
+
+
+def confirms_identity(text: str, shop_name: str) -> bool:
+    """True if the person on the line said yes (or named the shop) without denying it."""
+    text = text or ""
+    denied = re.search(r"\b(nahi|nahin|no|not|galat|wrong)\b|नहीं|गलत|இல்லை|ના\b|नाही", text.lower())
+    strong_yes = re.search(r"\b(haan|haanji|hanji|yes|bilkul)\b|हाँ|हां|ஆமாம்|હા", text, re.IGNORECASE)
+    if denied and not strong_yes:
+        return False                                  # "nahi ji, galat number" is not a yes
+    if AFFIRMATIVE_LATIN.search(text) or any(w in text for w in AFFIRMATIVE_NATIVE):
+        return True
+    first = (shop_name or "").split()[0].lower() if shop_name else ""
+    return bool(first and first in text.lower())
+
+
 def claims_order_placed(text: str) -> bool:
     """Return True if the text states that an order exists ("order confirmed", "order number 0001").
 

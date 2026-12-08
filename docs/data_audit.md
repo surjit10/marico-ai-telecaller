@@ -10,7 +10,7 @@
 
 ## Non-unique retailer names
 - **Finding:** 42 retailers share 20 names; same name AND city: Friends Kirana Store (Bhubaneswar), City Traders (Hyderabad).
-- **How the agent handles it:** Identify by caller ID (Synthetic_Contact_ID); verify shop name before disclosing anything.
+- **How the agent handles it:** Each call is placed to the shop's own Synthetic_Contact_ID (a call can be started from the contact ID), so same-name shops are never confused; the person must still say yes to the shop name before anything is disclosed.
 
 ## Purchase history is a summary table
 - **Finding:** Rows per retailer: [10]; one row per retailer-SKU. SKU penetration 43%-57%.

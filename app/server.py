@@ -105,7 +105,8 @@ def retailers() -> list[dict]:
 
 # ----------------------------------------------------------------------------- calls
 class StartRequest(BaseModel):
-    retailer_id: str
+    retailer_id: str = ""
+    contact_id: str = ""            # or the number to dial (Synthetic_Contact_ID); identifies the shop uniquely
     hindi_script: str = Field("devanagari", pattern="^(roman|devanagari)$")
 
 
@@ -118,8 +119,13 @@ class TurnRequest(BaseModel):
 
 @app.post("/api/call/start")
 def start_call(req: StartRequest) -> dict:
-    rid = req.retailer_id.strip().upper()
     store = get_store()
+    if req.contact_id and not req.retailer_id:
+        shop = store.retailer_by_contact(req.contact_id.strip())
+        if not shop:
+            raise HTTPException(404, f"Unknown contact {req.contact_id}")
+        req.retailer_id = shop["retailer_id"]
+    rid = req.retailer_id.strip().upper()
     if rid not in store.retailers:
         raise HTTPException(404, f"Unknown retailer {rid}")
     try:
