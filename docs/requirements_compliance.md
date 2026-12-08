@@ -1,0 +1,81 @@
+# Requirements compliance
+
+How each requirement in the case brief is met, and the evidence for it. "Tests" are automated tests with a
+scripted model (`pytest`, no API key); "Live" refers to scenario runs against the real model
+([`test_report.md`](test_report.md)).
+
+**Summary:** all twelve functional capabilities, all five deliverables and all six surprise scenarios are covered.
+The open points are listed in section 6.
+
+## 1. Functional requirements (brief §4)
+
+| Capability | How it is met | Evidence | Status |
+|---|---|---|---|
+| Voice interaction | Browser Call Console: speech recognition (Chrome Web Speech, or Groq Whisper with language detection), spoken replies, hands-free turn-taking, barge-in, echo guard, typed fallback | `web/`, `app/server.py`, `app/voice/stt.py`; tests `test_server.py` | ✅ |
+| Retailer identification | Confirms the shop before revealing anything; history and prices enter the prompt only after `verify_identity` | `app/agent.py`; tests `test_wrong_person_never_gets_history`; live CS15 | ✅ |
+| Language adaptation | Greets in the retailer's preferred language (fixed lines for all 11 data languages); switches mid-call, detected in code | `app/language.py`; live CS05, S1 | ✅ |
+| Personalisation | Call brief from purchase history: last order, usual volume, trend, suggested quantity, with reasons | `app/recommender.py`, `outputs/call_briefs/` | ✅ |
+| Product discovery | Closed 20-SKU catalogue with colloquial matching ("chhoti bottle", "nariyal tel") | `app/catalogue.py`; tests `test_catalogue.py`; live CS12 | ✅ |
+| Recommendations | Replenishment, one validated cross-sell and one justified trade-up per call | `app/recommender.py`; live CS14 | ✅ |
+| Inventory awareness | Stock of the mapped distributor checked before suggesting or adding; out-of-stock items blocked with alternatives | `app/order_state.py`; live CS03, CS13, S2 | ✅ |
+| Order capture | Products, packs, quantities incl. dozens, litres and boxes (box size always clarified) | `app/catalogue.py`, `app/tools.py`; live CS07, S5 | ✅ |
+| Order validation | Catalogue SKU, whole quantity ≥ MOQ and ≤ stock, enforced in code | `app/order_state.py`; tests `test_order_state.py` | ✅ |
+| Order confirmation | Full read-back required for the current cart; confirmation only on the retailer's next turn | `app/order_state.py`; live CS01, CS17 | ✅ |
+| Structured output | Order JSON with retailer ID, distributor ID, SKU, quantity, value, confirmation status; CSV; idempotent `POST /oms/orders` | `outputs/orders/`, `app/oms_mock.py` | ✅ |
+| Exception handling | Objections, callbacks, complaints, do-not-call, human escalation with SLAs, silence and dropped calls | `app/tools.py`; live CS02, CS06, CS09, CS10, CS16, CS21, CS22 | ✅ |
+
+## 2. Mission bullets (brief Part B)
+
+| The agent should | Where |
+|---|---|
+| Initiate an outbound conversation | Planner selects who and when; agent opens with a templated greeting |
+| Identify the retailer and establish context | Identity gate, then the call brief |
+| Communicate in the preferred language | Section 1 |
+| Understand stock and replenishment needs | Asks about current stock per item; suggested quantity anchored on history |
+| Recommend based on purchase history | Section 1 |
+| Handle product, price and pack questions | `search_products`, `check_inventory` (billing price and MRP); live CS20 |
+| Understand colloquial quantities | "ek darjan", "das-baarah", litres, boxes; vague amounts are clarified (CS11) |
+| Cross-sell and upsell | At most one each per call, recorded with the response |
+| Capture and summarise the order | Cart + read-back |
+| Seek explicit confirmation | Confirmation gate; negative replies are rejected |
+| Generate a structured order record | Section 1 |
+| Escalate when it cannot handle a query | `escalate_to_human` with reason and SLA |
+
+## 3. Surprise scenarios (brief §6)
+
+| Scenario | Live result | Mechanism |
+|---|---|---|
+| Hindi → English switch | ✅ S1, CS05 | Switch detected in code; cart kept |
+| Out-of-stock product | ✅ S2, CS03 | Blocked in code; one in-stock alternative offered |
+| Complaint about a previous order | ✅ S3, CS06 | Complaint + escalation always recorded |
+| Quantity changed midway | ✅ S4, CS04, CS17 | Lines are set, not added; any change needs a new read-back |
+| "10 boxes" instead of 10 pieces | ✅ S5, CS07 | Box size never guessed; boxes never silently become pieces |
+| Refuses but agrees to a callback | ✅ S6, CS02 | Spoken time parsed into a callback task ("kal shaam 5 baje" → next day 17:00) |
+
+## 4. Deliverables (brief §5)
+
+| Deliverable | Document |
+|---|---|
+| A. Working prototype | This repository; Call Console at `http://localhost:8000` |
+| B. Architecture + scaling to 5 lakh outlets a day | [`architecture.md`](architecture.md) |
+| C. Business logic | [`business_logic.md`](business_logic.md) |
+| D. Business impact | [`business_impact.md`](business_impact.md), [`impact_model.xlsx`](impact_model.xlsx) |
+| E. Future roadmap | [`roadmap.md`](roadmap.md) |
+
+## 5. Data-use principles (brief Part C)
+
+| Principle | How |
+|---|---|
+| Use the Retailer_Master distributor mapping for stock | All stock checks use the retailer's mapped distributor |
+| Never accept quantities above Available_Stock_Units | Enforced in `order_state`; stock reserved atomically on confirmation |
+| Distributor_Billing_Price_INR for order value; MRP as reference | Order value computed in code from the billing price |
+| Simulated calls with synthetic contacts | No real numbers are dialled |
+
+## 6. Open points
+
+| Point | Impact | Mitigation |
+|---|---|---|
+| LLM capacity on free tiers | Rate limits and provider overload cause slower turns or a "please repeat" | Fallback across models and two Groq keys; a paid tier removes this |
+| Voice quality depends on the browser | Chrome provides Hindi; regional voices vary by machine | Groq Whisper for recognition in all languages; vendor TTS in production |
+| Regional fixed lines | Written without native-speaker review | Review before any pilot |
+| Live scenario runs | Results come from runs made while fixes were applied | A single clean run of all 29 scenarios with fresh quota |

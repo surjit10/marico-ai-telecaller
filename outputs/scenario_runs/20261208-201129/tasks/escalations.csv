@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,reason,urgency,sla_hours,details
+ESC-c2ab00,2026-12-08T20:13:22+05:30,CALL-6c3bd2e1,R064,Mahalaxmi Agency,complaint,normal,4,

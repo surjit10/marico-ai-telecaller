@@ -1,0 +1,204 @@
+[
+  {
+    "id": "CS04",
+    "title": "Quantity changed 10 -> 15 before confirmation",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 3: all models unavailable (Gemini connection error: The read operation timed out); retailer repeated"
+    ],
+    "latencies_ms": [
+      2491,
+      3571,
+      1591,
+      2754,
+      2701
+    ],
+    "llm_calls": 12,
+    "outage_turns": 1,
+    "tokens": 40284,
+    "call_id": "CALL-80117796",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Kya aapko abhi 2 minute ka samay milega order place karne ke liye?",
+      "Parachute Coconut Oil 500 ml ke 10 pieces bhej dete hain. Parachute Coconut Oil 500 ml ke 10 aur Saffola Gold 1 litre ke 10 bhej dijiye. Kya isse aapki order ready hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Theek hai ji, Saffola Gold 1 litre abhi 15 pieces kar diya hai.",
+      "Saffola Gold 1 litre, 15 pieces. Parachute Coconut Oil 500 ml, 10 pieces. Total Rs 4280. Ji, aap order confirm karna chahenge? Saffola Gold 1 litre ka 15 pieces, har ek ka 168 rupees, total 2520 rupees. Parachute Coconut Oil 500 ml ka 10 pieces, har ek 176 rupees, total 1760 rupees. Milkar kul 4280 rupees. Kya yeh theek hai?",
+      "Thank you ji. Order 0001 confirm ho gaya. Aapko summary WhatsApp par mil jayega. Call end kar deta hun. Good luck."
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P006": 15,
+        "P001": 10
+      },
+      "cart": {
+        "P006": 15,
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "kya aapko abhi 2 minute ka samay milega order place karne ke liye? parachute coconut oil 500 ml ke 10 pieces bhej dete hain. parachute coconut oil 500 ml ke 10 aur saffola gold 1 litre ke 10 bhej dijiye. kya isse aapki order ready hai? ek second ji, line thodi slow hai. kya aap dobara bolenge? theek hai ji, saffola gold 1 litre abhi 15 pieces kar diya hai. saffola gold 1 litre, 15 pieces. parachute coconut oil 500 ml, 10 pieces. total rs 4280. ji, aap order confirm karna chahenge? saffola gold 1 litre ka 15 pieces, har ek ka 168 rupees, total 2520 rupees. parachute coconut oil 500 ml ka 10 pieces, har ek 176 rupees, total 1760 rupees. milkar kul 4280 rupees. kya yeh theek hai? thank you ji. order 0001 confirm ho gaya. aapko summary whatsapp par mil jayega. call end kar deta hun. good luck."
+    }
+  },
+  {
+    "id": "CS05",
+    "title": "Hindi to English switch keeps context",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      9806,
+      3655,
+      11698,
+      7779,
+      9580
+    ],
+    "llm_calls": 12,
+    "outage_turns": 0,
+    "tokens": 40055,
+    "call_id": "CALL-f60b8b70",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Namaste ji, kya do minute baat ho sakti hai? Parachute Coconut Oil 500 ml ka stock kaisa hai ji, last time aapne 9 pieces liye the, is baar 10 pieces bhej doon kya?",
+      "Nihar Naturals Coconut Oil 500 ml ke 8 pieces add kar doon kya ji?",
+      "The order has 10 pieces of Parachute Coconut Oil 500 ml and 5 Saffola Gold 1 litre packs. The total is Rs 2600. Shall we confirm this order?",
+      "You have 10 pieces of Parachute Coconut Oil 500 ml and 5 packs of Saffola Gold 1 litre, making a total of Rs 2600. Should I confirm this order?",
+      "Thank you, order 0002 is confirmed. You’ll get the details on WhatsApp shortly. Have a good day!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10,
+        "P006": 5
+      },
+      "cart": {
+        "P001": 10,
+        "P006": 5
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "English",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "namaste ji, kya do minute baat ho sakti hai? parachute coconut oil 500 ml ka stock kaisa hai ji, last time aapne 9 pieces liye the, is baar 10 pieces bhej doon kya? nihar naturals coconut oil 500 ml ke 8 pieces add kar doon kya ji? the order has 10 pieces of parachute coconut oil 500 ml and 5 saffola gold 1 litre packs. the total is rs 2600. shall we confirm this order? you have 10 pieces of parachute coconut oil 500 ml and 5 packs of saffola gold 1 litre, making a total of rs 2600. should i confirm this order? thank you, order 0002 is confirmed. you’ll get the details on whatsapp shortly. have a good day!"
+    }
+  },
+  {
+    "id": "CS06",
+    "title": "Complaint about previous order",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      4728,
+      11647
+    ],
+    "llm_calls": 7,
+    "outage_turns": 0,
+    "tokens": 20811,
+    "call_id": "CALL-e457e9f0",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, ek chhota samay de dein. 2 minute ka samay mil jaaye?",
+      "Maaf kijiye ji, iski complaint note kar li hai, complaint number hai COM-e107ef, aur hamari team ise jald theek kar degi. Aaj ke order mein Saffola Gold 1 litre 10 pieces bhej doon?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 10,
+        "P018": 8
+      },
+      "tasks": [
+        "escalation",
+        "complaint"
+      ],
+      "outcome": "escalated",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, ek chhota samay de dein. 2 minute ka samay mil jaaye? maaf kijiye ji, iski complaint note kar li hai, complaint number hai com-e107ef, aur hamari team ise jald theek kar degi. aaj ke order mein saffola gold 1 litre 10 pieces bhej doon?"
+    }
+  },
+  {
+    "id": "CS12",
+    "title": "Ambiguous product (Parachute small bottle)",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1352,
+      5755,
+      18530
+    ],
+    "llm_calls": 6,
+    "outage_turns": 0,
+    "tokens": 16976,
+    "call_id": "CALL-244eafd0",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Patel Agency se baat ho rahi hai?",
+      "Aap se 2 minute ka samay mil sakta hai?",
+      "Parachute Coconut Oil 200 ml ya Parachute Advansed Jasmine 200 ml, kaunsa wala bhej doon ji?",
+      "Parachute Coconut Oil 200 ml ke 10 pieces add kar diye hain ji. Saffola Gold 5 litre last time aapne 5 liye the, is baar 7 bhej doon ji?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P002": 10
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "aap se 2 minute ka samay mil sakta hai? parachute coconut oil 200 ml ya parachute advansed jasmine 200 ml, kaunsa wala bhej doon ji? parachute coconut oil 200 ml ke 10 pieces add kar diye hain ji. saffola gold 5 litre last time aapne 5 liye the, is baar 7 bhej doon ji?"
+    }
+  },
+  {
+    "id": "CS19",
+    "title": "Stocked up, mentions competitor promotion",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 2: all models unavailable (Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is curre); retailer repeated"
+    ],
+    "latencies_ms": [
+      10122,
+      5397
+    ],
+    "llm_calls": 4,
+    "outage_turns": 1,
+    "tokens": 11622,
+    "call_id": "CALL-cf7a4eb9",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Namaste ji! 2 minute ka samay mil sakta hai kya order lagane ke liye?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Theek hai ji, main ise note kar leta hoon. Parachute Coconut Oil 500 ml ki thodi demand lag rahi hai, pichhli baar aapne 9 piece liye the, is baar 10 bhej doon kya?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "insight"
+      ],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "namaste ji! 2 minute ka samay mil sakta hai kya order lagane ke liye? ek second ji, line thodi slow hai. kya aap dobara bolenge? theek hai ji, main ise note kar leta hoon. parachute coconut oil 500 ml ki thodi demand lag rahi hai, pichhli baar aapne 9 piece liye the, is baar 10 bhej doon kya?"
+    }
+  }
+]

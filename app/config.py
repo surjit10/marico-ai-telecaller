@@ -40,6 +40,8 @@ DEFAULT_MODELS = {
     "gemini": "gemini-3.5-flash-lite",   # default Gemini model for the fallback chain
 }
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_API_KEY_2 = os.getenv("GROQ_API_KEY_2", "")                       # optional; its own rate limits
+GROQ_KEYS = [k for k in (GROQ_API_KEY, GROQ_API_KEY_2) if k]
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 

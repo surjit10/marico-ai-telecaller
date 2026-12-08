@@ -1,0 +1,3 @@
+task_id,created_at,call_id,retailer_id,retailer_name,reason,urgency,sla_hours,details
+ESC-05ec17,2026-12-08T19:54:49+05:30,CALL-158a63f2,R064,Mahalaxmi Agency,human_requested,normal,4,
+ESC-ee3abc,2026-12-08T19:59:40+05:30,CALL-f5768a86,R064,Mahalaxmi Agency,complaint,normal,4,wrong_product: Previous order sent Nihar instead of Parachute

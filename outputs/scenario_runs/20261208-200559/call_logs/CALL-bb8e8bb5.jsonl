@@ -1,0 +1,2 @@
+{"ts": 1796740857.8964581, "event": "call_start", "retailer_id": "R064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796740857.8966, "event": "call_blocked", "reason": "DNC"}

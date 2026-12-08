@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,offer_type,sku_id,response,reason
+OFF-61dbc6,2026-12-08T20:11:39+05:30,CALL-116c2951,R064,Mahalaxmi Agency,cross_sell,P016,offered,detected in agent speech

@@ -1,0 +1,15 @@
+{"ts": 1796740651.771275, "event": "call_start", "retailer_id": "R064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796740651.7713807, "event": "agent", "text": "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796740651.7714772, "event": "retailer", "text": "Haan ji", "stt_confidence": null}
+{"ts": 1796740652.695677, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 924, "usage": {"input_tokens": 1383, "output_tokens": 32}, "tool_calls": ["verify_identity"]}
+{"ts": 1796740652.695785, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes. Then go ONE item per turn: start with the first replenish item only (what they took last time + suggested_qty) in one short sentence, and wait for the answer before the next item."}, "ms": 0}
+{"ts": 1796740653.2150733, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 519, "usage": {"input_tokens": 2636, "output_tokens": 38}, "tool_calls": []}
+{"ts": 1796740653.215567, "event": "agent", "text": "Ji, kya aapko order finalize karne ke liye 2 minute mil sakte hain?", "latency_ms": 1444}
+{"ts": 1796740658.2162786, "event": "retailer", "text": "Parachute 500 ml ke 2 box bhej do", "stt_confidence": null}
+{"ts": 1796740659.0496676, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 832, "usage": {"input_tokens": 2723, "output_tokens": 74}, "tool_calls": []}
+{"ts": 1796740659.0502524, "event": "agent", "text": "Parachute Coconut Oil 500 ml ke ek box mein kitni pieces hoti hain? (taaki main sahi quantity set kar saku.)", "latency_ms": 833}
+{"ts": 1796740664.0511265, "event": "retailer", "text": "Ek box mein 6 piece hote hain", "stt_confidence": null}
+{"ts": 1796740665.5365179, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 1484, "usage": {"input_tokens": 2822, "output_tokens": 78}, "tool_calls": ["add_or_update_line"]}
+{"ts": 1796740665.5371168, "event": "tool", "tool": "add_or_update_line", "args": {"pieces_per_box": 6, "quantity": 12, "sku_id": "P001", "source": "requested", "unit": "piece"}, "result": {"ok": true, "line": {"sku_id": "P001", "product": "Parachute Coconut Oil", "pack_size": "500 ml", "qty_units": 12, "unit": "piece", "unit_price_inr": 176, "line_value_inr": 2112, "source": "requested", "note": ""}, "note": "", "cart_total_inr": 2112, "lines_in_cart": 1}, "ms": 0}
+{"ts": 1796740666.1158996, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 578, "usage": {"input_tokens": 2979, "output_tokens": 56}, "tool_calls": []}
+{"ts": 1796740666.1165516, "event": "agent", "text": "Nihar Naturals Coconut Oil 500 ml se 8 pieces le lete hain?", "latency_ms": 2065}

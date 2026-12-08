@@ -1,0 +1,9 @@
+{"ts": 1796739974.8042595, "event": "call_start", "retailer_id": "R064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796739974.804424, "event": "agent", "text": "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796739974.8046625, "event": "retailer", "text": "Nahi, yeh Mahalaxmi Agency nahi hai, galat number hai", "stt_confidence": null}
+{"ts": 1796739976.2396297, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 1434, "usage": {"input_tokens": 1396, "output_tokens": 36}, "tool_calls": ["verify_identity"]}
+{"ts": 1796739976.240138, "event": "tool", "tool": "verify_identity", "args": {"status": "wrong_person"}, "result": {"ok": true, "instruction": "Do NOT share any shop details or history. Apologise briefly, optionally ask when the owner is available, and end the call."}, "ms": 0}
+{"ts": 1796739976.704081, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 463, "usage": {"input_tokens": 1460, "output_tokens": 84}, "tool_calls": ["end_call"]}
+{"ts": 1796739976.704539, "event": "tool", "tool": "end_call", "args": {"outcome": "wrong_person", "summary": "Wrong number, call ended"}, "result": {"ok": true, "outcome": "wrong_person"}, "ms": 0}
+{"ts": 1796739976.7075107, "event": "agent", "text": "Mujhe maaf kijiye, galat number. Aapko jab owner ya manager baat karna chahein, to batana. Shukriya, alvida.", "latency_ms": 1902}
+{"ts": 1796739976.707809, "event": "call_end", "outcome": "wrong_person", "summary": "Wrong number, call ended", "totals": {"input_tokens": 2856, "output_tokens": 120, "llm_calls": 2}}

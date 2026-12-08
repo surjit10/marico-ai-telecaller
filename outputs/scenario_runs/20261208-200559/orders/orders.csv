@@ -1,0 +1,6 @@
+order_id,created_at,retailer_id,distributor_id,sku_id,product,pack_size,qty_units,unit_price_inr,line_value_inr,source,order_total_inr,status,oms_ref
+ORD-20261120-R064-0001,2026-12-08T20:06:33+05:30,R064,D007,P006,Saffola Gold,1 litre,10,168,1680,replenishment,4320,CONFIRMED,D007-SO-00001
+ORD-20261120-R064-0001,2026-12-08T20:06:33+05:30,R064,D007,P001,Parachute Coconut Oil,500 ml,15,176,2640,replenishment,4320,CONFIRMED,D007-SO-00001
+ORD-20261120-R064-0002,2026-12-08T20:07:07+05:30,R064,D007,P001,Parachute Coconut Oil,500 ml,10,176,1760,replenishment,1760,CONFIRMED,D007-SO-00002
+ORD-20261120-R023-0001,2026-12-08T20:09:41+05:30,R023,D003,P001,Parachute Coconut Oil,500 ml,11,176,1936,requested,7676,CONFIRMED,D003-SO-00003
+ORD-20261120-R023-0001,2026-12-08T20:09:41+05:30,R023,D003,P007,Saffola Gold,5 litre,7,820,5740,replenishment,7676,CONFIRMED,D003-SO-00003

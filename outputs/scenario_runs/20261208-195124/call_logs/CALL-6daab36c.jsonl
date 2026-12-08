@@ -1,0 +1,15 @@
+{"ts": 1796739732.9680872, "event": "call_start", "retailer_id": "R064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796739732.968251, "event": "agent", "text": "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796739732.9683962, "event": "retailer", "text": "Haan main hi hoon", "stt_confidence": null}
+{"ts": 1796739733.8287704, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 860, "usage": {"input_tokens": 1386, "output_tokens": 34}, "tool_calls": ["verify_identity"]}
+{"ts": 1796739733.8292422, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes. Then go ONE item per turn: start with the first replenish item only (what they took last time + suggested_qty) in one short sentence, and wait for the answer before the next item."}, "ms": 0}
+{"ts": 1796739734.7724571, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 942, "usage": {"input_tokens": 2639, "output_tokens": 36}, "tool_calls": []}
+{"ts": 1796739734.7729483, "event": "agent", "text": "Ji, thoda samay mil jayega? Sirf 2 minute ke liye.", "latency_ms": 1804}
+{"ts": 1796739736.773805, "event": "retailer", "text": "Abhi bahut busy hoon, shaam 5 baje ke baad call karna", "stt_confidence": null}
+{"ts": 1796739737.7923064, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 1017, "usage": {"input_tokens": 2731, "output_tokens": 36}, "tool_calls": ["schedule_callback"]}
+{"ts": 1796739737.7956276, "event": "tool", "tool": "schedule_callback", "args": {"when_text": "shaam 5 baje ke baad"}, "result": {"ok": true, "task_id": "CAL-1acaf2", "callback_at": "2026-11-20T17:00+05:30", "note": "parsed", "instruction": "Confirm the day and time back to the retailer in one short sentence."}, "ms": 2}
+{"ts": 1796739737.890065, "event": "llm_fallback", "from": "groq:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kp6n3z"}
+{"ts": 1796739739.0589187, "event": "llm", "provider": "groq", "model": "qwen/qwen3.8-27b", "latency_ms": 1168, "usage": {"input_tokens": 3755, "output_tokens": 49}, "tool_calls": ["end_call"]}
+{"ts": 1796739739.05937, "event": "tool", "tool": "end_call", "args": {"outcome": "callback", "summary": "Retailer busy; callback scheduled today after 5 PM."}, "result": {"ok": true, "outcome": "callback"}, "ms": 0}
+{"ts": 1796739739.0624104, "event": "agent", "text": "Dhanyavaad ji, aapka din shubh ho!", "latency_ms": 2288}
+{"ts": 1796739739.0627892, "event": "call_end", "outcome": "callback", "summary": "Retailer busy; callback scheduled today after 5 PM.", "totals": {"input_tokens": 10511, "output_tokens": 155, "llm_calls": 4}}

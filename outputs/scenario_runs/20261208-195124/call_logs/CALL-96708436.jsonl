@@ -1,0 +1,12 @@
+{"ts": 1796739865.1698785, "event": "call_start", "retailer_id": "R064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796739865.1700127, "event": "agent", "text": "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796739865.1701427, "event": "retailer", "text": "Haan ji", "stt_confidence": null}
+{"ts": 1796739870.9479446, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 5777, "usage": {"input_tokens": 1383, "output_tokens": 30}, "tool_calls": ["verify_identity"]}
+{"ts": 1796739870.9483998, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes. Then go ONE item per turn: start with the first replenish item only (what they took last time + suggested_qty) in one short sentence, and wait for the answer before the next item."}, "ms": 0}
+{"ts": 1796739871.2632976, "event": "llm_fallback", "from": "groq:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kp6n3z"}
+{"ts": 1796739871.456507, "event": "llm_fallback", "from": "groq:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796739874.479708, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-20b", "latency_ms": 3022, "usage": {"input_tokens": 2636, "output_tokens": 43}, "tool_calls": []}
+{"ts": 1796739874.480243, "event": "agent", "text": "Ji, thoda samay milega? Aapko 2 minute ka samay dena chahta hoon.", "latency_ms": 9310}
+{"ts": 1796739876.4812233, "event": "retailer", "text": "Nahi, abhi kuch nahi chahiye. Order nahi dena", "stt_confidence": null}
+{"ts": 1796739877.4114013, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 929, "usage": {"input_tokens": 2729, "output_tokens": 78}, "tool_calls": []}
+{"ts": 1796739877.4119391, "event": "agent", "text": "Samajh gaya ji. Kabhi aapko time mile, to batana, hum aapke liye call schedule kar denge. Aapko kab theek rahega?", "latency_ms": 930}

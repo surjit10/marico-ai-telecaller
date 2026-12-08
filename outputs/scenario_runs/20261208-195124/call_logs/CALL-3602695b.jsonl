@@ -1,0 +1,14 @@
+{"ts": 1796740063.5520837, "event": "call_start", "retailer_id": "R064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796740063.5522075, "event": "agent", "text": "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796740063.5523133, "event": "retailer", "text": "Haan ji", "stt_confidence": null}
+{"ts": 1796740064.2329502, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 680, "usage": {"input_tokens": 1383, "output_tokens": 34}, "tool_calls": ["verify_identity"]}
+{"ts": 1796740064.2334418, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes. Then go ONE item per turn: start with the first replenish item only (what they took last time + suggested_qty) in one short sentence, and wait for the answer before the next item."}, "ms": 0}
+{"ts": 1796740064.3036895, "event": "llm_fallback", "from": "groq:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kp6n3z"}
+{"ts": 1796740064.4995317, "event": "llm_fallback", "from": "groq:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796740064.8879244, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-20b", "latency_ms": 387, "usage": {"input_tokens": 2636, "output_tokens": 32}, "tool_calls": []}
+{"ts": 1796740064.8883805, "event": "agent", "text": "Ji, aapke paas do minute hain? (Please confirm.)", "latency_ms": 1336}
+{"ts": 1796740066.8889246, "event": "retailer", "text": "[no response]", "silence_count": 1}
+{"ts": 1796740066.8893797, "event": "agent", "text": "Hello ji, kya aap mujhe sun pa rahe hain?", "templated": true}
+{"ts": 1796740068.8899467, "event": "retailer", "text": "[no response]", "silence_count": 2}
+{"ts": 1796740068.8904989, "event": "agent", "text": "Lagta hai abhi baat nahi ho pa rahi. Main thodi der baad call karta hoon. Dhanyavaad ji!", "templated": true}
+{"ts": 1796740068.8906145, "event": "call_end", "outcome": "no_response", "summary": "no response twice", "totals": {"input_tokens": 4019, "output_tokens": 66, "llm_calls": 2}}

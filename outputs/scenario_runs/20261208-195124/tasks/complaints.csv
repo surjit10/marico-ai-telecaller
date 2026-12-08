@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,category,details,reference,escalation_id
+COM-de7924,2026-12-08T19:59:40+05:30,CALL-f5768a86,R064,Mahalaxmi Agency,wrong_product,Previous order sent Nihar instead of Parachute,,ESC-ee3abc

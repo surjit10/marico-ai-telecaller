@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,reason,urgency,sla_hours,details
+ESC-9f3c7c,2026-12-08T20:18:36+05:30,CALL-e457e9f0,R064,Mahalaxmi Agency,complaint,normal,4,"wrong_quantity: Parachute 500 ml ordered 9, received 6"

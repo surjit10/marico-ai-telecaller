@@ -57,13 +57,17 @@ def _parse_args(raw: str | dict | None) -> dict:
 class GroqLLM:
     provider = "groq"
 
-    def __init__(self, model: str | None = None):
-        if not config.GROQ_API_KEY:
+    def __init__(self, model: str | None = None, api_key: str | None = None, key_no: int = 1):
+        key = api_key or config.GROQ_API_KEY
+        if not key:
             raise LLMError("auth", "GROQ_API_KEY is not set. Create a free key at console.groq.com and put it in .env")
         from groq import Groq
         # max_retries=0: on a rate limit the agent moves to the next model instead of waiting in the SDK
-        self.client = Groq(api_key=config.GROQ_API_KEY, max_retries=0, timeout=30)
+        self.client = Groq(api_key=key, max_retries=0, timeout=30)
         self.model = model or config.DEFAULT_MODELS["groq"]
+        self.key_no = key_no                # which Groq key (for logs); each key has its own rate limits
+        if key_no > 1:
+            self.provider = f"groq#{key_no}"
 
     def _model_extras(self) -> dict:
         if "gpt-oss" in self.model:
@@ -326,10 +330,19 @@ def make_fallback_chain() -> list:
     if not specs and config.LLM_FALLBACK_PROVIDER:
         specs = [f"{config.LLM_FALLBACK_PROVIDER}:{config.LLM_FALLBACK_MODEL}"]
     chain = []
+    extra_keys = list(enumerate(config.GROQ_KEYS, start=1))[1:]
+    # the primary model on the other Groq keys comes first: same quality, separate rate limits
+    if config.LLM_PROVIDER == "groq":
+        chain += [GroqLLM(config.LLM_MODEL or None, api_key=k, key_no=n) for n, k in extra_keys]
     for spec in specs:
         provider, _, model = spec.partition(":")
+        provider = provider.strip().lower()
         try:
-            chain.append(ADAPTERS[provider.strip().lower()](model.strip() or None))
+            if provider == "groq":            # each fallback Groq model on every key
+                chain += [GroqLLM(model.strip() or None, api_key=k, key_no=n)
+                          for n, k in enumerate(config.GROQ_KEYS, start=1)]
+            else:
+                chain.append(ADAPTERS[provider](model.strip() or None))
         except (LLMError, KeyError):
             continue                       # skip providers without a key or with an unknown name
     return chain

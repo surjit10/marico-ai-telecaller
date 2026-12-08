@@ -527,3 +527,15 @@ def test_complaint_is_logged_by_code_if_the_model_never_does(store):
 def test_complaint_detection(text, category):
     from app.language import complaint_category
     assert complaint_category(text) == category
+
+
+def test_second_groq_key_extends_the_fallback_chain(monkeypatch):
+    from app import llm
+    monkeypatch.setattr(config, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(config, "LLM_MODEL", "")
+    monkeypatch.setattr(config, "GROQ_KEYS", ["k1", "k2"])
+    monkeypatch.setattr(config, "LLM_FALLBACK_CHAIN", "groq:qwen/qwen3.8-27b,groq:openai/gpt-oss-20b")
+    chain = [(m.provider, m.model) for m in llm.make_fallback_chain()]
+    assert chain == [("groq#2", "openai/gpt-oss-120b"),               # primary model on the second key first
+                     ("groq", "qwen/qwen3.8-27b"), ("groq#2", "qwen/qwen3.8-27b"),
+                     ("groq", "openai/gpt-oss-20b"), ("groq#2", "openai/gpt-oss-20b")]

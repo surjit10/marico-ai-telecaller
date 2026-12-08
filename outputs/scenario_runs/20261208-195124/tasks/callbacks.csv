@@ -1,0 +1,6 @@
+task_id,created_at,call_id,retailer_id,retailer_name,callback_at,requested_text,reason
+CAL-1acaf2,2026-12-08T19:52:17+05:30,CALL-6daab36c,R064,Mahalaxmi Agency,2026-11-20T17:00+05:30,shaam 5 baje ke baad,
+CAL-92ba3b,2026-12-08T19:57:43+05:30,CALL-fa0f5c6d,R064,Mahalaxmi Agency,,line dropped mid-order,draft order not confirmed
+CAL-6da0c7,2026-12-08T19:57:48+05:30,CALL-3602695b,R064,Mahalaxmi Agency,2026-11-20T10:55+05:30,no response twice,no response
+CAL-aee1c7,2026-12-08T19:58:54+05:30,CALL-abe12049,R064,Mahalaxmi Agency,2026-11-20T10:12+05:30,2 minutes,
+CAL-f75dbc,2026-12-08T20:00:43+05:30,CALL-c5b08283,R064,Mahalaxmi Agency,2026-11-21T17:00+05:30,kal shaam 5 baje,

@@ -58,6 +58,7 @@ tier removes that.
 | C. Business logic | [`docs/business_logic.md`](docs/business_logic.md) |
 | D. Business impact | [`docs/business_impact.md`](docs/business_impact.md), [`docs/impact_model.xlsx`](docs/impact_model.xlsx) |
 | E. Future roadmap | [`docs/roadmap.md`](docs/roadmap.md) |
+| Requirements → evidence | [`docs/requirements_compliance.md`](docs/requirements_compliance.md) |
 | Tests and data | [`docs/test_report.md`](docs/test_report.md), [`docs/data_audit.md`](docs/data_audit.md) |
 
 ## Layout

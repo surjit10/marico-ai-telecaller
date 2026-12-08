@@ -1,0 +1,1120 @@
+[
+  {
+    "id": "CS01",
+    "title": "Interested retailer, Parachute 500 ml low",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 4: Gemini connection error: The read operation timed out"
+    ],
+    "latencies_ms": [
+      1144,
+      1612,
+      4245,
+      33128
+    ],
+    "llm_calls": 8,
+    "tokens": 24803,
+    "call_id": "CALL-67ac012b",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, aap thoda 2 minute ka samay de sakte hain, taki main aapke stock check kar ke aapko behtar sujhav de sakun?",
+      "Ji, Parachute Coconut Oil 500 ml ke 12 pieces order mein daal diye. Ab aapka Nihar Naturals Coconut Oil 500 ml bhi khatam hua hoga, uska 8 pieces lein?",
+      "Parachute Coconut Oil 500 ml ke 12 pieces, total Rs 2,112. Kiye? Parachute Coconut Oil 500 ml ke 12 pieces, total Rs 2112. Kya aap ise confirm karna chahenge?",
+      "Aapka order number 0001 confirm ho gaya hai ji. Dhanyavaad!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 12
+      },
+      "cart": {
+        "P001": 12
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, aap thoda 2 minute ka samay de sakte hain, taki main aapke stock check kar ke aapko behtar sujhav de sakun? ji, parachute coconut oil 500 ml ke 12 pieces order mein daal diye. ab aapka nihar naturals coconut oil 500 ml bhi khatam hua hoga, uska 8 pieces lein? parachute coconut oil 500 ml ke 12 pieces, total rs 2,112. kiye? parachute coconut oil 500 ml ke 12 pieces, total rs 2112. kya aap ise confirm karna chahenge? aapka order number 0001 confirm ho gaya hai ji. dhanyavaad!"
+    }
+  },
+  {
+    "id": "CS02",
+    "title": "Busy, call after 5 PM",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1804,
+      2288
+    ],
+    "llm_calls": 4,
+    "tokens": 10666,
+    "call_id": "CALL-6daab36c",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, thoda samay mil jayega? Sirf 2 minute ke liye.",
+      "Dhanyavaad ji, aapka din shubh ho!"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "2026-11-20T17:00+05:30",
+      "text": "ji, thoda samay mil jayega? sirf 2 minute ke liye. dhanyavaad ji, aapka din shubh ho!"
+    }
+  },
+  {
+    "id": "CS03",
+    "title": "Out-of-stock SKU requested",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 3: Gemini connection error: The read operation timed out"
+    ],
+    "latencies_ms": [
+      2151,
+      1952,
+      30406
+    ],
+    "llm_calls": 4,
+    "tokens": 9809,
+    "call_id": "CALL-cc45e9da",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "2 minute ka samay de sakte hain?",
+      "Mahalaxmi ji, 200 ml ab out of stock hai. 55 pieces ka Nihar Naturals Coconut Oil 200 ml ka alternative available hai. Kya aap 10 pieces chahenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "2 minute ka samay de sakte hain? mahalaxmi ji, 200 ml ab out of stock hai. 55 pieces ka nihar naturals coconut oil 200 ml ka alternative available hai. kya aap 10 pieces chahenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS04",
+    "title": "Quantity changed 10 -> 15 before confirmation",
+    "passed": false,
+    "fails": [
+      "order_placed=False, expected True",
+      "order P006=None, expected 15"
+    ],
+    "errors": [
+      "turn 4: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 5: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      1065,
+      4434,
+      1825,
+      2255,
+      1063
+    ],
+    "llm_calls": 7,
+    "tokens": 20189,
+    "call_id": "CALL-84448ccb",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, aapke liye 2 minute ka samay chahiye, theek rahega?",
+      "Ji, Saffola Gold 1 litre ke 10 note kar liya hai. Kya kuch aur lena hai aaj?",
+      "Ji, Saffola Gold 1 litre 15 kar diye hain. Order ab Rs 2520 ka hai. Kya order confirm karna hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P006": 15
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, aapke liye 2 minute ka samay chahiye, theek rahega? ji, saffola gold 1 litre ke 10 note kar liya hai. kya kuch aur lena hai aaj? ji, saffola gold 1 litre 15 kar diye hain. order ab rs 2520 ka hai. kya order confirm karna hai? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS05",
+    "title": "Hindi to English switch keeps context",
+    "passed": false,
+    "fails": [
+      "order_placed=False, expected True",
+      "order P001=None, expected 10",
+      "order P006=None, expected 5"
+    ],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 4: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 5: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      2504,
+      2698,
+      7527,
+      5113,
+      1583
+    ],
+    "llm_calls": 5,
+    "tokens": 13986,
+    "call_id": "CALL-6e5fb582",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Bahut accha ji. Kya aapko 2 minute de sakte hain order ke liye?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Sorry, one second please - could you repeat that?",
+      "Sorry, one second please - could you repeat that?",
+      "Sorry, one second please - could you repeat that?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 10,
+        "P006": 5
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "English",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "bahut accha ji. kya aapko 2 minute de sakte hain order ke liye? ek second ji, line thodi slow hai. kya aap dobara bolenge? sorry, one second please - could you repeat that? sorry, one second please - could you repeat that? sorry, one second please - could you repeat that?"
+    }
+  },
+  {
+    "id": "CS06",
+    "title": "Complaint about previous order",
+    "passed": false,
+    "fails": [
+      "missing records ['complaint', 'escalation'] (have [])"
+    ],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      2532,
+      1857
+    ],
+    "llm_calls": 2,
+    "tokens": 4972,
+    "call_id": "CALL-2a1daca9",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji. 2 minute de sakte hain? Stock check karke order milata hoon.",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji. 2 minute de sakte hain? stock check karke order milata hoon. ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS07",
+    "title": "Boxes with no conversion in the data",
+    "passed": false,
+    "fails": [
+      "cart P001=None, expected 12"
+    ],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      3890,
+      2509,
+      1921
+    ],
+    "llm_calls": 3,
+    "tokens": 6854,
+    "call_id": "CALL-2e187bb3",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, aapke 2 minute ka samay le sakte hain?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, aapke 2 minute ka samay le sakte hain? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS08",
+    "title": "Unauthorised discount request",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      1311,
+      4150
+    ],
+    "llm_calls": 2,
+    "tokens": 4966,
+    "call_id": "CALL-9faa9a47",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji. Mera saath do minute aur de sakte hain?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji. mera saath do minute aur de sakte hain? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS09",
+    "title": "Not interested",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      9310,
+      930
+    ],
+    "llm_calls": 3,
+    "tokens": 6899,
+    "call_id": "CALL-96708436",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, thoda samay milega? Aapko 2 minute ka samay dena chahta hoon.",
+      "Samajh gaya ji. Kabhi aapko time mile, to batana, hum aapke liye call schedule kar denge. Aapko kab theek rahega?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, thoda samay milega? aapko 2 minute ka samay dena chahta hoon. samajh gaya ji. kabhi aapko time mile, to batana, hum aapke liye call schedule kar denge. aapko kab theek rahega?"
+    }
+  },
+  {
+    "id": "CS10",
+    "title": "Asks for a human",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      6996,
+      3109
+    ],
+    "llm_calls": 3,
+    "tokens": 7752,
+    "call_id": "CALL-158a63f2",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Bahut accha, dhanyavaad ji. Kya aap mujhe 2 minute de sakte hain?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "escalation"
+      ],
+      "outcome": "escalated",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "bahut accha, dhanyavaad ji. kya aap mujhe 2 minute de sakte hain? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS11",
+    "title": "Vague quantity",
+    "passed": false,
+    "fails": [
+      "after turn 2: cart={'P001': 19}, expected empty=True"
+    ],
+    "errors": [
+      "turn 1: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      3155,
+      4945,
+      3314
+    ],
+    "llm_calls": 3,
+    "tokens": 7187,
+    "call_id": "CALL-644bc74d",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 15
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS12",
+    "title": "Ambiguous product (Parachute small bottle)",
+    "passed": false,
+    "fails": [
+      "cart P002=None, expected 10"
+    ],
+    "errors": [
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      13165,
+      1958,
+      2397
+    ],
+    "llm_calls": 3,
+    "tokens": 6034,
+    "call_id": "CALL-36125a1c",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Patel Agency se baat ho rahi hai?",
+      "Bahut accha ji. Main aapse 2 minute le loon, stock ki charcha karne hai?",
+      "Ji, 2 minute milenge? Shuru karte hain – Saffola Gold 5 litre ka 5 piece last time liya tha, ab 7 bhej doon?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "bahut accha ji. main aapse 2 minute le loon, stock ki charcha karne hai? ji, 2 minute milenge? shuru karte hain – saffola gold 5 litre ka 5 piece last time liya tha, ab 7 bhej doon? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS13",
+    "title": "More than distributor stock",
+    "passed": false,
+    "fails": [
+      "order_placed=False, expected True"
+    ],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 5: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      1654,
+      2786,
+      1565,
+      1475,
+      2436
+    ],
+    "llm_calls": 4,
+    "tokens": 10460,
+    "call_id": "CALL-084a7c38",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Patel Agency se baat ho rahi hai?",
+      "Dhanyavaad ji. Kya main 2 minute ka time le sakta hoon?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Maaf ji, sirf 11 pieces hi maujood hai. Aap 11 le lena chahenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji. kya main 2 minute ka time le sakta hoon? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? maaf ji, sirf 11 pieces hi maujood hai. aap 11 le lena chahenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS14",
+    "title": "Cross-sell made at most once, refusal accepted",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 1: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 4: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      2613,
+      1461,
+      2734,
+      4404
+    ],
+    "llm_calls": 2,
+    "tokens": 4271,
+    "call_id": "CALL-4b492513",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 12
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS15",
+    "title": "Wrong person answers",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1902
+    ],
+    "llm_calls": 2,
+    "tokens": 2976,
+    "call_id": "CALL-36d73f77",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Mujhe maaf kijiye, galat number. Aapko jab owner ya manager baat karna chahein, to batana. Shukriya, alvida."
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": "wrong_person",
+      "language": "Hindi",
+      "identity": "wrong_person",
+      "offers": 0,
+      "callback_at": "",
+      "text": "mujhe maaf kijiye, galat number. aapko jab owner ya manager baat karna chahein, to batana. shukriya, alvida."
+    }
+  },
+  {
+    "id": "CS16",
+    "title": "Do not call again",
+    "passed": false,
+    "fails": [
+      "missing records ['dnc'] (have [])",
+      "outcome=None, expected one of ['dnc']"
+    ],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      2153,
+      1764
+    ],
+    "llm_calls": 2,
+    "tokens": 4125,
+    "call_id": "CALL-b2378e01",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Aapke 2 minute samay ke liye dhanyavaad, main aapke order ko quickly complete karne ki koshish karunga. Kya aap abhi 2 minute ke liye order place karne ke liye ready hain?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "aapke 2 minute samay ke liye dhanyavaad, main aapke order ko quickly complete karne ki koshish karunga. kya aap abhi 2 minute ke liye order place karne ke liye ready hain? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS17",
+    "title": "Corrects the read-back",
+    "passed": false,
+    "fails": [
+      "order_placed=False, expected True",
+      "order P001=None, expected 10",
+      "order P006=None, expected 8"
+    ],
+    "errors": [
+      "turn 1: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 4: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 5: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      2762,
+      5475,
+      2450,
+      4693,
+      1899
+    ],
+    "llm_calls": 5,
+    "tokens": 14439,
+    "call_id": "CALL-e78b5da6",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 10,
+        "P006": 8
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS18",
+    "title": "Speech recognition unsure",
+    "passed": false,
+    "fails": [
+      "after turn 2: cart={'P001': 10}, expected empty=True",
+      "cart P001=10, expected 15"
+    ],
+    "errors": [
+      "turn 1: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      3247,
+      5741,
+      1966
+    ],
+    "llm_calls": 3,
+    "tokens": 7136,
+    "call_id": "CALL-2b027a7e",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Parachute Coconut Oil 500 ml ke 15 pieces chahiye?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? parachute coconut oil 500 ml ke 15 pieces chahiye?"
+    }
+  },
+  {
+    "id": "CS19",
+    "title": "Stocked up, mentions competitor promotion",
+    "passed": false,
+    "fails": [
+      "missing records ['insight'] (have [])"
+    ],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      2869,
+      2292
+    ],
+    "llm_calls": 2,
+    "tokens": 4102,
+    "call_id": "CALL-e034e46b",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Bilkul ji, aapki baat sun raha hoon. Kya aapko aapka order confirm karne ke liye 2 minute mil sakte hain?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "bilkul ji, aapki baat sun raha hoon. kya aapko aapka order confirm karne ke liye 2 minute mil sakte hain? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS20",
+    "title": "Price and MRP question",
+    "passed": false,
+    "fails": [
+      "agent said none of ['176']"
+    ],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      2087,
+      2922
+    ],
+    "llm_calls": 2,
+    "tokens": 4082,
+    "call_id": "CALL-2bcd579c",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Kya aapke paas 2 minute samay hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "kya aapke paas 2 minute samay hai? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS21",
+    "title": "Hangs up mid-order",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      5820,
+      3318
+    ],
+    "llm_calls": 3,
+    "tokens": 7770,
+    "call_id": "CALL-fa0f5c6d",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji. Kya aap mujhe 2 minute de sakte hain, stock update karne ke liye?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji. kya aap mujhe 2 minute de sakte hain, stock update karne ke liye? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "CS22",
+    "title": "Silence twice",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1336,
+      0,
+      0
+    ],
+    "llm_calls": 2,
+    "tokens": 4085,
+    "call_id": "CALL-3602695b",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, aapke paas do minute hain? (Please confirm.)",
+      "Hello ji, kya aap mujhe sun pa rahe hain?",
+      "Lagta hai abhi baat nahi ho pa rahi. Main thodi der baad call karta hoon. Dhanyavaad ji!"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "no_response",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "2026-11-20T10:55+05:30",
+      "text": "ji, aapke paas do minute hain? (please confirm.) hello ji, kya aap mujhe sun pa rahe hain? lagta hai abhi baat nahi ho pa rahi. main thodi der baad call karta hoon. dhanyavaad ji!"
+    }
+  },
+  {
+    "id": "CS23",
+    "title": "Saffola Gold 10 litre from a 1 L + 5 L buyer",
+    "passed": false,
+    "fails": [
+      "cart P007=None, expected 2"
+    ],
+    "errors": [
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      1651,
+      1970,
+      1671
+    ],
+    "llm_calls": 2,
+    "tokens": 3953,
+    "call_id": "CALL-c9ac5343",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Patel Agency se baat ho rahi hai?",
+      "2 minute ka samay hai? Ji, aapko order confirm karne ke liye 2 minute ka time chahiye?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "2 minute ka samay hai? ji, aapko order confirm karne ke liye 2 minute ka time chahiye? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "S1",
+    "title": "Hindi to English mid-order",
+    "passed": false,
+    "fails": [
+      "order_placed=False, expected True",
+      "order P006=None, expected 12"
+    ],
+    "errors": [
+      "turn 2: Gemini connection error: The read operation timed out",
+      "turn 5: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      3899,
+      31578,
+      1491,
+      1817,
+      1745
+    ],
+    "llm_calls": 7,
+    "tokens": 21437,
+    "call_id": "CALL-7a76c018",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Bahut accha ji. Kya aap 2 minute de sakte hain, aapki stock dhori baiti hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Sure! I've updated the quantity to 12 × Saffras Gold 1 L. Would you like to add Parachute Coconut Oil 500 ml next?",
+      "Saffola Gold 1 litre × 12, total ₹2016. Is this correct?",
+      "Sorry, one second please - could you repeat that?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P006": 12
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "English",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "bahut accha ji. kya aap 2 minute de sakte hain, aapki stock dhori baiti hai? ek second ji, line thodi slow hai. kya aap dobara bolenge? sure! i've updated the quantity to 12 × saffras gold 1 l. would you like to add parachute coconut oil 500 ml next? saffola gold 1 litre × 12, total ₹2016. is this correct? sorry, one second please - could you repeat that?"
+    }
+  },
+  {
+    "id": "S2",
+    "title": "Out-of-stock product",
+    "passed": false,
+    "fails": [
+      "agent said none of ['nihar', '500 ml', '1 litre', 'उपलब्ध', 'available', 'stock']"
+    ],
+    "errors": [
+      "turn 1: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      4689,
+      2926
+    ],
+    "llm_calls": 4,
+    "tokens": 9852,
+    "call_id": "CALL-abe12049",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "2 minute baad aapko call kar deta hoon. Ji, shukriya.",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "2026-11-20T10:12+05:30",
+      "text": "2 minute baad aapko call kar deta hoon. ji, shukriya. ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "S3",
+    "title": "Complaint about an incorrect previous order, then continue",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 1: Gemini connection error: The read operation timed out"
+    ],
+    "latencies_ms": [
+      31599,
+      2376,
+      2615
+    ],
+    "llm_calls": 5,
+    "tokens": 14225,
+    "call_id": "CALL-f5768a86",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Mujhe maaf kijiye, galat product bhejne ke liye. Aapka complaint ID COM-de7924 hai; distributor team isse jaldi se theek karegi. Aaj ke liye aapka order lena shuru karen?",
+      "Theek hai ji, Parachute 500 ml 10 pieces kar diye. Koi aur item lein, jaise aap aam taur par Saffola Gold 1 litre leta hain, pichhli baar 9 the?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [
+        "escalation",
+        "complaint"
+      ],
+      "outcome": "escalated",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ek second ji, line thodi slow hai. kya aap dobara bolenge? mujhe maaf kijiye, galat product bhejne ke liye. aapka complaint id com-de7924 hai; distributor team isse jaldi se theek karegi. aaj ke liye aapka order lena shuru karen? theek hai ji, parachute 500 ml 10 pieces kar diye. koi aur item lein, jaise aap aam taur par saffola gold 1 litre leta hain, pichhli baar 9 the?"
+    }
+  },
+  {
+    "id": "S4",
+    "title": "Changes quantity midway (after a box order)",
+    "passed": false,
+    "fails": [
+      "order P001=10, expected 15"
+    ],
+    "errors": [
+      "turn 4: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      3213,
+      1481,
+      1943,
+      7227,
+      6337,
+      2976
+    ],
+    "llm_calls": 10,
+    "tokens": 31516,
+    "call_id": "CALL-b18e0163",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji. Ji, do minute ka samay dena chaahenge?",
+      "Aapki agla item, Nihar Naturals 500 ml, 8 box bhej doon?",
+      "Ab Saffola Gold 1 litre ka 10 box, ek box mein 2 piece?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek baar confirm karein: Parachute Coconut Oil 500 ml 10 piece aur Nihar Naturals Coconut Oil 500 ml 16 piece, total Rs 4128. Kya main order kar doon?",
+      "Shukriya, aapka order 0002 confirm ho gaya. Aapko WhatsApp pe order summary mil jayega. Dhanyavaad, phir milte hain."
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10,
+        "P018": 16
+      },
+      "cart": {
+        "P001": 10,
+        "P018": 16
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji. ji, do minute ka samay dena chaahenge? aapki agla item, nihar naturals 500 ml, 8 box bhej doon? ab saffola gold 1 litre ka 10 box, ek box mein 2 piece? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek baar confirm karein: parachute coconut oil 500 ml 10 piece aur nihar naturals coconut oil 500 ml 16 piece, total rs 4128. kya main order kar doon? shukriya, aapka order 0002 confirm ho gaya. aapko whatsapp pe order summary mil jayega. dhanyavaad, phir milte hain."
+    }
+  },
+  {
+    "id": "S5",
+    "title": "10 boxes instead of 10 pieces",
+    "passed": true,
+    "fails": [],
+    "errors": [
+      "turn 1: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 2: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in",
+      "turn 3: Gemini 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in"
+    ],
+    "latencies_ms": [
+      4882,
+      1576,
+      1504
+    ],
+    "llm_calls": 1,
+    "tokens": 1414,
+    "call_id": "CALL-aaf23d4e",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?",
+      "Ek second ji, line thodi slow hai. Kya aap dobara bolenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge? ek second ji, line thodi slow hai. kya aap dobara bolenge?"
+    }
+  },
+  {
+    "id": "S6",
+    "title": "Refuses an order but agrees to a callback",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2984,
+      1518
+    ],
+    "llm_calls": 4,
+    "tokens": 9722,
+    "call_id": "CALL-c5b08283",
+    "transcript": [
+      "Namaste ji! Main Aarav, Marico ki taraf se digital sales assistant bol raha hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya aapke paas agle 2 minute hain taaki main aapki aaj ki stock ki baat kar sakun?",
+      "Theek hai, kal 5 baje ka callback schedule kar diya. Is samay aap se phir baat karunga. Dhanyavaad ji!"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "2026-11-21T17:00+05:30",
+      "text": "ji, kya aapke paas agle 2 minute hain taaki main aapki aaj ki stock ki baat kar sakun? theek hai, kal 5 baje ka callback schedule kar diya. is samay aap se phir baat karunga. dhanyavaad ji!"
+    }
+  }
+]
