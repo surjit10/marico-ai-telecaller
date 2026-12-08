@@ -11,7 +11,7 @@ from datetime import datetime, time as dtime
 from typing import Any, Callable
 
 from app import config, oms_mock, records
-from app.catalogue import CASE_WORDS, _tokens
+from app.catalogue import CASE_WORDS, _tokens, mentions_pieces, vague_without_number
 from app.catalogue import search_products as _search
 from app.data_store import DataStore
 from app.language import LANGUAGES
@@ -46,6 +46,7 @@ class CallSession:
         self.offered_skus: set[str] = set()
         self.clarify_failures: dict[str, int] = {}
         self.recent_utterances: list[str] = []  # retailer utterances, used by the box-unit check
+        self.low_confidence_turn = False         # set by the agent when speech recognition was unsure
         self.tasks: list[dict] = []
         self.insights: list[dict] = []
         self.outcome: str | None = None
@@ -135,6 +136,7 @@ PRE_VERIFY_TOOLS = {"verify_identity", "schedule_callback", "set_do_not_call", "
                     "end_call"}
 PRE_VERIFY_TOOL_DEFS = [t for t in TOOL_DEFS if t["name"] in PRE_VERIFY_TOOLS]
 
+ORDER_CHANGING = {"add_or_update_line", "remove_line", "confirm_order"}
 NEEDS_IDENTITY = {"add_or_update_line", "remove_line", "get_order_summary", "confirm_order", "record_offer",
                   "log_complaint"}
 
@@ -191,6 +193,19 @@ def _add_or_update_line(s: CallSession, sku_id: str, quantity: float, unit: str 
         return {"ok": False, "error": "unit_not_said",
                 "message": (f"The retailer did not say box/case just now (they said: '{s.recent_utterances[-1]}'). "
                             "Use unit=piece for this quantity unless they clearly say boxes.")}
+    last = s.recent_utterances[-1] if s.recent_utterances else ""
+    u = (unit or "piece").strip().lower()
+    # "10 box bhej do" must not become 10 pieces: while the retailer talks in boxes without stating pieces,
+    # a piece quantity is refused until the box size is known.
+    if last and u not in CASE_WORDS and mentions_case([last]) and not mentions_pieces(last):
+        return {"ok": False, "error": "needs_clarification",
+                "message": ("The retailer ordered in boxes and the box size is not in the data. Ask how many pieces "
+                            "are in one box (then pass unit=box and pieces_per_box), or ask for the total pieces.")}
+    # "thoda zyada" gives no number; the model must not choose one
+    if last and source not in ("cross_sell", "upsell") and vague_without_number(last):
+        return {"ok": False, "error": "needs_clarification",
+                "message": (f"The retailer gave no exact number ('{last}'). Ask for one number of pieces; "
+                            "do not choose it yourself.")}
     res = s.order.add_or_update_line(sku_id, quantity, unit or "piece", source or "requested", pieces_per_box)
     key = str(sku_id).upper()
     if res.get("error") == "needs_clarification":
@@ -321,6 +336,10 @@ def execute_tool(session: CallSession, name: str, args: dict[str, Any] | None) -
     if name in NEEDS_IDENTITY and session.identity != "confirmed":
         return {"ok": False, "error": "identity_not_verified",
                 "message": "Confirm you are speaking with the shop owner/manager first (verify_identity)."}
+    if name in ORDER_CHANGING and session.low_confidence_turn:          # scenario CS18
+        return {"ok": False, "error": "unclear_speech",
+                "message": ("Speech recognition was unsure on this turn. Do not change or confirm the order; "
+                            "ask the retailer to repeat the product and quantity.")}
     allowed = TOOL_DEFS_BY_NAME[name]["parameters"]["properties"].keys()
     clean = {k: v for k, v in args.items() if k in allowed and v is not None}
     try:

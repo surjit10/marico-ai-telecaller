@@ -154,4 +154,7 @@ Escalations are written to `outputs/tasks/escalations.csv` with reason, urgency 
 | Max 1 cross-sell + 1 upsell (an offer is also counted when the agent names the brief's product) | `tools._record_offer`, `agent._note_spoken_offers` |
 | A read-back counts only if the summary tool ran or the spoken reply states every line and the total | `agent._note_spoken_readback` |
 | One silence never ends a call; two in a row end it and schedule a retry | `agent._silence` |
+| A reply never claims an item was added unless it is in the cart | `agent._false_add_claims` |
+| A complaint about an earlier order is always logged and escalated (by code if the model does not) | `language.complaint_category`, `agent._run_loop` |
+| Vague amounts ("thoda zyada"), unclear speech, and boxes without a stated box size never become a quantity | `tools._add_or_update_line`, `tools.execute_tool` |
 | DNC checked at planning and again at dial time | `planner`, `agent.start` |

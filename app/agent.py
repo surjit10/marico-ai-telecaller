@@ -16,8 +16,9 @@ from dataclasses import dataclass, field
 
 from app import config, records
 from app.data_store import DataStore, get_store
-from app.language import (CLOSING_LINE, CONFIRM_ASK_LINE, HOLDING_LINE, NO_RESPONSE_END_LINE, ORDER_DONE_LINE,
-                          REPROMPT_LINE, claims_order_placed, detect_switch, greeting, line)
+from app.language import (ASK_AGAIN_LINE, CLOSING_LINE, COMPLAINT_LOGGED_LINE, CONFIRM_ASK_LINE, HOLDING_LINE,
+                          NO_RESPONSE_END_LINE, ORDER_DONE_LINE, REPROMPT_LINE, claims_order_placed,
+                          complaint_category, detect_switch, greeting, line)
 from app.llm import LLMError, LLMReply, make_fallback_chain, make_llm
 from app.timeparse import parse_callback_time
 from app.tools import PRE_VERIFY_TOOL_DEFS, TOOL_DEFS, CallSession, execute_tool
@@ -35,6 +36,18 @@ TOOL_JSON = re.compile(r'\{\s*"[A-Za-z_]+"\s*:')          # JSON object embedded
 TOOL_JSON_CORRECTION = (
     "[system check, not the retailer: your last reply contained raw JSON / tool arguments as text, so it was not "
     "spoken. Call tools only through function calling, then speak to the retailer in plain sentences.]")
+ADDED_VERB = re.compile(
+    r"\b(added|have added|i've added|noted|put down)\b|\bjod\s+di(ya|ye|e)?\b|\badd\s+kar\s+di(ya|ye|e)?\b"
+    r"|\badd\s+ki(ya|ye)\b|\bnote\s+kar\s+li(ya|ye|e)?\b|\bdaal\s+di(ya|ye|e)?\b|\blikh\s+li(ya|ye|e)?\b"
+    r"|\bkar\s+di(ya|ye|e)\b|जोड़\s+दि(या|ए|ये)|ऐड\s+कर\s+दि(या|ए|ये)|नोट\s+कर\s+लि(या|ए|ये)|कर\s+दि(या|ए|ये)",
+    re.IGNORECASE)
+FALSE_ADD_CORRECTION = (
+    "[system check, not the retailer: your reply said {items} was added, but it is NOT in the order. That reply "
+    "was not spoken. If the retailer asked for it, call add_or_update_line now; otherwise do not say it was added.]")
+COMPLAINT_CORRECTION = (
+    "[system check, not the retailer: the retailer reported a problem with an earlier order or delivery: \"{said}\". "
+    "It has not been logged. Call log_complaint now (it also escalates), apologise briefly, give the complaint "
+    "number, then gently ask about today's order. Do not push an order first.]")
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 GOODBYE = re.compile(r"dhanyavaad|dhanyawad|धन्यवाद|thank|நன்றி", re.IGNORECASE)
 
@@ -172,10 +185,12 @@ class Agent:
                 self._log({"event": "language_switch", "from": s.language, "to": switch, "by": "code"})
                 s.language = switch
         if not said:
+            s.low_confidence_turn = False
             return self._silence()
         self.silences = 0
         content = said
-        if stt_confidence is not None and stt_confidence < LOW_STT_CONFIDENCE:   # scenario CS18
+        s.low_confidence_turn = stt_confidence is not None and stt_confidence < LOW_STT_CONFIDENCE
+        if s.low_confidence_turn:                                                  # scenario CS18
             content += (f"\n[speech recognition unsure (confidence {stt_confidence:.2f}): do not add or change "
                         "any order line from this turn; ask the retailer to repeat the product and quantity]")
         # the state snapshot is stored with the message; history is not edited later
@@ -236,6 +251,30 @@ class Agent:
         cart.readback_version = cart.version
         order.readback_turn = order.retailer_turns
         self._log({"event": "readback_spoken", "cart_version": cart.version, "total": cart.total})
+
+    def _false_add_claims(self, text: str) -> list[str]:
+        """Products a sentence says were added ("added", "jod diya", "नोट कर लिया") that are not in the cart.
+
+        A product is identified by brand plus pack-size number in the same sentence; sentences without an
+        "added" verb (questions, suggestions, read-backs) are not checked."""
+        def pack_num(p) -> str:
+            return (re.findall(r"\d+", p.pack_size) or [""])[0]
+
+        in_cart = {(self.store.product(sku).brand.lower(), pack_num(self.store.product(sku)))
+                   for sku in self.session.order.cart.lines}
+        brands = {p.brand for p in self.store.products.values()}
+        missing: list[str] = []
+        for sentence in re.split(r"(?<=[.?!।;])\s+|\n", text or ""):
+            if not ADDED_VERB.search(sentence):
+                continue
+            low, nums = sentence.lower(), self._numbers(sentence)
+            for brand in brands:
+                if brand.lower() not in low:
+                    continue
+                packs = {pack_num(p) for p in self.store.products.values() if p.brand == brand and pack_num(p) in nums}
+                if packs and not any((brand.lower(), pk) in in_cart for pk in packs):
+                    missing.append(f"{brand} {'/'.join(sorted(packs))}")
+        return missing
 
     def _note_spoken_offers(self, text: str) -> None:
         """Count an offer of the brief's cross-sell or upsell product when it appears in the reply.
@@ -313,6 +352,33 @@ class Agent:
             if not s.order.confirmed_order and (not spoken or claims_order_placed(" ".join(spoken))):
                 spoken[:] = [self._line(CONFIRM_ASK_LINE)]
                 s.ended, s.outcome = False, None
+
+        # A complaint about an earlier order must always be recorded (scenario CS06). If the model does not
+        # log it, it is asked once; if it still does not, the complaint is logged here.
+        said = s.recent_utterances[-1] if s.recent_utterances else ""
+        category = complaint_category(said)
+        if category and s.identity == "confirmed" and not any(t["kind"] == "complaint" for t in s.tasks):
+            self._log({"event": "complaint_not_logged", "text": said[:200]})
+            spoken.clear()
+            self.messages.append({"role": "user", "content": COMPLAINT_CORRECTION.format(said=said)})
+            error = self._rounds(spoken, trace, usage) or error
+            if not any(t["kind"] == "complaint" for t in s.tasks):
+                res = execute_tool(s, "log_complaint", {"category": category, "details": said})
+                trace.append({"tool": "log_complaint", "args": {"category": category, "details": said},
+                              "result": res, "ms": 0})
+                self._log({"event": "complaint_logged_by_code", "result": res})
+                spoken[:] = [self._line(COMPLAINT_LOGGED_LINE, ref=res.get("complaint_id", ""))]
+
+        # A reply must not say an item was added when it is not in the cart (e.g. "I have added 5 Saffola Gold"
+        # without a tool call). The model is asked once to add it or stop claiming it; otherwise it asks again.
+        false_adds = self._false_add_claims(" ".join(spoken))
+        if false_adds:
+            self._log({"event": "false_add_claim", "items": false_adds, "text": " ".join(spoken)[:300]})
+            spoken.clear()
+            self.messages.append({"role": "user", "content": FALSE_ADD_CORRECTION.format(items=", ".join(false_adds))})
+            error = self._rounds(spoken, trace, usage) or error
+            if not spoken or self._false_add_claims(" ".join(spoken)):
+                spoken[:] = [self._line(ASK_AGAIN_LINE)]
 
         text = speakable(" ".join(spoken))
         order = self.session.order.confirmed_order

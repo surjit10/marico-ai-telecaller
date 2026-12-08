@@ -6,7 +6,7 @@ import pytest
 
 from app import config
 from app.agent import Agent
-from app.language import (CLOSING_LINE, CONFIRM_ASK_LINE, GREETINGS, HOLDING_LINE, NO_RESPONSE_END_LINE,
+from app.language import (ASK_AGAIN_LINE, CLOSING_LINE, CONFIRM_ASK_LINE, GREETINGS, HOLDING_LINE, NO_RESPONSE_END_LINE,
                           REPROMPT_LINE, claims_order_placed, detect_switch, line)
 from app.llm import LLMError, ScriptedLLM
 
@@ -386,3 +386,144 @@ def test_spoken_cross_sell_is_counted_and_limits_a_second_one(store):
     assert agent.session.offers["cross_sell"] == 1 and (config.TASKS_DIR / "offers.csv").exists()
     turn = agent.respond("nahi chahiye")
     assert results(turn, "record_offer")[0]["error"] == "offer_limit_reached"
+
+
+# ------------------------------------------------------------------ rules the fallback model broke in the full run
+def test_vague_amount_cannot_become_a_quantity(store):              # CS11
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]), ("Ji.", []),
+        ("", [("add_or_update_line", {"sku_id": "P001", "quantity": 19})]), ("Kitne pieces bhejoon?", []),
+        ("", [("add_or_update_line", {"sku_id": "P001", "quantity": 15})]), ("15 kar diye.", []),
+    ])
+    agent.start()
+    agent.respond("haan ji")
+    turn = agent.respond("Parachute 500 ml pichhli baar se thoda zyada bhej dena")
+    assert results(turn, "add_or_update_line")[0]["error"] == "needs_clarification"
+    assert not agent.session.order.cart.lines
+    agent.respond("15 bhej do")
+    assert agent.session.order.cart.lines["P001"].qty_units == 15
+
+
+@pytest.mark.parametrize("text,vague", [
+    ("thoda zyada bhej dena", True), ("a few more than last time", True), ("थोड़ा ज़्यादा भेज देना", True),
+    ("thoda zyada, 15 bhej do", False), ("jitna hai utna bhej do", False), ("ek darjan bhej do", False),
+    ("दस भेज दो", False), ("haan bhej do", False),
+])
+def test_vague_detection(text, vague):
+    from app.catalogue import vague_without_number
+    assert vague_without_number(text) is vague
+
+
+def test_low_confidence_turn_cannot_change_or_confirm_the_order(store):   # CS18
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]), ("Ji.", []),
+        ("", [("add_or_update_line", {"sku_id": "P001", "quantity": 10})]), ("Dobara bataiye?", []),
+        ("", [("add_or_update_line", {"sku_id": "P001", "quantity": 15})]), ("15 note kiye.", []),
+    ])
+    agent.start()
+    agent.respond("haan ji")
+    turn = agent.respond("parachute paanch ... pandrah", stt_confidence=0.32)
+    assert results(turn, "add_or_update_line")[0]["error"] == "unclear_speech"
+    assert not agent.session.order.cart.lines
+    agent.respond("Parachute 500 ml ke pandrah pieces", stt_confidence=0.94)
+    assert agent.session.order.cart.lines["P001"].qty_units == 15
+
+
+@pytest.mark.parametrize("said", ["Parachute 500 ml 10 box bhej do", "पैराशूट के 10 बॉक्स भेज दो"])
+def test_boxes_never_become_pieces_silently(store, said):            # S4 / S5
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]), ("Ji.", []),
+        ("", [("add_or_update_line", {"sku_id": "P001", "quantity": 10, "unit": "piece"})]),
+        ("Ek box mein kitne piece?", []),
+        ("", [("add_or_update_line", {"sku_id": "P001", "quantity": 10, "unit": "box", "pieces_per_box": 2})]),
+        ("20 pieces.", []),
+    ])
+    agent.start()
+    agent.respond("haan ji")
+    turn = agent.respond(said)
+    assert results(turn, "add_or_update_line")[0]["error"] == "needs_clarification"
+    assert not agent.session.order.cart.lines
+    agent.respond("ek box mein 2 piece")
+    assert agent.session.order.cart.lines["P001"].qty_units == 20
+
+
+# ------------------------------------------------------------------ replies claiming an addition that did not happen (CS05)
+def test_claimed_addition_is_corrected_into_a_real_one(store):
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"}), ("add_or_update_line", {"sku_id": "P001", "quantity": 10})]),
+        ("Okay, I have added 5 pieces of Saffola Gold 1 litre to your order.", []),           # no tool call
+        ("", [("add_or_update_line", {"sku_id": "P006", "quantity": 5})]),                     # after the correction
+        ("Saffola Gold 1 litre, 5 pieces added.", []),
+    ])
+    agent.start()
+    turn = agent.respond("Parachute 500 ml 10, and please also add 5 Saffola Gold 1 litre")
+    assert agent.session.order.cart.lines["P006"].qty_units == 5
+    assert "Saffola Gold 1 litre, 5 pieces added." in turn.text
+
+
+def test_repeated_false_addition_asks_the_retailer_again(store):
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]),
+        ("Maine Saffola Gold 1 litre ke 5 jod diye.", []),
+        ("Ji, Saffola Gold 1 litre 5 add kar diye.", []),
+    ])
+    agent.start()
+    turn = agent.respond("Saffola Gold 1 litre 5 bhej do")
+    assert turn.text == line(ASK_AGAIN_LINE, "Hindi") and not agent.session.order.cart.lines
+
+
+def test_suggestion_of_a_new_product_is_not_a_false_addition(store):
+    llm = ScriptedLLM([
+        ("", [("verify_identity", {"status": "confirmed"}), ("add_or_update_line", {"sku_id": "P001", "quantity": 10})]),
+        ("I have added Parachute 500 ml, 10 pieces. Would you also like Saffola Gold 1 litre?", []),
+    ])
+    agent = Agent("R064", llm=llm, store=store, fallback_llm=None)
+    agent.start()
+    turn = agent.respond("Parachute 500 ml 10 bhej do")
+    assert llm.calls == 2 and "Would you also like Saffola Gold 1 litre?" in turn.text
+
+
+# ------------------------------------------------------------------ complaints are always recorded (CS06)
+CS06 = "Pichhli baar Parachute 500 ml 9 manga tha, sirf 6 aaye. Yeh theek nahi hai"
+
+
+def test_unlogged_complaint_is_corrected(store):
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]), ("Ji, boliye.", []),
+        ("Maaf kijiye, is baar 10 bhej dete hain?", []),                                         # pushes an order
+        ("", [("log_complaint", {"category": "wrong_quantity", "details": "9 ordered, 6 received"})]),
+        ("Maaf kijiye, shikayat darj ho gayi. Aaj ka order bhi lenge?", []),
+    ])
+    agent.start()
+    agent.respond("haan ji")
+    turn = agent.respond(CS06)
+    kinds = [t["kind"] for t in agent.session.tasks]
+    assert "complaint" in kinds and "escalation" in kinds and "10 bhej dete" not in turn.text
+
+
+def test_complaint_is_logged_by_code_if_the_model_never_does(store):
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]), ("Ji, boliye.", []),
+        ("Maaf kijiye, is baar 10 bhej dete hain?", []), ("Theek hai, 10 bhej doon?", []),
+    ])
+    agent.start()
+    agent.respond("haan ji")
+    turn = agent.respond(CS06)
+    complaint = next(t for t in agent.session.tasks if t["kind"] == "complaint")
+    assert complaint["category"] == "wrong_quantity" and complaint["task_id"] in turn.text
+
+
+@pytest.mark.parametrize("text,category", [
+    (CS06, "wrong_quantity"),
+    ("Pichhli baar galat maal aaya tha, Parachute ki jagah Nihar bhej diya", "wrong_product"),
+    ("do bottle tooti hui thi", "damaged"),
+    ("पिछली बार सिर्फ 6 आए थे", "wrong_quantity"),
+    ("order abhi tak nahi aaya", "delivery_delay"),
+    ("Nahi, yeh galat number hai", None),
+    ("mujhe samajh nahi aaya, dobara boliye", None),
+    ("Abhi stock full hai. Waise Dabur wale 20 percent scheme de rahe hain", None),
+    ("Nahi, 10 nahi, 15 kar do", None),
+])
+def test_complaint_detection(text, category):
+    from app.language import complaint_category
+    assert complaint_category(text) == category

@@ -75,6 +75,22 @@ REPROMPT_LINE = {     # first silence: fixed line, no LLM call
     "English": "Hello, can you hear me?",
     "Tamil": "ஹலோ, நான் பேசுவது கேட்கிறதா?",
 }
+ASK_AGAIN_LINE = {    # used when a reply kept claiming an item was added that is not in the cart
+    "Hindi": {"roman": "Ek baar dobara bata dijiye ji - kaunsa product aur kitne pieces jod doon?",
+              "devanagari": "एक बार दोबारा बता दीजिए जी - कौन सा प्रोडक्ट और कितने पीस जोड़ दूँ?"},
+    "English": "Could you tell me once more which product and how many pieces to add?",
+    "Tamil": "எந்த பொருள், எத்தனை பீஸ் சேர்க்க வேண்டும் என்று மீண்டும் சொல்ல முடியுமா?",
+}
+COMPLAINT_LOGGED_LINE = {  # used when code logs a complaint the model did not
+    "Hindi": {"roman": "Maaf kijiye ji, yeh galti hamari taraf se hui. Aapki shikayat darj kar li hai, number {ref}. "
+                       "Distributor team ise jaldi theek karegi. Kya aaj ka order bhi le loon?",
+              "devanagari": "माफ़ कीजिए जी, यह गलती हमारी तरफ़ से हुई। आपकी शिकायत दर्ज कर ली है, नंबर {ref}। "
+                            "डिस्ट्रीब्यूटर टीम इसे जल्दी ठीक करेगी। क्या आज का ऑर्डर भी ले लूँ?"},
+    "English": "I'm sorry about that. I have logged your complaint, number {ref}, and the distributor team will "
+               "resolve it. Shall I take today's order as well?",
+    "Tamil": "மன்னிக்கவும். உங்கள் புகார் பதிவு செய்யப்பட்டது, எண் {ref}. விநியோகஸ்தர் குழு விரைவில் சரி செய்யும். "
+             "இன்றைய ஆர்டரையும் எடுக்கலாமா?",
+}
 NO_RESPONSE_END_LINE = {  # second consecutive silence: the call ends and a retry is scheduled
     "Hindi": {"roman": "Lagta hai abhi baat nahi ho pa rahi. Main thodi der baad call karta hoon. Dhanyavaad ji!",
               "devanagari": "लगता है अभी बात नहीं हो पा रही। मैं थोड़ी देर बाद कॉल करता हूँ। धन्यवाद जी!"},
@@ -98,6 +114,36 @@ ORDER_CLAIM_PATTERNS = [
 
 _NOT_YET = re.compile(r"\b(before|once|after|will|shall|can|could|should|would|to be|if|when|kya|agar|jab)\b",
                       re.IGNORECASE)
+
+
+# Problems with an earlier order or delivery, by complaint category (first match wins). "galat number"
+# (wrong person) is excluded explicitly.
+COMPLAINT_CUES = [
+    ("wrong_quantity", r"\bsirf\s+[0-9०-९]+\s+(hi\s+)?(aaye|aaya|aayi|aai|mile|mila)\b|\bkam\s+(aaye|aaya|aayi|mile|mila)\b"
+                       r"|\bonly\s+[0-9]+\s+(came|arrived)\b|\bwrong quantity\b|सिर्फ\s*[0-9०-९]+\s*(ही\s*)?(आए|आये|आया|मिले)"
+                       r"|कम\s+(आए|आये|आया|मिले)"),
+    ("wrong_product", r"\bgalat\s+(maal|product|saman|samaan|item|cheez)\b|\bwrong\s+(product|item)\b"
+                      r"|गलत\s+(माल|सामान|प्रोडक्ट)"),
+    ("damaged", r"\b(toot|tut|toota|tuta|tooti|tuti|phat|leak|leaking|damage|damaged|broken|kharab)\w*"
+                r"|टूट|खराब|ख़राब|लीक"),
+    ("quality", r"\bexpir\w*|एक्सपायर"),
+    ("delivery_delay", r"\b(nahi|nahin)\s+(aaya|aaye|aayi|pahuncha|pahunche|mila|mile)\b|\bdidn'?t\s+arrive\b"
+                       r"|\bdid not arrive\b|\b(der se|late)\s+(aaya|aaye|aayi|pahuncha|delivery)\b"
+                       r"|नहीं\s+(आया|आए|आये|पहुंचा|पहुँचा|मिला)"),
+    ("other", r"\b(complaint|shikayat)\b|शिकायत"),
+]
+
+
+def complaint_category(text: str) -> str | None:
+    """Category of a complaint about an earlier order in `text`, or None (scenario CS06)."""
+    low = (text or "").lower()
+    if re.search(r"galat\s+(number|no|dukaan|shop)|गलत\s+(नंबर|दुकान)|wrong\s+(number|shop)"
+                 r"|samajh\s+(me\s+|mein\s+)?nahi\s+aa|समझ\s+(में\s+)?नहीं\s+आ", low):
+        return None                         # wrong person, or "I didn't understand"
+    for category, pattern in COMPLAINT_CUES:
+        if re.search(pattern, low):
+            return category
+    return None
 
 
 def claims_order_placed(text: str) -> bool:

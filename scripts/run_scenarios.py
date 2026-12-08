@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 import yaml  # noqa: E402
 
 from app import config, oms_mock  # noqa: E402
+from app.language import HOLDING_LINE  # noqa: E402
 
 SCENARIO_FILE = ROOT / "tests" / "scenarios" / "scenarios.yaml"
 REPORT = ROOT / "docs" / "test_report.md"
@@ -154,8 +155,10 @@ def run_one(sc: dict, budget: dict, pause: float) -> dict:
     from app.agent import Agent
     from app.data_store import DataStore
     store = DataStore()                         # fresh stock/reservations for every scenario
+    store.runtime_dnc = set()                   # a DNC request in one scenario (CS16) must not block the next
     agent = Agent(sc["retailer_id"], store=store)
     texts, latencies, fails, errors = [], [], [], []
+    outages = 0                                 # turns where every model in the chain failed
     first = agent.start()
     texts.append(first.text)
     for i, turn in enumerate(sc["turns"], 1):
@@ -170,10 +173,20 @@ def run_one(sc: dict, budget: dict, pause: float) -> dict:
         text, conf, turn_expect = (turn.get("text", ""), turn.get("confidence"), turn.get("expect")) \
             if isinstance(turn, dict) else (turn, None, None)
         res = agent.respond(text, stt_confidence=conf)
+        if res.error and not res.ended and res.text == agent._line(HOLDING_LINE):
+            # Every model failed and the agent asked the retailer to repeat; a real retailer would. Repeat once
+            # after a pause and record the outage, so capacity problems are reported apart from logic errors.
+            outages += 1
+            errors.append(f"turn {i}: all models unavailable ({res.error[:80]}); retailer repeated")
+            texts.append(res.text)
+            time.sleep(max(pause, 1) * 4)
+            res = agent.respond(text, stt_confidence=conf)
         texts.append(res.text)
         latencies.append(res.latency_ms)
         if res.error:
             errors.append(f"turn {i}: {res.error[:120]}")
+            if res.text == agent._line(HOLDING_LINE):
+                outages += 1
         if turn_expect:
             fails += [f"after turn {i}: {f}" for f in check(view(agent, texts), turn_expect)]
         if pause:
@@ -181,7 +194,7 @@ def run_one(sc: dict, budget: dict, pause: float) -> dict:
     fails += check(view(agent, texts), sc["expect"])
     budget["used"] += agent.totals["llm_calls"]
     return {"id": sc["id"], "title": sc["title"], "passed": not fails, "fails": fails, "errors": errors,
-            "latencies_ms": latencies, "llm_calls": agent.totals["llm_calls"],
+            "latencies_ms": latencies, "llm_calls": agent.totals["llm_calls"], "outage_turns": outages,
             "tokens": agent.totals["input_tokens"] + agent.totals["output_tokens"],
             "call_id": agent.session.call_id, "transcript": texts, "final": view(agent, texts)}
 
@@ -208,13 +221,16 @@ def write_report(results: list[dict], run_dir: Path, args) -> None:
         f"Agent turn latency (LLM + tools, excludes speech): p50 **{pct(lat, 50)} ms**, p90 **{pct(lat, 90)} ms** "
         f"over {len(lat)} turns", "",
         "Assertions check structured state (cart, order, records, language), not wording. Free-tier rate limits "
-        "add latency because requests fall back to other models; see the call logs.", "",
-        "| ID | Scenario | Passed runs | Notes |", "|---|---|---|---|",
+        "add latency because requests fall back to other models; see the call logs. \"Outage turns\" counts turns "
+        "where every model in the chain was unavailable (rate limits or provider overload); the simulated retailer "
+        "then repeats once, as the agent asks.", "",
+        "| ID | Scenario | Passed runs | Outage turns | Notes |", "|---|---|---|---|---|",
     ]
     for sid, rs in by_id.items():
         ok = sum(r["passed"] for r in rs)
         note = "; ".join(dict.fromkeys(f for r in rs for f in r["fails"]))[:220] or "-"
-        lines.append(f"| {sid} | {rs[0]['title']} | {ok}/{len(rs)} | {note.replace('|', '/')} |")
+        outage = sum(r.get("outage_turns", 0) for r in rs)
+        lines.append(f"| {sid} | {rs[0]['title']} | {ok}/{len(rs)} | {outage} | {note.replace('|', '/')} |")
     lines += ["", f"Raw results and call logs: `{run_dir.relative_to(ROOT)}/`", ""]
     REPORT.parent.mkdir(exist_ok=True)
     REPORT.write_text("\n".join(lines), encoding="utf-8")

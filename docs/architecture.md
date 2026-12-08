@@ -71,6 +71,8 @@ covered by an automated test.
 - **Checks on what is actually said:** a read-back counts only if a summary was produced or the reply itself states
   every line and the total; raw JSON/tool arguments are never spoken; markdown is stripped; the brief's cross-sell
   or upsell is counted the moment it is offered, so the one-offer limit holds even if the model forgets to log it.
+  A reply that says an item was added when it is not in the cart is never spoken, and a complaint about an
+  earlier order is always recorded: if the model does not log it, the code does.
 - **Silence and echo:** the first silence gets a fixed re-prompt (no model call); a second ends the call and
   schedules a retry. Speech-recognition failures are never treated as silence. In the browser, a phrase that
   repeats the end of the agent's own sentence right after it spoke is ignored as speaker echo.

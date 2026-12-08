@@ -158,6 +158,45 @@ def is_vague_quantity(text: str) -> bool:
     return bool(toks & VAGUE_WORDS) and not any(t.isdigit() for t in toks)
 
 
+# Comparative amounts that carry no number ("thoda zyada", "a few more"). "jitna hai utna" (all that is
+# available) is a valid instruction and is deliberately not listed.
+VAGUE_COMPARATIVE = {"few", "more", "some", "thoda", "thode", "thodi", "zyada", "jyada", "kam", "approx", "around",
+                     "lagbhag", "थोड़ा", "थोड़े", "थोड़ी", "ज़्यादा", "ज्यादा", "कम", "लगभग"}
+NUMBER_WORDS = {"ek", "one", "two", "teen", "three", "char", "chaar", "four", "paanch", "panch", "five", "chhe",
+                "six", "saat", "seven", "aath", "eight", "nau", "nine", "das", "ten", "gyarah", "barah", "baarah",
+                "twelve", "pandrah", "fifteen", "bees", "twenty", "pachees", "tees", "thirty", "chalis", "pachaas",
+                "fifty", "एक", "तीन", "चार", "पांच", "पाँच", "छह", "सात", "आठ", "नौ", "दस", "ग्यारह", "बारह",
+                "पंद्रह", "बीस", "पच्चीस", "तीस", "पचास"} | DOZEN_WORDS | {"दर्जन"}
+PIECE_WORDS_NATIVE = {"पीस", "बोतल", "बोतलें", "पैकेट", "नग"}
+
+
+def _spoken_tokens(text: str) -> set[str]:
+    return {t for t in re.split(r"[\s,.!?।;:()\-]+", (text or "").lower()) if t}
+
+
+PACK_SIZE = re.compile(r"[0-9०-९]+(?:\.[0-9]+)?\s*(?:ml|l|ltr|litre|liter|litres|liters|kg|g|gm|gram|grams|"
+                       r"एमएल|मिली|लीटर|ग्राम|किलो)(?![a-z])", re.IGNORECASE)
+
+
+def has_number(text: str) -> bool:
+    """True if the text states a quantity (digits in any script, or a number word). Pack sizes such as
+    "500 ml" are not quantities and are ignored."""
+    text = PACK_SIZE.sub(" ", text or "")
+    if re.search(r"[0-9०-९]", text):
+        return True
+    return bool(_spoken_tokens(text) & NUMBER_WORDS)
+
+
+def vague_without_number(text: str) -> bool:
+    """True for an amount such as 'thoda zyada' or 'a few more' that gives no number (scenario CS11)."""
+    return bool(_spoken_tokens(text) & VAGUE_COMPARATIVE) and not has_number(text)
+
+
+def mentions_pieces(text: str) -> bool:
+    toks = _spoken_tokens(text)
+    return bool(toks & PIECE_WORDS or toks & PIECE_WORDS_NATIVE)
+
+
 def parse_spoken_quantity(text: str) -> dict:
     """Parse a spoken quantity: 'ek darjan' -> 12, '15' -> 15; boxes, ranges and vague amounts need clarification."""
     t = text.lower().strip()
