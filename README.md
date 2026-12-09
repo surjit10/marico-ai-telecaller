@@ -27,6 +27,8 @@ microphone when asked. Typing always works as a fallback.
 | Text-only call in the terminal | `.venv/bin/python scripts/chat_cli.py R064` |
 | Live scenario suite (uses LLM quota) | `.venv/bin/python scripts/run_scenarios.py --only S1,S2,S3,S4,S5,S6 --max-calls 80` |
 | Impact model workbook | `.venv/bin/python scripts/build_impact_model.py` |
+| Sales dashboard: the brief's six KPIs, distributor dispatch list, field intelligence (lost demand, restock alerts, competitors, complaints) | open `http://localhost:8000/dashboard` (also linked from the console) |
+| Learning loop: day 2 learns from day 1's cross-sell answers | `.venv/bin/python scripts/run_campaign.py --scale 20 --rpm 0 --latency 0.03 --learn-from outputs/campaign_runs/<day-1 run>` |
 | Campaign runner: a whole calling day from the plan, many calls at once, rate limit, retries, callbacks (no API key) | `.venv/bin/python scripts/run_campaign.py --scale 10 --workers 200 --rpm 1200` |
 | Measured cost per call from the call logs, projected to 5 lakh calls a day | `.venv/bin/python scripts/cost_report.py` → `docs/cost_measured.md` |
 | Crash-recovery demo: two servers share calls in Redis, one is killed mid-turn (no API key) | `docker run -d --rm --name telecaller-redis -p 6379:6379 redis:7-alpine` then `.venv/bin/python scripts/crash_demo.py` |

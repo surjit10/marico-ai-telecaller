@@ -121,8 +121,12 @@ All of these must be true (system prompt + tool limits):
 - At most **1 cross-sell and 1 upsell per call**. A second offer is **refused by code** (`record_offer` returns
   `offer_limit_reached`). A declined offer is logged with the reason and never repeated in the call.
 
-Every offer and response is written to `outputs/tasks/offers.csv`, which is the data needed to learn
-acceptance rates in a pilot.
+Every offer and response is written to `outputs/tasks/offers.csv`, and the next day's cross-sell choice learns
+from it (`app/learning.py`): each product's acceptance rate, per segment when there are at least 5 answers, is
+smoothed towards a 35% prior and added to the cross-sell score (`8 × (rate − 0.35)`, so strong evidence can outweigh
+a guess such as the workbook label). With no answered offers the term is 0 and the choice is unchanged. In a
+simulated market (each product with its own hidden acceptance rate, 1,000 outlets a day), learning from one day of
+answers raised cross-sell acceptance on the next day from 57% to 64% over about 840 offers.
 
 ---
 

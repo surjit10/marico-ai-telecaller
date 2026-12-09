@@ -10,6 +10,7 @@ import math
 from statistics import median
 
 from app import config
+from app.learning import cross_sell_adjustment
 from app.data_store import DataStore, Product
 
 # SKU groups behind the workbook's Cross_Sell_Opportunity labels
@@ -139,6 +140,9 @@ def pick_cross_sell(store: DataStore, retailer: dict, bought: set[str], label_ch
         if p.category in adjacent:
             score += 1; why.append(f"{p.category} is adjacent to what they stock")
         score += pen.get(p.sku_id, 0)
+        bonus, learned = cross_sell_adjustment(p.sku_id, retailer.get("segment"))   # 0 until offers are answered
+        if bonus:
+            score += bonus; why.append(learned)
         if score > (best[0] if best else 0):
             best = (score, p, why)
     if not best:

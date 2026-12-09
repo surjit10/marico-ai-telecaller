@@ -40,6 +40,7 @@
   </div>
   <div class="top-right">
     <div id="health" class="pills"></div>
+    <a class="pill plain" href="/dashboard" title="KPIs, distributor dispatch and field intelligence">Sales dashboard →</a>
     <span class="proto-tag" title="No real phone calls are placed. Orders go to a mock distributor system.">Prototype · simulated calls</span>
   </div>
 </header>
@@ -183,6 +184,11 @@
         <tfoot><tr><td>Total</td><td></td><td class="num">₹<span id="cartTotal">0</span></td></tr></tfoot>
       </table>
       <div id="readback"></div>
+    </section>
+
+    <section class="card" title="Ticks when the code sees each of the brief's surprise scenarios handled in this call">
+      <div class="card-h"><svg><use href="#i-flag"/></svg><h3>Scenario checks</h3><span class="count" id="checkCount">0 / 6</span></div>
+      <ul id="checks" class="checks"></ul>
     </section>
 
     <section class="card">

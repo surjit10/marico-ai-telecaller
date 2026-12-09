@@ -3,7 +3,8 @@
 It decides each step from the conversation so far (not from its own memory), so a call saved on one server and
 continued on another gets the same next step, as a real model would. It confirms the shop, asks how many of one
 item from the call brief (Parachute 500 ml when the shop buys it), adds what the retailer said, reads the order
-back and confirms on a yes. "Call me at 5" books a callback; "nahi" ends the call politely.
+back and confirms on a yes. "Call me at 5" books a callback; "nahi" ends the call politely. When the retailer
+gives a number ("6 bhej do"), it also makes the brief's one cross-sell offer and records the answer.
 """
 from __future__ import annotations
 
@@ -50,6 +51,14 @@ class StubSalesLLM:
                 product = "Parachute 500 ml" if item["sku_id"] == "P001" else item["product"]
                 return f"Ji, {product} kitne bhejoon?", []
             if name == "add_or_update_line":
+                xs = _brief(system).get("cross_sell") or {}
+                offered = any(m.get("name") == "record_offer" for m in messages if m["role"] == "tool")
+                numbered = any(m["role"] == "user" and re.search(r"\d+\s+bhej", m.get("content", "")) for m in messages)
+                if xs.get("sku_id") and numbered and not offered and last.get("content", "").find('"ok": true') >= 0:
+                    return (f"Ek suggestion: {xs['product']} bhi rakhiye, {xs.get('trial_qty', 3)} pieces se shuru "
+                            "karein?", [])
+                return "", [("get_order_summary", {})]
+            if name == "record_offer":
                 return "", [("get_order_summary", {})]
             if name == "get_order_summary":
                 content = last.get("content", "")
@@ -65,6 +74,16 @@ class StubSalesLLM:
                 return "Ji, tab call karti hoon. Dhanyavaad!", [("end_call", {"outcome": "callback"})]
             return "Ji.", []
         said = last.get("content", "").split("\n[state:")[0].lower()
+        prev = next((m.get("content") or "" for m in reversed(messages[:-1]) if m["role"] == "assistant"), "")
+        if prev.startswith("Ek suggestion"):                 # the answer to the cross-sell offer
+            xs = _brief(system).get("cross_sell") or {}
+            if "nahi" in said:
+                return "", [("record_offer", {"offer_type": "cross_sell", "sku_id": xs.get("sku_id", ""),
+                                              "response": "declined", "reason": "retailer said no"})]
+            return "", [("record_offer", {"offer_type": "cross_sell", "sku_id": xs.get("sku_id", ""),
+                                          "response": "accepted"}),
+                        ("add_or_update_line", {"sku_id": xs.get("sku_id", ""), "quantity": xs.get("trial_qty", 3),
+                                                "source": "cross_sell"})]
         if "darjan" in said:
             return "", [("add_or_update_line", {"sku_id": item["sku_id"], "quantity": 12})]
         qty = re.search(r"(\d+)\s+bhej", said)

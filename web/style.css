@@ -338,3 +338,13 @@ pre { background: var(--code); padding: 10px; border-radius: var(--r-sm); overfl
   .stepper li span:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* live scenario checks */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.checks li { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; }
+.checks li b { display: block; font-weight: 550; color: var(--text); }
+.checks li small { display: block; color: var(--faint); margin-top: 1px; }
+.checks .tick { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--line-strong);
+  display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.checks li.done .tick { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.checks li.done small { color: var(--accent); }

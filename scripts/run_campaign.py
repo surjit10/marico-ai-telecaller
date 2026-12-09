@@ -70,6 +70,8 @@ def main() -> int:
     ap.add_argument("--rpm", type=float, default=600, help="model requests per minute across all calls (0 = off)")
     ap.add_argument("--latency", type=float, default=0.3, help="stand-in model seconds per request")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--learn-from", default="",
+                    help="an earlier run folder: its cross-sell answers feed today's cross-sell choice (learning loop)")
     ap.add_argument("--scale", type=int, default=1,
                     help="market size multiplier: each planned retailer becomes N outlets, distributor stock x N")
     args = ap.parse_args()
@@ -80,6 +82,10 @@ def main() -> int:
     from app import config
     for d in (config.ORDERS_DIR, config.TASKS_DIR, config.CALL_LOGS_DIR, config.MESSAGES_DIR, config.BRIEFS_DIR):
         d.mkdir(parents=True, exist_ok=True)
+    if args.learn_from:                   # yesterday's offer answers, read by app/learning.py
+        src = Path(args.learn_from) / "tasks" / "offers.csv"
+        if src.exists():
+            (config.TASKS_DIR / "offers.csv").write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
     from app.agent import Agent
     from app.data_store import get_store
     from app.planner import build_call_plan
@@ -97,6 +103,10 @@ def main() -> int:
         p.setdefault("outlet", p["retailer_id"])
     rng = random.Random(args.seed)
     limiter = RateLimiter(args.rpm)
+    # how likely shops are to accept each product as a cross-sell: fixed for the market (same every day), unknown
+    # to the agent; the learning loop has to discover it from the answers
+    market = random.Random(1000)
+    xs_appeal = {sku: round(0.1 + 0.8 * market.random(), 2) for sku in sorted(store.products)}
     day0 = datetime.combine(config.SIM_DATE, datetime.min.time())
 
     behaviour = {}
@@ -125,7 +135,8 @@ def main() -> int:
         """One dial. Returns the attempt record (and a follow-up to schedule, if any)."""
         rid = outlet.split("#")[0]
         rec = {"retailer_id": outlet, "sim_time": when.strftime("%d %b %H:%M"), "kind": kind,
-               "behaviour": behaviour[outlet], "outcome": "", "order_value_inr": 0, "follow_up": None}
+               "behaviour": behaviour[outlet], "outcome": "", "order_value_inr": 0, "follow_up": None,
+               "cross_sell": ""}
         if store.is_dnc(rid):
             rec["outcome"] = "blocked_dnc"
             return rec
@@ -149,10 +160,20 @@ def main() -> int:
                      "busy": ["हाँ जी", "abhi busy hoon, kal 11 baje call karna" if late
                               else "abhi busy hoon, shaam 5 baje call karna"],
                      "decline": ["हाँ जी", "nahi, abhi kuch nahi chahiye"]}[mood]
-            for text in lines:
-                agent.respond(text)
+            xs = (agent.session.brief.get("cross_sell") or {}).get("sku_id")
+            reply = None
+            for _ in range(6):                     # the retailer answers what the agent last said
+                text = reply or (lines.pop(0) if lines else None)
+                if text is None:
+                    break
+                turn = agent.respond(text)
                 if agent.session.ended:
                     break
+                reply = None
+                if turn.text.startswith("Ek suggestion") and xs:
+                    yes = rng.random() < xs_appeal.get(xs, 0.3)
+                    rec["cross_sell"] = f"{xs}:{'accepted' if yes else 'declined'}"
+                    reply = "haan, wo bhi bhej do" if yes else "nahi, wo nahi chahiye"
             s = agent.session
             # not ended: a turn hit TURN_TIME_BUDGET_S while queued behind the rate limit (too little model capacity)
             rec["outcome"] = s.outcome or ("stalled_rate_limit" if not s.ended else "")
@@ -209,7 +230,7 @@ def main() -> int:
 
     with (run_dir / "attempts.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["retailer_id", "attempt", "kind", "sim_time", "behaviour", "outcome",
-                                          "order_value_inr", "follow_up"])
+                                          "order_value_inr", "follow_up", "cross_sell"])
         w.writeheader()
         for a in attempts:
             w.writerow({**a, "follow_up": a["follow_up"].strftime("%d %b %H:%M") if a["follow_up"] else ""})
@@ -262,6 +283,16 @@ callbacks); answered retailers order ({BEHAVIOUR[0][1]:.0%}), are busy and ask f
 or decline ({BEHAVIOUR[2][1]:.0%}). Retry policy: after 45 minutes inside the preferred window, else the next
 calling window, else the next day; {MAX_ATTEMPTS} attempts, then the field rep.
 """
+    xs_answers = [a["cross_sell"].split(":")[1] for a in attempts if a.get("cross_sell")]
+    xs_rate = sum(x == "accepted" for x in xs_answers) / len(xs_answers) if xs_answers else 0
+    report += (f"\nCross-sell: {len(xs_answers)} offers, {xs_rate:.0%} accepted"
+               + (f" (learning from {args.learn_from})" if args.learn_from else " (no learning history)") + ".\n")
+    (run_dir / "summary.json").write_text(json.dumps({
+        "outlets": len(plan), "dials": len(attempts), "connected": len(connected), "orders": len(orders),
+        "order_value_inr": value, "peak_concurrent": live["peak"], "wall_s": round(wall, 1),
+        "model_requests": limiter.requests, "requests_per_call": round(req_per_call, 2), "rpm_limit": args.rpm,
+        "cross_sell_offers": len(xs_answers), "cross_sell_acceptance": round(xs_rate, 3),
+        "learned_from": args.learn_from or None}, indent=2), encoding="utf-8")
     (run_dir / "report.md").write_text(report, encoding="utf-8")
     print(report)
     print(f"Saved to {run_dir}")

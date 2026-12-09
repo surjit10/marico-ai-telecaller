@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import config, oms_mock, state
+from app import analytics, config, oms_mock, state
 from app.agent import Agent, AgentTurn
 from app.data_store import get_store
 from app.language import FILLER_LINE, LANGUAGES, LOCALES
@@ -95,6 +95,26 @@ def _call_plan() -> dict[str, dict]:
 @app.get("/", include_in_schema=False)
 def index() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_page() -> FileResponse:
+    return FileResponse(WEB_DIR / "dashboard.html")
+
+
+@app.get("/api/runs")
+def result_runs() -> list[dict]:
+    """Result folders the sales dashboard can show (read-only)."""
+    return [{"id": r["id"], "label": r["label"]} for r in analytics.runs()]
+
+
+@app.get("/api/dashboard")
+def dashboard(run: str = "live") -> dict:
+    """KPIs, distributor dispatch list and field intelligence for one result folder (read-only)."""
+    try:
+        return analytics.report(run)
+    except KeyError as exc:
+        raise HTTPException(404, f"Unknown run {run}") from exc
 
 
 @app.get("/api/health")

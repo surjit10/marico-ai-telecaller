@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales Dashboard · AI Sales Telecaller</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body { display: block; overflow: auto; height: auto; }
+    .dash { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; }
+    .dash-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .dash-head h1 { font-size: 20px; margin: 0; }
+    .dash-head .sub { color: var(--muted); font-size: 13px; }
+    .dash-head select { margin-left: auto; padding: 7px 10px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
+      background: var(--panel); color: var(--text); font: inherit; }
+    .dash-head a { color: var(--accent); font-size: 13px; text-decoration: none; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+    .kpi .k { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .kpi .v { font-size: 26px; font-weight: 650; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi .d { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .kpi .d b { color: var(--accent); font-weight: 600; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+    .box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+    .box h2 { font-size: 14px; margin: 0 0 4px; }
+    .box .why { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .03em;
+      border-bottom: 1px solid var(--line); padding: 6px 6px; }
+    td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .empty { color: var(--faint); font-size: 13px; padding: 6px 0; }
+    .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); }
+    .section { margin: 22px 0 10px; font-size: 13px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+<div class="dash">
+  <div class="dash-head">
+    <div>
+      <h1>Sales dashboard</h1>
+      <div class="sub">The brief's six KPIs, what each distributor must deliver, and what the market told the agent</div>
+    </div>
+    <select id="run" aria-label="Result set"></select>
+    <a href="/">← Call Console</a>
+  </div>
+
+  <div class="section">KPIs (brief, Deliverable D)</div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="section">Distributor dispatch</div>
+  <div class="box"><p class="why">Confirmed orders grouped by distributor: what each one picks and delivers.</p><div id="dispatch"></div></div>
+
+  <div class="section">Field intelligence</div>
+  <div class="grid2">
+    <div class="box"><h2>Lost demand heard on calls</h2>
+      <p class="why">Retailers asked for these, and their distributor could not supply them.</p><div id="lost"></div></div>
+    <div class="box"><h2>Restock alerts for distributors</h2>
+      <p class="why" id="gapsWhy">From the data: shops due a call today that usually buy a product their distributor has none of.</p><div id="gaps"></div></div>
+    <div class="box"><h2>Competitor activity</h2><p class="why">Recorded on calls (schemes, prices, mentions).</p><div id="comp"></div></div>
+    <div class="box"><h2>Complaints and escalations</h2><p class="why">Every complaint is logged and escalated to a person.</p><div id="compl"></div></div>
+    <div class="box"><h2>Cross-sell answers by product</h2>
+      <p class="why">Feeds tomorrow's cross-sell choice: products shops keep accepting rise, ones they refuse sink.</p><div id="xsell"></div></div>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

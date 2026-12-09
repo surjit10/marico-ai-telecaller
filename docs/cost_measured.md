@@ -28,7 +28,7 @@ Speech and telephony at the base case of `docs/impact_model.xlsx`: telephony ₹
 | Mid open model (gpt-oss-120b class, the prototype's primary) | 0.30 | 0.22 | **2.31** | 5.77 | ₹11.5 lakh |
 | Frontier model | 6.03 | 4.33 | **6.42** | 16.06 | ₹32.1 lakh |
 
-A human telecaller costs about ₹23 per connected call and ₹67 per order (base case, `docs/business_impact.md`).
+A human telecaller costs about ₹23.3 per connected call and ₹66.7 per order (base case, `docs/business_impact.md`).
 
 ## Assumptions (to verify)
 
