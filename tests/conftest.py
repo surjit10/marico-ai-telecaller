@@ -19,3 +19,12 @@ def isolated_outputs(tmp_path, monkeypatch):
 @pytest.fixture
 def store():
     return DataStore()          # fresh store per test: no reservations / runtime DNC leak between tests
+
+
+@pytest.fixture(autouse=True)
+def _no_model_cooldown():
+    """Rate-limit rest periods are process-wide; each test starts without any."""
+    from app.agent import COOLDOWN
+    COOLDOWN.clear()
+    yield
+    COOLDOWN.clear()

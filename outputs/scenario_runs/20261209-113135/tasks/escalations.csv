@@ -1,0 +1,3 @@
+task_id,created_at,call_id,retailer_id,retailer_name,reason,urgency,sla_hours,details
+ESC-297fc0,2026-12-09T11:31:58+05:30,CALL-31136c5f,R064,Mahalaxmi Agency,human_requested,normal,4,Retailer requested to speak with a human sales person.
+ESC-034f42,2026-12-09T11:32:38+05:30,CALL-847dabde,R064,Mahalaxmi Agency,complaint,normal,4,wrong_product: Parachute ki jagah Nihar bhej diya pichhli baar

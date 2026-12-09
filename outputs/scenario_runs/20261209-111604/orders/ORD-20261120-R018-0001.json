@@ -1,0 +1,45 @@
+{
+  "order_id": "ORD-20261120-R018-0001",
+  "idempotency_key": "CALL-1273ea55-ORD-20261120-R018-0001",
+  "call_id": "CALL-1273ea55",
+  "created_at": "2026-12-09T11:26:40+05:30",
+  "channel": "AI_TELECALL",
+  "retailer_id": "R018",
+  "retailer_name": "Sri Lakshmi Agency",
+  "dialled_contact_id": "TEST-0018",
+  "distributor_id": "D002",
+  "lines": [
+    {
+      "sku_id": "P001",
+      "product": "Parachute Coconut Oil",
+      "pack_size": "500 ml",
+      "qty_units": 10,
+      "unit": "piece",
+      "unit_price_inr": 176,
+      "line_value_inr": 1760,
+      "source": "requested",
+      "note": "",
+      "stock_at_confirm": 178
+    }
+  ],
+  "total_value_inr": 1760,
+  "pricing_basis": "Distributor_Billing_Price_INR",
+  "confirmation": {
+    "status": "CONFIRMED",
+    "method": "verbal_after_full_readback",
+    "readback_version": 1,
+    "retailer_utterance": "ଠିକ ଅଛି, କନଫର୍ମ କରନ୍ତୁ",
+    "confirmed_at": "2026-12-09T11:26:40+05:30"
+  },
+  "oms_sync": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00013",
+    "attempts": 1
+  },
+  "notification": {
+    "channel": "whatsapp",
+    "status": "SIMULATED",
+    "to": "R018",
+    "text": "Marico order ORD-20261120-R018-0001 confirmed\nShop: Sri Lakshmi Agency (R018) | Distributor: D002\n- Parachute Coconut Oil 500 ml x 10 = Rs 1,760\nTotal: Rs 1,760 (distributor billing price)\nReply HELP to speak to the sales team."
+  }
+}

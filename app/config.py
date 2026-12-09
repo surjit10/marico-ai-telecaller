@@ -42,7 +42,10 @@ DEFAULT_MODELS = {
 }
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_API_KEY_2 = os.getenv("GROQ_API_KEY_2", "")                       # optional; its own rate limits
-GROQ_KEYS = [k for k in (GROQ_API_KEY, GROQ_API_KEY_2) if k]
+# optional extra Groq keys GROQ_API_KEY_2 ... GROQ_API_KEY_9 (Groq rate limits are per account/organisation,
+# so only keys from different accounts add capacity); duplicates are dropped
+GROQ_KEYS = list(dict.fromkeys(k for k in [GROQ_API_KEY] + [os.getenv(f"GROQ_API_KEY_{n}", "").strip()
+                                                             for n in range(2, 10)] if k))
 # optional extra Gemini keys GEMINI_API_KEY_2 ... GEMINI_API_KEY_9, each with its own rate limits
 GEMINI_KEYS = [k for k in [os.getenv("GEMINI_API_KEY", "")] + [os.getenv(f"GEMINI_API_KEY_{n}", "") for n in range(2, 10)]
                if k]
@@ -50,7 +53,11 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 # ---------------------------------------------------------------- conversation
-AGENT_NAME = os.getenv("AGENT_NAME", "Aarav")
+AGENT_NAME = os.getenv("AGENT_NAME", "Aarav")                     # male persona
+AGENT_NAME_FEMALE = os.getenv("AGENT_NAME_FEMALE", "Ananya")       # female persona
+# Persona gender: "female" | "male". The voice console sends the gender of the voice it will speak with,
+# so Hindi/Marathi verb forms ("bol rahi hoon" / "bol raha hoon") match the voice.
+AGENT_GENDER = os.getenv("AGENT_GENDER", "female").strip().lower()
 # Default script for Hindi replies: "roman" (Hinglish in Latin letters) or "devanagari".
 # The voice console overrides it per call (Devanagari for speech).
 HINDI_SCRIPT = os.getenv("HINDI_SCRIPT", "roman").strip().lower()

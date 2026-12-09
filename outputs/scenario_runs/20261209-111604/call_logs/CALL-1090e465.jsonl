@@ -1,0 +1,12 @@
+{"ts": 1796795474.7108204, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795474.7109895, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796795474.7112005, "event": "retailer", "text": "Haan ji", "stt_confidence": null}
+{"ts": 1796795474.848274, "event": "llm_fallback", "from": "groq#4:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kzh5np"}
+{"ts": 1796795474.9866426, "event": "llm_fallback", "from": "groq#5:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kzh5np"}
+{"ts": 1796795475.445971, "event": "llm", "provider": "groq#6", "model": "qwen/qwen3.8-27b", "latency_ms": 458, "usage": {"input_tokens": 2239, "output_tokens": 50}, "tool_calls": []}
+{"ts": 1796795475.4468877, "event": "agent", "text": "Ji bahut accha. Main Marico ki taraf se baat kar rahi hoon, apke products ke order ke liye. Kya aap ke paas aaj 2 minute nikal sakte hain?", "latency_ms": 735}
+{"ts": 1796795475.4472394, "event": "retailer", "text": "[no response]", "silence_count": 1}
+{"ts": 1796795475.447535, "event": "agent", "text": "Hello ji, kya aap mujhe sun pa rahe hain?", "templated": true}
+{"ts": 1796795475.4478421, "event": "retailer", "text": "[no response]", "silence_count": 2}
+{"ts": 1796795475.4486425, "event": "agent", "text": "Lagta hai abhi baat nahi ho pa rahi. Main thodi der baad call karti hoon. Dhanyavaad ji!", "templated": true}
+{"ts": 1796795475.4488854, "event": "call_end", "outcome": "no_response", "summary": "no response twice", "totals": {"input_tokens": 2239, "output_tokens": 50, "llm_calls": 1}}

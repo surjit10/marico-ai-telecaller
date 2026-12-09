@@ -1,0 +1,4 @@
+task_id,created_at,call_id,retailer_id,retailer_name,offer_type,sku_id,response,reason
+OFF-b8021b,2026-12-09T11:16:56+05:30,CALL-00c2b8da,R064,Mahalaxmi Agency,cross_sell,P016,offered,detected in agent speech
+OFF-6b60ac,2026-12-09T11:19:29+05:30,CALL-74cc2b08,R064,Mahalaxmi Agency,cross_sell,P016,offered,detected in agent speech
+OFF-9c247e,2026-12-09T11:24:05+05:30,CALL-de2cc471,R011,Ganesh Traders,upsell,P001,offered,detected in agent speech

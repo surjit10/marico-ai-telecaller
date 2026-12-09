@@ -1,0 +1,45 @@
+{
+  "order_id": "ORD-20261120-R064-0001",
+  "idempotency_key": "CALL-caf68f0f-ORD-20261120-R064-0001",
+  "call_id": "CALL-caf68f0f",
+  "created_at": "2026-12-09T11:28:51+05:30",
+  "channel": "AI_TELECALL",
+  "retailer_id": "R064",
+  "retailer_name": "Mahalaxmi Agency",
+  "dialled_contact_id": "TEST-0064",
+  "distributor_id": "D007",
+  "lines": [
+    {
+      "sku_id": "P001",
+      "product": "Parachute Coconut Oil",
+      "pack_size": "500 ml",
+      "qty_units": 12,
+      "unit": "piece",
+      "unit_price_inr": 176,
+      "line_value_inr": 2112,
+      "source": "requested",
+      "note": "",
+      "stock_at_confirm": 26
+    }
+  ],
+  "total_value_inr": 2112,
+  "pricing_basis": "Distributor_Billing_Price_INR",
+  "confirmation": {
+    "status": "CONFIRMED",
+    "method": "verbal_after_full_readback",
+    "readback_version": 1,
+    "retailer_utterance": "Haan, sahi hai, confirm kar do",
+    "confirmed_at": "2026-12-09T11:28:51+05:30"
+  },
+  "oms_sync": {
+    "status": "ACCEPTED",
+    "oms_ref": "D007-SO-00001",
+    "attempts": 1
+  },
+  "notification": {
+    "channel": "whatsapp",
+    "status": "SIMULATED",
+    "to": "R064",
+    "text": "Marico order ORD-20261120-R064-0001 confirmed\nShop: Mahalaxmi Agency (R064) | Distributor: D007\n- Parachute Coconut Oil 500 ml x 12 = Rs 2,112\nTotal: Rs 2,112 (distributor billing price)\nReply HELP to speak to the sales team."
+  }
+}

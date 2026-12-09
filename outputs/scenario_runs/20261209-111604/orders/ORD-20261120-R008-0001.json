@@ -1,0 +1,45 @@
+{
+  "order_id": "ORD-20261120-R008-0001",
+  "idempotency_key": "CALL-8f9f0c97-ORD-20261120-R008-0001",
+  "call_id": "CALL-8f9f0c97",
+  "created_at": "2026-12-09T11:24:37+05:30",
+  "channel": "AI_TELECALL",
+  "retailer_id": "R008",
+  "retailer_name": "Patel General Store",
+  "dialled_contact_id": "TEST-0008",
+  "distributor_id": "D001",
+  "lines": [
+    {
+      "sku_id": "P001",
+      "product": "Parachute Coconut Oil",
+      "pack_size": "500 ml",
+      "qty_units": 10,
+      "unit": "piece",
+      "unit_price_inr": 176,
+      "line_value_inr": 1760,
+      "source": "requested",
+      "note": "",
+      "stock_at_confirm": 134
+    }
+  ],
+  "total_value_inr": 1760,
+  "pricing_basis": "Distributor_Billing_Price_INR",
+  "confirmation": {
+    "status": "CONFIRMED",
+    "method": "verbal_after_full_readback",
+    "readback_version": 1,
+    "retailer_utterance": "हो, कन्फर्म करा",
+    "confirmed_at": "2026-12-09T11:24:37+05:30"
+  },
+  "oms_sync": {
+    "status": "ACCEPTED",
+    "oms_ref": "D001-SO-00008",
+    "attempts": 1
+  },
+  "notification": {
+    "channel": "whatsapp",
+    "status": "SIMULATED",
+    "to": "R008",
+    "text": "Marico order ORD-20261120-R008-0001 confirmed\nShop: Patel General Store (R008) | Distributor: D001\n- Parachute Coconut Oil 500 ml x 10 = Rs 1,760\nTotal: Rs 1,760 (distributor billing price)\nReply HELP to speak to the sales team."
+  }
+}

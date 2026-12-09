@@ -1,0 +1,3 @@
+task_id,created_at,call_id,retailer_id,retailer_name,callback_at,requested_text,reason
+CAL-ba051b,2026-12-09T11:28:55+05:30,CALL-6c3f4d73,R064,Mahalaxmi Agency,2026-11-20T17:00+05:30,shaam 5 baje ke baad,call_back
+CAL-43cc6b,2026-12-09T11:29:55+05:30,CALL-fa29bf39,R064,Mahalaxmi Agency,2026-11-20T12:10+05:30,as soon as possible,request_human

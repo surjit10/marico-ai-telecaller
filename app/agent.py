@@ -16,12 +16,13 @@ from dataclasses import dataclass, field
 
 from app import config, records
 from app.data_store import DataStore, get_store
-from app.language import (ASK_AGAIN_LINE, CLOSING_LINE, COMPLAINT_LOGGED_LINE, CONFIRM_ASK_LINE, HOLDING_LINE,
+from app.language import (ASK_AGAIN_LINE, confirms_identity, CLOSING_LINE, COMPLAINT_LOGGED_LINE, CONFIRM_ASK_LINE, HOLDING_LINE,
                           NO_RESPONSE_END_LINE, ORDER_DONE_LINE, REPROMPT_LINE, claims_order_placed,
-                          complaint_category, detect_switch, greeting, line)
+                          complaint_category, detect_switch, gendered, greeting, line,
+                          one_question, polite_address)
 from app.llm import LLMError, LLMReply, make_fallback_chain, make_llm
 from app.timeparse import parse_callback_time
-from app.tools import PRE_VERIFY_TOOL_DEFS, TOOL_DEFS, CallSession, execute_tool
+from app.tools import PRE_VERIFY_TOOL_DEFS, TOOL_DEFS, CallSession, execute_tool, stated_quantities
 
 KICKOFF = "[Call connected. The retailer picked up and said: \"Hello?\"]"
 # error kinds retried on the next model in the chain; auth errors are configuration problems and are raised
@@ -49,12 +50,44 @@ COMPLAINT_CORRECTION = (
     "It has not been logged. Call log_complaint now (it also escalates), apologise briefly, give the complaint "
     "number, then gently ask about today's order. Do not push an order first.]")
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
-GOODBYE = re.compile(r"dhanyavaad|dhanyawad|धन्यवाद|thank|நன்றி", re.IGNORECASE)
+# "Yes, but I'm not the owner": someone else at the shop answering. Left to the model (it can ask or end politely).
+NOT_THE_OWNER = re.compile(
+    r"\b(beta|beti|bhai|bhaiya|staff|naukar|helper|worker|employee|son|brother|wife|husband|papa|bhabhi|chacha)\b"
+    r"|\b(owner|malik|maalik)\s+(nahi|nahin|nai|not)\b|\bnot\s+the\s+owner\b|बेटा|बेटी|भाई|स्टाफ|नौकर|मालिक\s+नहीं",
+    re.IGNORECASE)
+# Competitor brands and promotion words: a retailer mentioning them is market intelligence for the sales team
+COMPETITOR_BRAND = re.compile(
+    r"\b(dabur|bajaj|emami|patanjali|fortune|dhara|vatika|navratna|keo\s*karpin|himalaya|clinic\s*plus|"
+    r"hair\s*&?\s*care|kpl|shalimar|nihar\s+wale)\b|डाबर|बजाज|इमामी|पतंजलि|फॉर्च्यून|धारा|वाटिका|हिमालया",
+    re.IGNORECASE)
+PROMO_WORDS = re.compile(r"scheme|offer|discount|percent|%|free|स्कीम|ऑफर|छूट|डिस्काउंट|परसेंट|प्रतिशत|फ्री",
+                         re.IGNORECASE)
+PRICE_WORDS = re.compile(r"\b(rate|price|daam|sasta|saste|cheap|kam\s+mein)\b|रेट|दाम|सस्ता|सस्ते", re.IGNORECASE)
+IDENTITY_BY_CODE_NOTE = ("[system: identity confirmed in code - the retailer said yes to the shop name. The CALL BRIEF "
+                         "is now in your instructions; do not ask who they are again]")
+# A quantity in a sentence: "10 पीस", "10 pieces", "के 10" / "ke 10" (but not a pack size such as "के 500 ml")
+_UNIT_WORDS = r"(?:पीस|piece|pieces|pcs|pc|बोतल|बोतलें|bottle|bottles|पैक|pack|packs|packet|packets|पैकेट|डिब्बे|unit|units)"
+_PACK_AFTER = r"(?!\s*(?:ml|l\b|ltr|litre|liter|g\b|gm|gram|kg|एमएल|मिली|लीटर|ग्राम|किलो))"
+QTY_IN_SENTENCE = re.compile(rf"(\d+)(?=\s*{_UNIT_WORDS})|(?:के|ke)\s+(\d+)\b{_PACK_AFTER}", re.IGNORECASE)
+# Rate-limited models rest until this time (time.monotonic), shared by all calls in the process, so a turn
+# goes straight to a model that can answer instead of asking every throttled one again (each refusal costs time).
+COOLDOWN: dict[str, float] = {}
+DEFAULT_COOLDOWN_S, MAX_COOLDOWN_S = 20.0, 60.0
+GOODBYE = re.compile(r"dhanyavaad|dhanyawad|shukriya|धन्यवाद|शुक्रिया|thank|நன்றி", re.IGNORECASE)
+
+
+def trace_tasks(trace: list[dict]) -> list[dict]:
+    """Task kinds created by this turn's tool calls (an insight logged by the model is not logged twice)."""
+    kinds = {"log_market_insight": "insight", "log_complaint": "complaint", "schedule_callback": "callback",
+             "escalate_to_human": "escalation"}
+    return [{"kind": kinds[t["tool"]]} for t in trace if t["tool"] in kinds and (t.get("result") or {}).get("ok")]
 
 
 def speakable(text: str) -> str:
-    """Prepare reply text for speech: remove markdown (bold, list markers, headings) and line breaks."""
-    text = re.sub(r"[*_`#]{1,3}", "", text or "")
+    """Prepare reply text for speech: remove markdown (bold, list markers, headings), bracketed asides such as
+    "(example: ...)" or stage directions, and line breaks."""
+    text = re.sub(r"\s*[(\[][^()\[\]]*[)\]]", "", text or "")
+    text = re.sub(r"[*_`#]{1,3}", "", text)
     text = re.sub(r"(?m)^\s*(?:[-•]|\d+[.)])\s+", "", text)          # list markers at line start
     text = re.sub(r"\s*\n+\s*", " ", text)
     text = re.sub(r"([?!।])(?=[^\s?!।\d])", r"\1 ", text)              # space after sentence punctuation
@@ -74,8 +107,12 @@ class AgentTurn:
 
 class Agent:
     def __init__(self, retailer_id: str, llm=None, store: DataStore | None = None, call_id: str | None = None,
-                 fallback_llm="auto", log: bool = True, hindi_script: str | None = None):
+                 fallback_llm="auto", log: bool = True, hindi_script: str | None = None,
+                 agent_gender: str | None = None):
         self.store = store or get_store()
+        # persona: the name and first-person verb forms follow the gender of the voice that speaks the replies
+        self.gender = "male" if (agent_gender or config.AGENT_GENDER).lower() == "male" else "female"
+        self.agent_name = config.AGENT_NAME if self.gender == "male" else config.AGENT_NAME_FEMALE
         # Hindi script for this call; voice calls use Devanagari, which Hindi TTS voices read more reliably
         self.hindi_script = (hindi_script or config.HINDI_SCRIPT).lower()
         self.session = CallSession(self.store, retailer_id, call_id)
@@ -87,6 +124,7 @@ class Agent:
         else:
             self.fallbacks = list(fallback_llm) if isinstance(fallback_llm, (list, tuple)) else [fallback_llm]
         self.messages: list[dict] = []
+        self._pre_trace: list[dict] = []       # tool calls made by code before the model runs in this turn
         self.silences = 0                       # consecutive turns without a response
         self._turn_deadline = float("inf")      # set per turn in _run_loop
         self.log = log
@@ -98,9 +136,19 @@ class Agent:
         r = self.session.retailer
         hindi_rule = ("natural shop-floor Hinglish written in Latin letters (e.g. 'Ji, kitne pieces bhej doon?')."
                       if self.hindi_script == "roman" else "Hindi in Devanagari script.")
-        prompt = self._base_prompt.format(agent_name=config.AGENT_NAME, shop_name=r["name"], city=r["city"],
+        own = ("feminine (\"main bhej deti hoon\", \"kar sakti hoon\", \"bol rahi hoon\"; Marathi \"करते\", \"बोलतेय\")"
+               if self.gender == "female" else
+               "masculine (\"main bhej deta hoon\", \"kar sakta hoon\", \"bol raha hoon\"; Marathi \"करतो\", \"बोलतोय\")")
+        gender_rule = (f"You are a {'woman' if self.gender == 'female' else 'man'}. Only YOUR OWN first-person verbs "
+                       f"are {own}. Address the retailer with respectful plural \"aap\" forms, never feminine: "
+                       "\"kya aap le sakte hain?\", \"aap bataiye\", \"aapne liya tha\".")
+        readback_example = ('"तो Parachute 500 ml 10, Nihar 500 ml 8, कुल 2,944 रुपये। कन्फ़र्म कर दूँ?"'
+                            if self.hindi_script == "devanagari" else
+                            '"Toh Parachute 500 ml 10, Nihar 500 ml 8, total 2,944 rupaye. Confirm kar doon?"')
+        prompt = self._base_prompt.format(agent_name=self.agent_name, shop_name=r["name"], city=r["city"],
                                           language=r["language"], sim_date=config.SIM_DATE.isoformat(),
-                                          hindi_rule=hindi_rule)
+                                          hindi_rule=hindi_rule, gender_rule=gender_rule,
+                                          readback_example=readback_example)
         if self.session.identity == "confirmed":
             from app.recommender import compact_brief_for_llm
             prompt += ("\nCALL BRIEF (from data; use it, do not read it out):\n"
@@ -141,9 +189,22 @@ class Agent:
 
     # ------------------------------------------------------------------ LLM with fallback
     def _chat(self) -> LLMReply:
-        """Try the primary model, then each fallback model in order, for this request only."""
+        """Try the primary model, then each fallback model in order, for this request only.
+
+        Models still resting after a rate limit are skipped. If every model is resting, the one free soonest
+        is used (after a short wait if it is free within 3 s)."""
         last_exc: LLMError | None = None
-        for llm in [self.llm, *self.fallbacks]:
+        slot = lambda m: f"{getattr(m, 'provider', '')}:{getattr(m, 'model', '')}"   # noqa: E731
+        chain = [self.llm, *self.fallbacks]
+        now = time.monotonic()
+        ready = [m for m in chain if COOLDOWN.get(slot(m), 0.0) <= now]
+        if not ready:
+            first = min(chain, key=lambda m: COOLDOWN.get(slot(m), 0.0))
+            wait = COOLDOWN.get(slot(first), 0.0) - now
+            if wait <= 3:
+                time.sleep(max(0.0, wait))
+            ready = [first]
+        for llm in ready:
             if time.perf_counter() > self._turn_deadline:      # do not keep the retailer waiting for minutes
                 raise LLMError("timeout", f"turn time budget of {config.TURN_TIME_BUDGET_S:g} s used up")
             try:
@@ -153,6 +214,9 @@ class Agent:
                 if exc.kind not in FALLBACK_KINDS:
                     raise
                 last_exc = exc
+                if exc.kind == "rate_limit":
+                    rest = min(MAX_COOLDOWN_S, getattr(exc, "retry_after", None) or DEFAULT_COOLDOWN_S)
+                    COOLDOWN[slot(llm)] = time.monotonic() + rest
                 self._log({"event": "llm_fallback", "from": f"{llm.provider}:{llm.model}", "reason": str(exc)[:160]})
         raise last_exc
 
@@ -167,7 +231,8 @@ class Agent:
             self._log({"event": "call_blocked", "reason": "DNC"})
             return AgentTurn(text="", state=s.snapshot(), ended=True, error="Retailer is on the Do-Not-Call list.")
         self.messages.append({"role": "user", "content": KICKOFF})
-        text = greeting(s.language, self.hindi_script, agent=config.AGENT_NAME, shop=s.retailer["name"])
+        text = greeting(s.language, self.hindi_script, agent=self.agent_name, shop=s.retailer["name"])
+        text = gendered(text, self.gender) if text else text
         if text:
             self.messages.append({"role": "assistant", "content": text, "tool_calls": []})
             self.session.last_agent_text = text
@@ -194,6 +259,18 @@ class Agent:
             return self._silence()
         self.silences = 0
         content = said
+        # Identity in code: a clear yes to "is this <shop>?" confirms it, whichever model answers next (some
+        # fallback models skip the verify_identity call and the call would loop on "is this <shop>?").
+        shop_first = s.retailer["name"].split()[0].lower()
+        if (s.identity == "unverified" and shop_first in (s.last_agent_text or "").lower()
+                and confirms_identity(said, s.retailer["name"]) and not NOT_THE_OWNER.search(said)
+                and not (stt_confidence is not None and stt_confidence < LOW_STT_CONFIDENCE)):
+            res = execute_tool(s, "verify_identity", {"status": "confirmed"})
+            if res.get("ok"):
+                self._pre_trace.append({"tool": "verify_identity", "args": {"status": "confirmed", "by": "code"},
+                                        "result": res, "ms": 0})
+                self._log({"event": "identity_confirmed_by_code", "text": said[:120]})
+                content += "\n" + IDENTITY_BY_CODE_NOTE
         s.low_confidence_turn = stt_confidence is not None and stt_confidence < LOW_STT_CONFIDENCE
         if s.low_confidence_turn:                                                  # scenario CS18
             content += (f"\n[speech recognition unsure (confidence {stt_confidence:.2f}): do not add or change "
@@ -282,6 +359,49 @@ class Agent:
                     missing.append(f"{brand} {'/'.join(sorted(packs))}")
         return missing
 
+    def _fix_invented_quantities(self, text: str) -> str:
+        """A suggestion must use the Brief's numbers. A question offering exactly one Brief product may only name
+        its suggested quantity, last order, monthly average or distributor stock (cross-sell: the trial
+        quantity), a quantity already in the order, or a number the retailer just said. Any other quantity was
+        made up by the model ("Saffola Gold 1 litre ke 2 piece?" when the Brief suggests 10) and is replaced
+        with the Brief's suggestion before the reply is spoken."""
+        s, brief = self.session, self.session.brief
+        if s.identity != "confirmed" or not text:
+            return text
+        items = [(x["sku_id"], x["suggested_qty"], {x.get("last_qty"), x.get("avg_monthly_qty"),
+                                                    x.get("distributor_stock")})
+                 for x in brief.get("replenish", []) if x.get("suggested_qty")]
+        xs = brief.get("cross_sell")
+        if xs and xs.get("trial_qty"):
+            items.append((xs["sku_id"], xs["trial_qty"], set()))
+        said = set().union(*[stated_quantities(u) for u in s.recent_utterances[-2:]]) if s.recent_utterances else set()
+
+        def fix(sentence: str) -> str:
+            if not sentence.rstrip().endswith(("?", "？")):
+                return sentence
+            low, nums = sentence.lower(), self._numbers(sentence)
+            hits = []
+            for sku, suggested, others in items:
+                p = self.store.product(sku)
+                pack = (re.findall(r"\d+", p.pack_size) or [""])[0]
+                if p and p.brand.lower() in low and pack in nums:
+                    hits.append((sku, suggested, others))
+            if len(hits) != 1:                       # no Brief product, or a read-back of several lines
+                return sentence
+            sku, suggested, others = hits[0]
+            line = s.order.cart.lines.get(sku)
+            allowed = {suggested, *others, *said} | ({line.qty_units} if line else set())
+
+            def swap(m: re.Match) -> str:
+                qty = int(m.group(1) or m.group(2))
+                if qty in allowed:
+                    return m.group(0)
+                self._log({"event": "invented_quantity_fixed", "sku_id": sku, "said": qty, "brief": suggested})
+                return m.group(0).replace(str(qty), str(suggested))
+            return QTY_IN_SENTENCE.sub(swap, sentence.translate(DEVANAGARI_DIGITS))
+
+        return " ".join(fix(x) for x in re.split(r"(?<=[.?!।])\s+", text))
+
     def _note_spoken_offers(self, text: str) -> None:
         """Count an offer of the brief's cross-sell or upsell product when it appears in the reply.
 
@@ -304,7 +424,7 @@ class Agent:
 
     def _line(self, table: dict, **fmt) -> str:
         """A fixed line in the call's current language (and Hindi script)."""
-        return line(table, self.session.language, self.hindi_script, **fmt)
+        return gendered(line(table, self.session.language, self.hindi_script, **fmt), self.gender)
 
     def _recovery_line(self) -> str:
         """Line used when the LLM fails mid-turn before any reply text was produced."""
@@ -332,7 +452,8 @@ class Agent:
         self._turn_deadline = t0 + config.TURN_TIME_BUDGET_S
         had_order = bool(self.session.order.confirmed_order)
         spoken: list[str] = []
-        trace: list[dict] = []
+        trace: list[dict] = self._pre_trace
+        self._pre_trace = []
         usage = {"input_tokens": 0, "output_tokens": 0}
         error = self._rounds(spoken, trace, usage)
 
@@ -376,6 +497,16 @@ class Agent:
                 self._log({"event": "complaint_logged_by_code", "result": res})
                 spoken[:] = [self._line(COMPLAINT_LOGGED_LINE, ref=res.get("complaint_id", ""))]
 
+        # Competitor news is always recorded for the sales team (CS19); the model sometimes only replies to it.
+        brand = COMPETITOR_BRAND.search(said or "")
+        if brand and s.identity == "confirmed" and not any(t["kind"] == "insight" for t in trace_tasks(trace)):
+            kind = ("competitor_promotion" if PROMO_WORDS.search(said) else
+                    "competitor_price" if PRICE_WORDS.search(said) else "other")
+            args = {"insight_type": kind, "brand": brand.group(0).strip().title(), "details": said[:300]}
+            res = execute_tool(s, "log_market_insight", args)
+            trace.append({"tool": "log_market_insight", "args": {**args, "by": "code"}, "result": res, "ms": 0})
+            self._log({"event": "insight_logged_by_code", "result": res})
+
         # A reply must not say an item was added when it is not in the cart (e.g. "I have added 5 Saffola Gold"
         # without a tool call). The model is asked once to add it or stop claiming it; otherwise it asks again.
         false_adds = self._false_add_claims(" ".join(spoken))
@@ -387,7 +518,9 @@ class Agent:
             if not spoken or self._false_add_claims(" ".join(spoken)):
                 spoken[:] = [self._line(ASK_AGAIN_LINE)]
 
-        text = speakable(" ".join(spoken))
+        # one question per turn, the persona's own verb forms, and respectful address of the retailer
+        text = polite_address(gendered(one_question(speakable(" ".join(spoken))), self.gender))
+        text = self._fix_invented_quantities(text)
         order = self.session.order.confirmed_order
         if order and not had_order:
             # order placed in this turn: the reply must include the order reference

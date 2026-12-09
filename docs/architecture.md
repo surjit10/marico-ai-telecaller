@@ -29,7 +29,7 @@ covered by an automated test.
  ┌───────────────▼──────────────────────────────────────────────────────────────┴────────────────────┐
  │ FastAPI (app/server.py)                                   /api/stt → Groq Whisper (app/voice/stt.py) │
  │   Agent (app/agent.py): per-call session, language switch detection, token budget, fallback chain   │
- │     │  LLM adapters (app/llm.py): Groq gpt-oss-120b → qwen → Gemini → gpt-oss-20b; Anthropic option  │
+ │     │  LLM adapters (app/llm.py): Groq gpt-oss-120b → Gemini → qwen → gpt-oss-20b; Anthropic option  │
  │     ▼  15 tools (app/tools.py) - the ONLY bridge from the model to business logic                    │
  │   Sales brain, no AI: catalogue + unit parser · order state machine · recommender · planner          │
  │   Data store (app/data_store.py): workbook → typed lookups + thread-safe stock reservation ledger     │
@@ -44,7 +44,7 @@ covered by an automated test.
 |---|---|---|---|
 | **Voice interface** | Browser Call Console, hands-free turn-taking, barge-in (headset), typed fallback | Runs on any laptop; no telephony needed for a simulated call (brief: calls must be simulated) | Telephony via a CPaaS/SIP provider with streaming audio (e.g. Pipecat / LiveKit Agents style pipeline) |
 | **Speech-to-text** | Chrome Web Speech API in the call's locale; **Groq Whisper** option that auto-detects language and returns a confidence | Free; Whisper handles language switches that a fixed-locale recogniser cannot | Streaming Indian-language STT (vendor or self-hosted), per-language accuracy tests |
-| **Text-to-speech** | Browser `speechSynthesis`, voice picked by locale; Hindi written in Devanagari for voice calls | Free and instant | Natural Indian voices (vendor TTS), cached audio for fixed phrases (greeting, closing) |
+| **Text-to-speech** | Browser `speechSynthesis`, voice picked by locale; Hindi written in Devanagari for voice calls. The agent's persona follows the voice: a female voice speaks as Ananya ("bol rahi hoon"), a male one as Aarav ("bol raha hoon"), set per call by the console | Free and instant | Natural Indian voices (vendor TTS), cached audio for fixed phrases (greeting, closing) |
 | **Language model** | Groq `openai/gpt-oss-120b` with tool calling; automatic fallback to other models on rate limits/errors; provider switch by `.env` | Fast, free tier; adapters avoid vendor lock-in | An LLM gateway: model routing by task, caching, rate limiting, evaluation-gated releases |
 | **Conversation logic** | Short system prompt + live state note each turn; progressive disclosure; 15 tools; templated greeting/closing in 11 languages; code-level language-switch detection | Rules in code are testable; small prompts are cheap and fast | Same pattern; versioned prompt/policy registry; language packs |
 | **Recommendation engine** | Rule-based, explainable scores and formulas (see `business_logic.md`) | Transparent, works on small synthetic data | Propensity models trained on pilot outcomes, A/B tested against the rules |
@@ -76,7 +76,9 @@ covered by an automated test.
   every line and the total; raw JSON/tool arguments are never spoken; markdown is stripped; the brief's cross-sell
   or upsell is counted the moment it is offered, so the one-offer limit holds even if the model forgets to log it.
   A reply that says an item was added when it is not in the cart is never spoken, and a complaint about an
-  earlier order is always recorded: if the model does not log it, the code does.
+  earlier order is always recorded: if the model does not log it, the code does. Every reply is also normalised
+  before it is spoken: one question per turn, bracketed asides removed, suggested quantities checked against the
+  Brief, and the persona's own verb forms and the respectful address to the retailer enforced.
 - **Latency masking and measurement:** if the agent needs more than about 1.2 s, the console speaks a short filler
   in the call's language ("जी, एक सेकंड…"). Each turn shows recognition time, agent time, network time and when the
   voice starts, so the end-of-speech to agent-voice delay is measured, not guessed.
@@ -86,15 +88,17 @@ covered by an automated test.
 - **No invented confirmations:** a reply that claims an order ("order confirmed", "order number …") while no order
   exists is never spoken; the model is corrected and must call `confirm_order`, or a safe re-ask is used. Only
   `confirm_order` creates an order, and `end_call` cannot record one that does not exist.
-- **Model failure:** rate limits, connection errors and malformed tool calls fall through to the next model;
-  if all fail the agent says a short holding line. If an order was just placed, the retailer always hears the
+- **Model failure:** rate limits, connection errors and malformed tool calls fall through to the next model
+  (the primary model on every key first, then smaller models). A rate-limited model rests for the wait time the
+  provider gives (at most 60 s) instead of being asked again on every request, so turns go straight to a model that
+  can answer; if all fail the agent says a short holding line. If an order was just placed, the retailer always hears the
   order number.
 - **Unclear speech:** low-confidence turns are flagged so no order line can come from them (CS18).
 - **Dropped call:** an unconfirmed cart is never placed; a callback task is created instead (CS21).
 - **Every call is logged** turn by turn (text, tool calls, latency, tokens, model used) in `outputs/call_logs/`.
-- **Tests:** 139 automated tests with a scripted model (no API key) plus a live scenario suite of 36 scenarios
-  (the workbook's 19, 4 of our own, the brief's 6 surprise scenarios and 7 in Tamil, Gujarati and Marathi) - see
-  `docs/test_report.md`.
+- **Tests:** 187 automated tests with a scripted model (no API key) plus a live scenario suite of 42 scenarios
+  (the workbook's 19, 4 of our own, the brief's 6 surprise scenarios and 13 in the nine regional languages of the
+  data) - see `docs/test_report.md`.
 
 ---
 

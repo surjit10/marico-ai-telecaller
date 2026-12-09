@@ -1,0 +1,14 @@
+{"ts": 1796795533.0852666, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795533.085436, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796795533.0856054, "event": "retailer", "text": "Haan ji", "stt_confidence": null}
+{"ts": 1796795533.214441, "event": "llm_fallback", "from": "groq:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795533.356252, "event": "llm_fallback", "from": "groq#2:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795533.4898815, "event": "llm_fallback", "from": "groq#3:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795534.2445588, "event": "llm", "provider": "groq#4", "model": "qwen/qwen3.8-27b", "latency_ms": 754, "usage": {"input_tokens": 2239, "output_tokens": 49}, "tool_calls": []}
+{"ts": 1796795534.2456186, "event": "agent", "text": "Bahut accha ji. Mujhe sirf 2 minute de sakte hain? Aapke stock ki kuch cheezein poorni bharne wali hain, aur aaj ka order set kar lein.", "latency_ms": 1159}
+{"ts": 1796795534.2463605, "event": "retailer", "text": "Pichhli baar galat maal aaya tha, Parachute ki jagah Nihar bhej diya", "stt_confidence": null}
+{"ts": 1796795534.589906, "event": "llm", "provider": "groq#4", "model": "qwen/qwen3.8-27b", "latency_ms": 342, "usage": {"input_tokens": 2376, "output_tokens": 51}, "tool_calls": []}
+{"ts": 1796795534.5908453, "event": "agent", "text": "Maaf kijiye ji, yeh sun kar bura laga. Main aisi baat aage sales team tak pahuncha sakti hoon, wo aapko call kar ke puri baat clear kar lengi.", "latency_ms": 344}
+{"ts": 1796795534.5914805, "event": "retailer", "text": "Theek hai. Haan, Parachute 500 ml 10 bhej do", "stt_confidence": null}
+{"ts": 1796795535.0271537, "event": "llm", "provider": "groq#4", "model": "qwen/qwen3.8-27b", "latency_ms": 435, "usage": {"input_tokens": 2512, "output_tokens": 37}, "tool_calls": []}
+{"ts": 1796795535.0280714, "event": "agent", "text": "Pehle ek choti si baat ji, yeh Mahalaxmi Agency hi hai na, jiska stock main aaj set kar sakti hoon?", "latency_ms": 436}

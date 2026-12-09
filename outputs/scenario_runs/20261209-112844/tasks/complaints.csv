@@ -1,0 +1,2 @@
+task_id,created_at,call_id,retailer_id,retailer_name,category,details,reference,escalation_id
+COM-7cf55d,2026-12-09T11:29:33+05:30,CALL-2586587b,R064,Mahalaxmi Agency,wrong_quantity,"Last time Parachute 500 ml ordered 9, only 6 delivered",P001,ESC-9b999b

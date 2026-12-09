@@ -1,0 +1,12 @@
+{"ts": 1796795173.5680008, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795173.5682638, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796795173.5683966, "event": "retailer", "text": "Haan main hi hoon", "stt_confidence": null}
+{"ts": 1796795173.6891146, "event": "llm_fallback", "from": "groq#2:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kp6n3z"}
+{"ts": 1796795174.1398165, "event": "llm", "provider": "groq", "model": "qwen/qwen3.8-27b", "latency_ms": 450, "usage": {"input_tokens": 2242, "output_tokens": 41}, "tool_calls": []}
+{"ts": 1796795174.1408322, "event": "agent", "text": "Ji, aapki baat ho gayi. Kuch pal de lein, is baat ko 2 minute ki zarurat hogi. Aap abhi free hain?", "latency_ms": 572}
+{"ts": 1796795174.1410227, "event": "retailer", "text": "Abhi bahut busy hoon, shaam 5 baje ke baad call karna", "stt_confidence": null}
+{"ts": 1796795174.1981852, "event": "llm_fallback", "from": "groq:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795174.3254142, "event": "llm_fallback", "from": "groq#2:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795174.4534101, "event": "llm_fallback", "from": "groq#3:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795175.0345738, "event": "llm", "provider": "groq#4", "model": "qwen/qwen3.8-27b", "latency_ms": 580, "usage": {"input_tokens": 2366, "output_tokens": 38}, "tool_calls": []}
+{"ts": 1796795175.034855, "event": "agent", "text": "Theek hai ji, toh main shaam 5 baje ke baad call karti hoon. Kab bante hain, 5 baje ke baad?", "latency_ms": 893}

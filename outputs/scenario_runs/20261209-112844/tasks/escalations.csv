@@ -1,0 +1,3 @@
+task_id,created_at,call_id,retailer_id,retailer_name,reason,urgency,sla_hours,details
+ESC-9b999b,2026-12-09T11:29:33+05:30,CALL-2586587b,R064,Mahalaxmi Agency,complaint,normal,4,"wrong_quantity: Last time Parachute 500 ml ordered 9, only 6 delivered"
+ESC-7d73fb,2026-12-09T11:29:49+05:30,CALL-51a7cefc,R064,Mahalaxmi Agency,discount_or_scheme,normal,24,Retailer is asking for 10 percent extra discount on Saffola Gold.

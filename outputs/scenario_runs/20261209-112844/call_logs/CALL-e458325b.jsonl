@@ -1,0 +1,15 @@
+{"ts": 1796795997.8605773, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795997.8608372, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796795997.8610394, "event": "identity_confirmed_by_code", "text": "Haan ji"}
+{"ts": 1796795997.8611195, "event": "retailer", "text": "Haan ji\n[system: identity confirmed in code - the retailer said yes to the shop name. The CALL BRIEF is now in your instructions; do not ask who they are again]", "stt_confidence": null}
+{"ts": 1796795999.4719543, "event": "llm", "provider": "gemini#2", "model": "gemini-3.5-flash-lite", "latency_ms": 1610, "usage": {"input_tokens": 3568, "output_tokens": 20}, "tool_calls": []}
+{"ts": 1796795999.4728203, "event": "agent", "text": "Kya abhi aapke paas do minute hain order ke baare mein baat karne ke liye?", "latency_ms": 1611}
+{"ts": 1796795999.473411, "event": "retailer", "text": "Parachute 500 ml pichhli baar se thoda zyada bhej dena", "stt_confidence": null}
+{"ts": 1796796001.5977201, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 2123, "usage": {"input_tokens": 3663, "output_tokens": 18}, "tool_calls": []}
+{"ts": 1796796001.5989156, "event": "agent", "text": "Ji, Parachute 500 ml 10 pieces bhej doon?", "latency_ms": 2125}
+{"ts": 1796796001.5996084, "event": "retailer", "text": "15 bhej do", "stt_confidence": null}
+{"ts": 1796796001.889075, "event": "llm_fallback", "from": "gemini:gemini-3.5-flash-lite", "reason": "Gemini rate limit: [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more inform"}
+{"ts": 1796796002.8836446, "event": "llm", "provider": "gemini#2", "model": "gemini-3.5-flash-lite", "latency_ms": 993, "usage": {"input_tokens": 3741, "output_tokens": 42}, "tool_calls": ["add_or_update_line"]}
+{"ts": 1796796002.884334, "event": "tool", "tool": "add_or_update_line", "args": {"sku_id": "P001", "unit": "piece", "quantity": 15, "source": "requested"}, "result": {"ok": true, "line": {"sku_id": "P001", "product": "Parachute Coconut Oil", "pack_size": "500 ml", "qty_units": 15, "unit": "piece", "unit_price_inr": 176, "line_value_inr": 2640, "source": "requested", "note": ""}, "note": "", "cart_total_inr": 2640, "lines_in_cart": 1}, "ms": 0}
+{"ts": 1796796004.4094245, "event": "llm", "provider": "gemini#2", "model": "gemini-3.5-flash-lite", "latency_ms": 1524, "usage": {"input_tokens": 3994, "output_tokens": 37}, "tool_calls": []}
+{"ts": 1796796004.4109778, "event": "agent", "text": "Theek hai, Parachute 500 ml 15 pieces add kar diye hain. Aur Nihar Naturals 500 ml kitne bhej doon?", "latency_ms": 2811}

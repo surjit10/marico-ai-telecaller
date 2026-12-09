@@ -3,93 +3,207 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marico Call Console</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📞%3C/text%3E%3C/svg%3E">
+  <title>Call Console · AI Sales Telecaller</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6e4f'/%3E%3Cpath d='M11.5 8.5l2.2 4.4-1.6 1.6a10 10 0 005.4 5.4l1.6-1.6 4.4 2.2-.9 3.3C16 23.6 8.4 16 8.2 9.4z' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+
+<!-- Inline SVG icon sprite (no external assets, works offline) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone-off" viewBox="0 0 24 24"><path d="M10.7 13.3a11 11 0 002.3 1.7L15 13l5 2v4a2 2 0 01-2 2A16 16 0 015.6 13.7M8.3 10.7A11 11 0 016.5 8.5L9 7 7 2H3a2 2 0 00-2 2c0 2.1.4 4.1 1.2 6M22 2L2 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1" fill="currentColor"/><circle cx="20" cy="21" r="1" fill="currentColor"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 011-1h12l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-6.4A8 8 0 1121 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
 <header class="topbar">
   <div class="brand">
-    <strong>AI Sales Telecaller</strong>
-    <span class="muted">Marico General Trade · prototype · simulated calls only</span>
+    <div class="logo"><svg><use href="#i-phone"/></svg></div>
+    <div>
+      <div class="brand-title">AI Sales Telecaller</div>
+      <div class="brand-sub">Marico General Trade · Call Console</div>
+    </div>
   </div>
-  <div id="health" class="pills"></div>
+  <div class="top-right">
+    <div id="health" class="pills"></div>
+    <span class="proto-tag" title="No real phone calls are placed. Orders go to a mock distributor system.">Prototype · simulated calls</span>
+  </div>
 </header>
 
 <main class="layout">
-  <!-- LEFT: who to call, options, call brief -->
-  <section class="panel" id="left">
-    <h2>1 · Retailer</h2>
-    <input id="retailerFilter" type="search" placeholder="Filter: R064, Indore, Tamil, CALL…" autocomplete="off">
-    <select id="retailerSelect" size="9" aria-label="Retailer"></select>
-    <p id="retailerInfo" class="small muted"></p>
+  <!-- LEFT: who to call, the call brief and settings -->
+  <aside class="panel" id="left">
+    <nav class="tabs" role="tablist" aria-label="Left panel">
+      <button class="tab active" role="tab" data-tab="queue" aria-selected="true"><svg><use href="#i-list"/></svg>Queue</button>
+      <button class="tab" role="tab" data-tab="brief" aria-selected="false"><svg><use href="#i-file"/></svg>Brief<span class="tab-dot" id="briefDot" hidden></span></button>
+      <button class="tab" role="tab" data-tab="settings" aria-selected="false"><svg><use href="#i-gear"/></svg>Settings</button>
+    </nav>
 
-    <div class="row">
-      <button id="startBtn" class="primary">📞 Start call</button>
-      <button id="endBtn" class="danger" disabled>Hang up</button>
+    <div class="tabpane" data-pane="queue">
+      <div id="queueStats" class="queue-stats"></div>
+      <label class="search">
+        <svg><use href="#i-search"/></svg>
+        <input id="retailerFilter" type="search" placeholder="Search name, city, language, ID…" autocomplete="off">
+      </label>
+      <div class="chips" id="queueChips" role="group" aria-label="Filter by status">
+        <button class="chip active" data-f="all">All</button>
+        <button class="chip" data-f="call">To call</button>
+        <button class="chip" data-f="skip">Later</button>
+        <button class="chip" data-f="dnc">Do not call</button>
+      </div>
+      <div id="retailerList" class="rlist" role="listbox" aria-label="Retailers"></div>
     </div>
 
-    <h2>2 · Options</h2>
-    <label class="opt">Speech recognition
-      <select id="sttMode">
-        <option value="browser">Browser (Chrome Web Speech)</option>
-        <option value="whisper">Groq Whisper (auto-detects language)</option>
-        <option value="off">Off - type as retailer</option>
-      </select>
-    </label>
-    <label class="opt">Hindi written as
-      <select id="hindiScript">
-        <option value="devanagari">Devanagari (best for voice)</option>
-        <option value="roman">Hinglish in Latin letters</option>
-      </select>
-    </label>
-    <label class="check"><input type="checkbox" id="voiceOn" checked> Speak agent replies</label>
-    <label class="check"><input type="checkbox" id="handsFree" checked> Hands-free (listen after each reply)</label>
-    <label class="check"><input type="checkbox" id="bargeIn"> Barge-in (headset only: talking stops the agent)</label>
+    <div class="tabpane" data-pane="brief" hidden>
+      <div id="brief">
+        <div class="empty-mini">
+          <svg><use href="#i-file"/></svg>
+          <p><b>No brief yet</b><br>Start a call to see what the agent plans to say: reorder suggestions, stock alerts and offers, all worked out from the data.</p>
+        </div>
+      </div>
+    </div>
 
-    <h2>Call brief <span class="muted small">(from data, before the call)</span></h2>
-    <div id="brief" class="small muted">Start a call to see the brief.</div>
-  </section>
+    <div class="tabpane" data-pane="settings" hidden>
+      <div class="setting-group">
+        <div class="setting-title">Listening</div>
+        <label class="field">Speech recognition
+          <select id="sttMode">
+            <option value="browser">Browser (Chrome Web Speech)</option>
+            <option value="whisper">Groq Whisper (auto-detects language)</option>
+            <option value="off">Off: type as the retailer</option>
+          </select>
+        </label>
+        <label class="toggle"><input type="checkbox" id="handsFree" checked><span class="switch"></span>
+          <span><b>Hands-free</b><small>Listen again automatically after each reply</small></span></label>
+        <label class="toggle"><input type="checkbox" id="bargeIn"><span class="switch"></span>
+          <span><b>Barge-in</b><small>Talking interrupts the agent (use a headset)</small></span></label>
+      </div>
+      <div class="setting-group">
+        <div class="setting-title">Speaking</div>
+        <label class="toggle"><input type="checkbox" id="voiceOn" checked><span class="switch"></span>
+          <span><b>Speak agent replies</b><small>Uses the browser's voice for the call language</small></span></label>
+        <label class="field">Agent voice
+          <select id="personaMode">
+            <option value="auto">Auto: match the browser's voice</option>
+            <option value="female">Female (Ananya)</option>
+            <option value="male">Male (Aarav)</option>
+          </select>
+        </label>
+        <label class="field">Hindi written as
+          <select id="hindiScript">
+            <option value="devanagari">Devanagari (best for voice)</option>
+            <option value="roman">Hinglish in Latin letters</option>
+          </select>
+        </label>
+      </div>
+      <p class="small muted">Settings take effect on the next turn. Agent voice and Hindi script apply from the next call. The agent's name and Hindi verb forms ("bol rahi hoon" / "bol raha hoon") follow the voice's gender.</p>
+    </div>
 
-  <!-- CENTRE: conversation -->
+    <!-- Always-visible call action bar -->
+    <div class="dock">
+      <div id="retailerInfo" class="selected"></div>
+      <div class="row">
+        <button id="startBtn" class="btn primary"><svg><use href="#i-phone"/></svg>Start call</button>
+        <button id="endBtn" class="btn danger" disabled><svg><use href="#i-phone-off"/></svg>Hang up</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTRE: the conversation -->
   <section class="panel" id="centre">
-    <div class="convhead">
-      <h2>Conversation</h2>
-      <span id="langBadge" class="badge">-</span>
+    <div class="callhead">
+      <div class="avatar" id="callAvatar"><svg><use href="#i-phone"/></svg></div>
+      <div class="callwho">
+        <div class="callname" id="callName">No active call</div>
+        <div class="callmeta" id="callMeta">Pick a retailer from the queue and press <b>Start call</b></div>
+      </div>
+      <div class="callright">
+        <span id="langBadge" class="badge" hidden>-</span>
+        <span id="callTimer" class="timer" hidden>00:00</span>
+      </div>
     </div>
-    <div id="transcript" aria-live="polite"></div>
-    <div id="status" class="status">Idle</div>
+
+    <ol class="stepper" id="stepper" aria-label="Call progress">
+      <li data-step="connect"><span class="sdot"></span><span>Connected</span></li>
+      <li data-step="verify"><span class="sdot"></span><span>Identity</span></li>
+      <li data-step="order"><span class="sdot"></span><span>Taking order</span></li>
+      <li data-step="readback"><span class="sdot"></span><span>Read back</span></li>
+      <li data-step="confirmed"><span class="sdot"></span><span>Confirmed</span></li>
+    </ol>
+
+    <div id="transcript" aria-live="polite">
+      <div class="empty" id="emptyState">
+        <div class="empty-icon"><svg><use href="#i-chat"/></svg></div>
+        <h3>Ready to call a retailer</h3>
+        <p>The AI agent phones a kirana store in the store's own language, suggests what to reorder and books the order with the distributor.</p>
+        <ol class="howto">
+          <li><span>1</span><div><b>Choose a retailer</b><small>The queue is ranked by who most needs a call today</small></div></li>
+          <li><span>2</span><div><b>Start the call</b><small>The agent greets the retailer and checks who is speaking</small></div></li>
+          <li><span>3</span><div><b>Play the retailer</b><small>Speak into the mic or type the retailer's replies</small></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="status" class="status idle"><span class="sig"><i></i><i></i><i></i></span><span id="statusText">Idle</span></div>
     <div class="composer">
-      <button id="micBtn" class="mic" title="Speak (or stop the agent talking)" disabled>🎤</button>
-      <input id="textInput" type="text" placeholder="…or type what the retailer says and press Enter" disabled>
-      <button id="sendBtn" disabled>Send</button>
+      <button id="micBtn" class="mic" title="Speak (or stop the agent talking)" aria-label="Microphone" disabled><svg><use href="#i-mic"/></svg></button>
+      <input id="textInput" type="text" placeholder="Type what the retailer says and press Enter…" disabled>
+      <button id="sendBtn" class="btn send" disabled aria-label="Send"><svg><use href="#i-send"/></svg><span>Send</span></button>
     </div>
-    <p class="small muted" id="hint">Chrome on localhost is needed for the microphone. Typing always works.</p>
+    <p class="hint" id="hint">The microphone needs Chrome or Edge on localhost. Typing always works.</p>
   </section>
 
-  <!-- RIGHT: live state -->
-  <section class="panel" id="right">
-    <h2>Order (live cart)</h2>
-    <table id="cart"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">₹</th></tr></thead>
-      <tbody></tbody>
-      <tfoot><tr><td>Total</td><td></td><td class="num" id="cartTotal">0</td></tr></tfoot>
-    </table>
-    <div id="readback" class="small"></div>
+  <!-- RIGHT: live state of the call -->
+  <aside class="panel" id="right">
+    <section class="card">
+      <div class="card-h"><svg><use href="#i-cart"/></svg><h3>Live order</h3><span id="cartCount" class="count">0 items</span></div>
+      <table id="cart"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Value ₹</th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><td>Total</td><td></td><td class="num">₹<span id="cartTotal">0</span></td></tr></tfoot>
+      </table>
+      <div id="readback"></div>
+    </section>
 
-    <h2>Outcome &amp; records</h2>
-    <div id="outcome" class="small muted">-</div>
-    <details id="orderBox" hidden><summary>Structured order record (sent to distributor OMS)</summary>
-      <pre id="orderJson"></pre></details>
-    <div id="waBox" hidden>
-      <h2>WhatsApp summary to retailer <span class="muted small">(simulated)</span></h2>
-      <pre id="waText" class="wa"></pre>
-    </div>
+    <section class="card">
+      <div class="card-h"><svg><use href="#i-flag"/></svg><h3>Call outcome</h3></div>
+      <div id="outcome" class="muted small">No call yet.</div>
+    </section>
 
-    <h2>Tool calls (this turn)</h2>
-    <div id="trace" class="small"></div>
-    <div id="latency" class="small muted"></div>
-    <div id="timing" class="small muted"></div>
-  </section>
+    <section class="card" id="waBox" hidden>
+      <div class="card-h"><svg><use href="#i-chat"/></svg><h3>WhatsApp to retailer</h3><span class="count">simulated</span></div>
+      <div class="wa-frame"><pre id="waText" class="wa"></pre></div>
+    </section>
+
+    <details class="card" id="orderBox" hidden>
+      <summary><svg><use href="#i-code"/></svg>Order record sent to distributor</summary>
+      <pre id="orderJson"></pre>
+    </details>
+
+    <details class="card" id="traceBox" open>
+      <summary><svg><use href="#i-tool"/></svg>Agent actions this turn</summary>
+      <div id="trace" class="small"><span class="muted">None yet.</span></div>
+    </details>
+    <section class="card">
+      <div class="card-h"><svg><use href="#i-bolt"/></svg><h3>Response time</h3><span class="count">last turn</span></div>
+      <div id="timing" class="metrics"><div class="muted small">Shown after the first reply.</div></div>
+      <div id="latency" class="small muted"></div>
+    </section>
+
+  </aside>
 </main>
 <script src="/static/app.js"></script>
 </body>

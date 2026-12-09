@@ -1,0 +1,15 @@
+{"ts": 1796795287.6799634, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795287.680157, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796795287.6803112, "event": "retailer", "text": "Haan ji", "stt_confidence": null}
+{"ts": 1796795287.8140094, "event": "llm_fallback", "from": "groq:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795287.9590173, "event": "llm_fallback", "from": "groq#2:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795288.1001341, "event": "llm_fallback", "from": "groq#3:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kp6n3ztvfw9s"}
+{"ts": 1796795296.2544081, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 8153, "usage": {"input_tokens": 1954, "output_tokens": 16}, "tool_calls": ["verify_identity"]}
+{"ts": 1796795296.2549012, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes. Then go ONE item per turn: start with the first replenish item only (what they took last time + suggested_qty) in one short sentence, and wait for the answer before the next item."}, "ms": 0}
+{"ts": 1796795296.9913905, "event": "llm", "provider": "groq#4", "model": "openai/gpt-oss-120b", "latency_ms": 735, "usage": {"input_tokens": 3077, "output_tokens": 45}, "tool_calls": []}
+{"ts": 1796795296.9925005, "event": "agent", "text": "Ji, kya main aapka 2‑minute ka samay le sakti hoon order confirm karne ke liye?", "latency_ms": 9312}
+{"ts": 1796795296.993141, "event": "retailer", "text": "Nahi, abhi kuch nahi chahiye. Order nahi dena", "stt_confidence": null}
+{"ts": 1796795297.0788062, "event": "llm_fallback", "from": "groq#4:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kzh5np"}
+{"ts": 1796795297.2533827, "event": "llm_fallback", "from": "groq#5:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kzh5np"}
+{"ts": 1796795298.137345, "event": "llm", "provider": "groq#6", "model": "openai/gpt-oss-120b", "latency_ms": 883, "usage": {"input_tokens": 3172, "output_tokens": 66}, "tool_calls": []}
+{"ts": 1796795298.1383357, "event": "agent", "text": "Thik hai ji, aapko kab call karna theek rahega?", "latency_ms": 1145}

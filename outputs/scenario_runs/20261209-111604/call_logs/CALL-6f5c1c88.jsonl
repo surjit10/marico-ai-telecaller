@@ -1,0 +1,10 @@
+{"ts": 1796795371.6944778, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795371.694719, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796795371.695013, "event": "retailer", "text": "Nahi, yeh Mahalaxmi Agency nahi hai, galat number hai", "stt_confidence": null}
+{"ts": 1796795371.830718, "event": "llm_fallback", "from": "groq#6:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m12axv"}
+{"ts": 1796795371.9713311, "event": "llm_fallback", "from": "groq#7:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m12axv"}
+{"ts": 1796795373.9854376, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 2013, "usage": {"input_tokens": 1967, "output_tokens": 53}, "tool_calls": ["verify_identity", "end_call"]}
+{"ts": 1796795373.9859135, "event": "tool", "tool": "verify_identity", "args": {"status": "wrong_person"}, "result": {"ok": true, "instruction": "Do NOT share any shop details or history. Apologise briefly, optionally ask when the owner is available, and end the call."}, "ms": 0}
+{"ts": 1796795373.9862242, "event": "tool", "tool": "end_call", "args": {"outcome": "wrong_person", "summary": "Galat number tha, Mahalaxmi Agency nahi hai."}, "result": {"ok": true, "outcome": "wrong_person"}, "ms": 0}
+{"ts": 1796795373.9868364, "event": "agent", "text": "Dhanyavaad ji, aapka din shubh ho!", "latency_ms": 2291}
+{"ts": 1796795373.9870849, "event": "call_end", "outcome": "wrong_person", "summary": "Galat number tha, Mahalaxmi Agency nahi hai.", "totals": {"input_tokens": 1967, "output_tokens": 53, "llm_calls": 1}}

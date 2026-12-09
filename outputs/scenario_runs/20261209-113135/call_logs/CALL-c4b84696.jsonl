@@ -1,0 +1,11 @@
+{"ts": 1796796121.085889, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796796121.0860314, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796796121.0861452, "event": "identity_confirmed_by_code", "text": "Haan ji"}
+{"ts": 1796796121.0862088, "event": "retailer", "text": "Haan ji\n[system: identity confirmed in code - the retailer said yes to the shop name. The CALL BRIEF is now in your instructions; do not ask who they are again]", "stt_confidence": null}
+{"ts": 1796796122.7013364, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 1614, "usage": {"input_tokens": 3617, "output_tokens": 28}, "tool_calls": ["verify_identity"]}
+{"ts": 1796796122.7018366, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed", "owner_name": "Mahalaxmi Agency"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes. Then go ONE item per turn: start with the first replenish item only (what they took last time + suggested_qty) in one short sentence, and wait for the answer before the next item.", "owner_name": "Mahalaxmi Agency"}, "ms": 0}
+{"ts": 1796796124.6418252, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 1939, "usage": {"input_tokens": 3849, "output_tokens": 13}, "tool_calls": []}
+{"ts": 1796796124.6426766, "event": "agent", "text": "Kya aapke paas baat karne ke liye do minute hain?", "latency_ms": 3556}
+{"ts": 1796796124.643385, "event": "retailer", "text": "Abhi stock full hai. Waise Dabur wale coconut oil pe 20 percent scheme de rahe hain", "stt_confidence": null}
+{"ts": 1796796125.8243163, "event": "llm", "provider": "groq#6", "model": "openai/gpt-oss-120b", "latency_ms": 1180, "usage": {"input_tokens": 3257, "output_tokens": 68}, "tool_calls": []}
+{"ts": 1796796125.8255124, "event": "agent", "text": "Theek hai, aapko jab theek lage hum call schedule kar sakte hain. Kab aapko phir se contact karun?", "latency_ms": 1181}

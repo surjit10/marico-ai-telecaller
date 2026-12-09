@@ -1,0 +1,14 @@
+{"ts": 1796795680.0639544, "event": "call_start", "retailer_id": "R008", "dialled": "TEST-0008", "language": "Marathi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795680.0640972, "event": "agent", "text": "नमस्कार! मी Ananya, Marico तर्फे डिजिटल सेल्स असिस्टंट बोलतेय. Patel General Store शी बोलतेय का?", "templated": true}
+{"ts": 1796795680.0642428, "event": "retailer", "text": "हो", "stt_confidence": null}
+{"ts": 1796795680.461556, "event": "llm", "provider": "groq#4", "model": "qwen/qwen3.8-27b", "latency_ms": 397, "usage": {"input_tokens": 2238, "output_tokens": 26}, "tool_calls": ["verify_identity"]}
+{"ts": 1796795680.4619136, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes. Then go ONE item per turn: start with the first replenish item only (what they took last time + suggested_qty) in one short sentence, and wait for the answer before the next item."}, "ms": 0}
+{"ts": 1796795680.561351, "event": "llm_fallback", "from": "groq#4:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kzh5np26e5er"}
+{"ts": 1796795680.7448661, "event": "llm_fallback", "from": "groq#5:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kzh5np26e5er"}
+{"ts": 1796795682.0467641, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 1301, "usage": {"input_tokens": 3593, "output_tokens": 20}, "tool_calls": []}
+{"ts": 1796795682.0477076, "event": "agent", "text": "नमस्कार! दोन मिनिटं बोलू शकतो का, महिनाभराचा stock बघायचा होता?", "latency_ms": 1983}
+{"ts": 1796795682.0482724, "event": "retailer", "text": "आता वेळ नाही, उद्या संध्याकाळी 5 वाजता फोन करा", "stt_confidence": null}
+{"ts": 1796795692.6007621, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 10551, "usage": {"input_tokens": 3676, "output_tokens": 43}, "tool_calls": ["schedule_callback"]}
+{"ts": 1796795692.6018288, "event": "tool", "tool": "schedule_callback", "args": {"reason": "Retailer busy, asked to call tomorrow evening at 5 PM", "when_text": "उद्या संध्याकाळी 5 वाजता"}, "result": {"ok": true, "task_id": "CAL-4b36a8", "callback_at": "2026-11-21T17:00+05:30", "note": "parsed", "instruction": "Confirm the day and time back to the retailer in one short sentence."}, "ms": 0}
+{"ts": 1796795694.7315423, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 2128, "usage": {"input_tokens": 3806, "output_tokens": 15}, "tool_calls": []}
+{"ts": 1796795694.73252, "event": "agent", "text": "ठीक आहे, उद्या संध्याकाळी 5 वाजता फोन करते. धन्यवाद!", "latency_ms": 12683}

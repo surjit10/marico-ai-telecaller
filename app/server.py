@@ -85,7 +85,8 @@ def health() -> dict:
 @app.get("/api/config")
 def ui_config() -> dict:
     return {"languages": LANGUAGES, "locales": LOCALES, "whisper_stt": stt.available(),
-            "agent_name": config.AGENT_NAME, "sim_date": config.SIM_DATE.isoformat(),
+            "agent_name": config.AGENT_NAME, "agent_names": {"male": config.AGENT_NAME, "female": config.AGENT_NAME_FEMALE},
+            "agent_gender": config.AGENT_GENDER, "sim_date": config.SIM_DATE.isoformat(),
             "default_hindi_script": "devanagari", "fillers": FILLER_LINE}
 
 
@@ -108,6 +109,7 @@ class StartRequest(BaseModel):
     retailer_id: str = ""
     contact_id: str = ""            # or the number to dial (Synthetic_Contact_ID); identifies the shop uniquely
     hindi_script: str = Field("devanagari", pattern="^(roman|devanagari)$")
+    agent_gender: str | None = Field(None, pattern="^(male|female)$")   # gender of the voice the console speaks with
 
 
 class TurnRequest(BaseModel):
@@ -129,7 +131,7 @@ def start_call(req: StartRequest) -> dict:
     if rid not in store.retailers:
         raise HTTPException(404, f"Unknown retailer {rid}")
     try:
-        agent = Agent(rid, hindi_script=req.hindi_script)
+        agent = Agent(rid, hindi_script=req.hindi_script, agent_gender=req.agent_gender)
     except LLMError as exc:
         raise HTTPException(503, f"LLM not configured: {exc}") from exc
     turn = agent.start()
@@ -140,6 +142,7 @@ def start_call(req: StartRequest) -> dict:
     out = _turn_json(agent, turn)
     out["retailer"] = {k: agent.session.retailer[k] for k in ("retailer_id", "name", "city", "language",
                                                              "distributor_id", "calling_window", "segment")}
+    out["agent"] = {"name": agent.agent_name, "gender": agent.gender}
     out["brief"] = compact_brief_for_llm(agent.session.brief)
     out["plan"] = _call_plan().get(rid)
     return out

@@ -5,6 +5,7 @@ per provider in llm.py. Every handler returns a JSON-serialisable dict with an "
 """
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from datetime import datetime, time as dtime
@@ -112,7 +113,8 @@ TOOL_DEFS: list[dict] = [
      "parameters": _obj({"offer_type": {"type": "string", "enum": ["cross_sell", "upsell"]}, "sku_id": S,
                          "response": {"type": "string", "enum": ["accepted", "declined"]}, "reason": S},
                         ["offer_type", "sku_id", "response"])},
-    {"name": "schedule_callback", "description": "Create a callback. when_text = retailer's words ('after 5 PM').",
+    {"name": "schedule_callback", "description": "Create a callback. when_text = retailer's words ('after 5 PM'). "
+                                             "If they want a PERSON, use escalate_to_human instead.",
      "parameters": _obj({"when_text": S, "reason": S}, ["when_text"])},
     {"name": "log_complaint", "description": "Record a complaint about a past order/product (auto-escalates).",
      "parameters": _obj({"category": {"type": "string", "enum": ["wrong_quantity", "wrong_product", "damaged",
@@ -193,22 +195,49 @@ def _check_inventory(s: CallSession, sku_id: str) -> dict:
     return out
 
 
-def _retailer_consented(s: CallSession, product) -> bool:
+_PACK_UNIT = re.compile(r"^\s*(ml|l|ltr|litre|liter|lit|g|gm|gram|grams|kg|एमएल|मल|मिली|लीटर|ली|ग्राम|किलो)\b")
+_REFUSAL = re.compile(r"\b(nahi|nahin|nai)\s+(chahiye|chaiye|lena|bhejo|bhejna)\b|\bmat\b|\babhi\s+nahi\b|\bdon'?t\b"
+                      r"|नहीं\s+(चाहिए|लेना|भेजो|भेजना)|नही\s+(चाहिए|लेना)|मत\b|अभी\s+नहीं", re.IGNORECASE)
+
+
+def stated_quantities(text: str, product=None) -> set[int]:
+    """Whole numbers the retailer said as quantities: pack sizes ("500 ml", "1 लीटर") and the product's own
+    pack number are left out."""
+    t = (text or "").translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+    pack = (re.findall(r"\d+", product.pack_size) or [""])[0] if product else ""
+    out = set()
+    for m in re.finditer(r"\d+", t):
+        if _PACK_UNIT.match(t[m.end():]) or m.group() == pack:
+            continue
+        out.add(int(m.group()))
+    return out
+
+
+def _retailer_consented(s: CallSession, product, quantity: float | None = None) -> bool:
     """A NEW line needs the retailer's consent: they named the product in their last two turns, or the agent's
-    previous reply offered it and the retailer did not say no. Without live retailer speech (direct tool
-    calls) there is nothing to check against."""
+    previous reply offered it and the retailer did not say no. A "no" that gives another number ("nahi, 10
+    bhejo" after "19 bhej doon?") is a counter-offer, so it counts as consent for that number. Without live
+    retailer speech (direct tool calls) there is nothing to check against."""
     if not s.recent_utterances:
         return True
     if any(retailer_named(s.store, u, product) for u in s.recent_utterances[-2:]):
         return True
-    return agent_offered(s.last_agent_text, product) and not is_negative(s.recent_utterances[-1])
+    if not agent_offered(s.last_agent_text, product):
+        return False
+    last = s.recent_utterances[-1]
+    if not is_negative(last):
+        return True
+    # exactly one number: "nahi, 10 piece" answers the offer; "10 nahi, 15 kar do" corrects an earlier line
+    said = stated_quantities(last, product)
+    counter = (quantity is not None and float(quantity).is_integer() and said == {int(quantity)})
+    return counter and not _REFUSAL.search(last)
 
 
 def _add_or_update_line(s: CallSession, sku_id: str, quantity: float, unit: str = "piece",
                         source: str = "requested", pieces_per_box: int | None = None) -> dict:
     product = s.store.product(sku_id)
     # Only items the retailer asked for or agreed to can enter the order; a suggestion is asked first.
-    if product and product.sku_id not in s.order.cart.lines and not _retailer_consented(s, product):
+    if product and product.sku_id not in s.order.cart.lines and not _retailer_consented(s, product, quantity):
         return {"ok": False, "error": "needs_retailer_consent",
                 "message": (f"The retailer has not asked for {product.label} or agreed to it. Ask first (one short "
                             "question) and add it only after they say yes.")}
@@ -221,6 +250,15 @@ def _add_or_update_line(s: CallSession, sku_id: str, quantity: float, unit: str 
                             "Use unit=piece for this quantity unless they clearly say boxes.")}
     last = s.recent_utterances[-1] if s.recent_utterances else ""
     u = (unit or "piece").strip().lower()
+    # The retailer said one number and the model wants to add fewer (typically "only 19 in stock"): the
+    # smaller quantity needs the retailer's yes first; the model must not answer on the retailer's behalf.
+    said = stated_quantities(last, product) if product else set()
+    if (product and len(said) == 1 and u in ("piece", "pieces", "pc", "pcs") and float(quantity).is_integer()
+            and int(quantity) < next(iter(said)) and not mentions_case([last])):
+        asked = next(iter(said))
+        return {"ok": False, "error": "needs_retailer_consent",
+                "message": (f"The retailer asked for {asked}, not {int(quantity)}. If stock is short, say how many are "
+                            f"available and ask if they will take that many; add it only after they say yes.")}
     # "10 box bhej do" must not become 10 pieces: while the retailer talks in boxes without stating pieces,
     # a piece quantity is refused until the box size is known.
     if last and u not in CASE_WORDS and mentions_case([last]) and not mentions_pieces(last):
@@ -286,12 +324,27 @@ def _confirm_order(s: CallSession, retailer_utterance: str) -> dict:
                            "then end_call."}
 
 
+HUMAN_REQUEST = re.compile(
+    r"\b(insaan|insan|human|real\s+person|kisi\s+(aur|aadmi|banda|insaan)|aadmi\s+se|sales\s*(wale|wala|team|person|man)"
+    r"|salesman|manager|supervisor|agent\s+se|person\s+se)\b|इंसान|किसी\s+(और|आदमी)|आदमी\s+से|सेल्स\s*(वाले|वाला|टीम)"
+    r"|मैनेजर", re.IGNORECASE)
+
+
 def _schedule_callback(s: CallSession, when_text: str, reason: str = "") -> dict:
     parsed = parse_callback_time(when_text, s.now, s.retailer["calling_window"])
     row = s.task_row("callback", callback_at=parsed["callback_at"], requested_text=when_text, reason=reason)
     s.outcome = s.outcome or "callback"
-    return {"ok": True, "task_id": row["task_id"], "callback_at": parsed["callback_at"], "note": parsed["note"],
-            "instruction": "Confirm the day and time back to the retailer in one short sentence."}
+    out = {"ok": True, "task_id": row["task_id"], "callback_at": parsed["callback_at"], "note": parsed["note"],
+           "instruction": "Confirm the day and time back to the retailer in one short sentence."}
+    # "Sales wale ko call karne bolo" asks for a person, not just a later call: a human must own it
+    last = s.recent_utterances[-1] if s.recent_utterances else ""
+    if (HUMAN_REQUEST.search(last) or "human" in (reason or "").lower()) and not any(
+            t["kind"] == "escalation" for t in s.tasks):
+        esc = _escalate(s, "human_requested", "normal", f"asked for a person: {last[:160]}")
+        out.update(escalation_id=esc["ticket_id"], sla_hours=esc["sla_hours"],
+                   instruction=f"A sales colleague will call back within {esc['sla_hours']} hours; say so in one "
+                               "short sentence.")
+    return out
 
 
 def _escalate(s: CallSession, reason: str, urgency: str = "normal", details: str = "") -> dict:

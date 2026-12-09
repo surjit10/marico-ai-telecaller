@@ -25,16 +25,104 @@ async function api(path, body, isForm = false) {
   return data;
 }
 
-function setStatus(text, cls = "") { const el = $("status"); el.textContent = text; el.className = "status " + cls; }
+const initials = (s) => String(s || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const icon = (id) => `<svg><use href="#i-${id}"/></svg>`;
+const clock = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+function setStatus(text, cls = "") {
+  $("statusText").textContent = text;
+  $("status").className = "status " + (cls || "idle");
+}
 
 function addMsg(who, text, extra = "") {
   if (!text) return;
+  $("emptyState")?.remove();
   const div = document.createElement("div");
   div.className = "msg " + who;
-  const label = who === "agent" ? (S.cfg?.agent_name || "Agent") : who === "retailer" ? "Retailer" : "";
-  div.innerHTML = (label ? `<span class="who">${label}${extra ? " · " + esc(extra) : ""}</span>` : "") + esc(text);
+  if (who === "system") {
+    div.innerHTML = `<div class="bubble">${esc(text)}</div>`;
+  } else {
+    const isAgent = who === "agent";
+    const name = isAgent ? `${S.agentName || S.cfg?.agent_name || "Agent"} (AI agent)` : (S.retailerName || "Retailer");
+    const av = isAgent ? "AI" : initials(S.retailerName || "R");
+    div.innerHTML = `<div class="av">${esc(av)}</div><div class="body"><span class="who"><b>${esc(name)}</b> · ${clock()}${extra ? " · " + esc(extra) : ""}</span>`
+      + `<div class="bubble">${esc(text)}</div></div>`;
+  }
   $("transcript").appendChild(div);
   $("transcript").scrollTop = $("transcript").scrollHeight;
+}
+
+// Plain-English labels for the planner's reason codes (see app/planner.py)
+function humanReason(code) {
+  const c = code.trim();
+  let m;
+  if ((m = c.match(/^DUE_CYCLE\((\d+)d\/(\d+)d\)/))) return { t: `Overdue: ${m[1]} days since last order (cycle ${m[2]}d)`, k: "call" };
+  if ((m = c.match(/^NEARLY_DUE\((\d+)d\/(\d+)d\)/))) return { t: `Nearly due: ${m[1]} of ${m[2]} days`, k: "call" };
+  if ((m = c.match(/^STOCKOUT_RISK:(.+)/))) return { t: `Likely running out: ${m[1].split(",").length} SKU${m[1].includes(",") ? "s" : ""}`, k: "warn" };
+  if ((m = c.match(/^XSELL:(.+)/))) return { t: `Cross-sell ${m[1]}`, k: "info" };
+  if ((m = c.match(/^UPSELL:(.+)->(.+)/))) return { t: `Upsell ${m[1]} → ${m[2]}`, k: "violet" };
+  if ((m = c.match(/^TREND_DOWN\((.+) of SKUs\)/))) return { t: `Buying less (${m[1]} of SKUs)`, k: "warn" };
+  if ((m = c.match(/^DIST_OOS:(.+)/))) return { t: `Distributor out of ${m[1]}`, k: "warn" };
+  if (c === "EXCLUDED:DNC") return { t: "On do-not-call list", k: "dnc" };
+  if (c === "EXCLUDED:RECENT_ORDER") return { t: "Ordered recently", k: "" };
+  if (c === "EXCLUDED:NO_HISTORY") return { t: "No order history", k: "" };
+  if (c === "EXCLUDED:NO_STOCK_AT_DISTRIBUTOR") return { t: "Distributor has no stock", k: "" };
+  if (c === "NOT_DUE_YET") return { t: "Not due yet", k: "" };
+  return { t: c, k: "" };
+}
+const reasonTags = (reasons, max = 99) => {
+  const codes = (reasons || "").split("|").filter((s) => s.trim());
+  const tags = codes.slice(0, max).map((c) => { const r = humanReason(c); return `<span class="tag ${r.k}" title="${esc(c.trim())}">${esc(r.t)}</span>`; });
+  if (codes.length > max) tags.push(`<span class="tag" title="${esc(codes.slice(max).map((c) => humanReason(c).t).join(", "))}">+${codes.length - max} more</span>`);
+  return tags.join("");
+};
+
+function statusTag(r) {
+  if (r.dnc) return `<span class="tag dnc">Do not call</span>`;
+  if (r.plan_status === "CALL") return `<span class="tag call">Call today</span>`;
+  if (r.plan_status === "NOT_DUE_YET") return `<span class="tag">Not due</span>`;
+  if ((r.plan_status || "").startsWith("EXCLUDED")) return `<span class="tag">${esc(humanReason(r.plan_status).t)}</span>`;
+  return r.plan_status ? `<span class="tag">${esc(r.plan_status)}</span>` : "";
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle("active", on); t.setAttribute("aria-selected", on);
+  });
+  document.querySelectorAll(".tabpane").forEach((p) => { p.hidden = p.dataset.pane !== name; });
+  if (name === "brief") $("briefDot").hidden = true;
+}
+
+// Call timer shown in the call header
+function startTimer() {
+  stopTimer();
+  const t0 = Date.now();
+  const el = $("callTimer");
+  el.hidden = false; el.classList.add("live");
+  const tick = () => { const s = Math.floor((Date.now() - t0) / 1000); el.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+  tick(); S.timer = setInterval(tick, 1000);
+}
+function stopTimer() { clearInterval(S.timer); S.timer = null; $("callTimer").classList.remove("live"); }
+
+// Progress stepper: Connected → Identity → Taking order → Read back → Confirmed
+function renderStepper(state) {
+  const steps = ["connect", "verify", "order", "readback", "confirmed"];
+  const done = new Set();
+  let fail = null;
+  if (state) {
+    done.add("connect");
+    if (state.identity === "confirmed") done.add("verify");
+    else if (state.identity === "wrong_person") fail = "verify";
+    if (state.cart?.length || state.order_id) done.add("order");
+    if (state.readback_current || state.order_id) done.add("readback");
+    if (state.order_id) done.add("confirmed");
+  }
+  const current = state && !state.ended ? steps.find((s) => !done.has(s)) : null;
+  document.querySelectorAll("#stepper li").forEach((li) => {
+    const s = li.dataset.step;
+    li.className = done.has(s) ? "done" : s === fail ? "fail" : s === current ? "current" : "";
+  });
 }
 
 // ---------------------------------------------------------------- init
@@ -42,14 +130,24 @@ async function init() {
   try {
     const [health, cfg, retailers] = await Promise.all([api("/api/health"), api("/api/config"), api("/api/retailers")]);
     S.cfg = cfg; S.retailers = retailers;
+    if (cfg.agent_names) {                                          // persona names from the server config
+      $("personaMode").querySelector('option[value="female"]').textContent = `Female (${cfg.agent_names.female})`;
+      $("personaMode").querySelector('option[value="male"]').textContent = `Male (${cfg.agent_names.male})`;
+    }
+    const simDate = new Date(health.sim_date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     $("health").innerHTML = [
-      `<span class="pill">Sim date ${esc(health.sim_date)}</span>`,
-      `<span class="pill ${health.llm_key_set ? "ok" : "bad"}">LLM ${esc(health.llm_provider)} ${health.llm_key_set ? "ready" : "key missing"}</span>`,
-      `<span class="pill ${health.whisper_stt ? "ok" : ""}">Whisper ${health.whisper_stt ? "available" : "off"}</span>`,
+      `<span class="pill plain" title="The date the prototype treats as today">Today (simulated): <b>${esc(simDate)}</b></span>`,
+      `<span class="pill ${health.llm_key_set ? "ok" : "bad"}" title="Language model that runs the agent">AI model (${esc(health.llm_provider)}) ${health.llm_key_set ? "ready" : "key missing"}</span>`,
+      `<span class="pill ${health.whisper_stt ? "ok" : ""}" title="Groq Whisper speech recognition">Whisper ${health.whisper_stt ? "ready" : "off"}</span>`,
     ].join("");
+    const nCall = retailers.filter((r) => r.plan_status === "CALL").length, nDnc = retailers.filter((r) => r.dnc).length;
+    $("queueStats").innerHTML = `<div class="qstat call"><b>${nCall}</b><span>to call today</span></div>`
+      + `<div class="qstat"><b>${retailers.length}</b><span>retailers</span></div>`
+      + `<div class="qstat dnc"><b>${nDnc}</b><span>do not call</span></div>`;
     if (!health.whisper_stt) $("sttMode").querySelector('option[value="whisper"]').disabled = true;
     renderRetailers();
   } catch (e) { setStatus("Server not reachable: " + e.message); }
+  renderState({ cart: [], cart_total_inr: 0 }, null);
   const hasBrowserSTT = "webkitSpeechRecognition" in window || "SpeechRecognition" in window;
   if (!hasBrowserSTT) {
     $("sttMode").querySelector('option[value="browser"]').disabled = true;
@@ -69,48 +167,94 @@ async function init() {
   }
 }
 
+S.filter = "all";
+S.selected = null;
+
 function renderRetailers() {
   const q = $("retailerFilter").value.trim().toLowerCase();
-  const sel = $("retailerSelect");
-  const keep = sel.value;
-  sel.innerHTML = "";
-  for (const r of S.retailers) {
-    const tag = r.dnc ? "DNC" : (r.plan_status === "CALL" ? `CALL #${r.call_sequence}` : (r.plan_status || ""));
-    const label = `${r.retailer_id} · ${r.name} · ${r.city} · ${r.language} · ${tag}`;
-    if (q && !label.toLowerCase().includes(q)) continue;
-    const o = document.createElement("option");
-    o.value = r.retailer_id; o.textContent = label;
-    if (r.dnc) o.style.color = "var(--danger)";
-    sel.appendChild(o);
+  const f = S.filter;
+  const list = S.retailers.filter((r) => {
+    if (f === "call" && (r.plan_status !== "CALL" || r.dnc)) return false;
+    if (f === "skip" && (r.plan_status === "CALL" || r.dnc)) return false;
+    if (f === "dnc" && !r.dnc) return false;
+    if (!q) return true;
+    return `${r.retailer_id} ${r.name} ${r.city} ${r.language} ${r.distributor_id} ${r.plan_status} ${r.dnc ? "dnc" : ""}`.toLowerCase().includes(q);
+  });
+  if (!S.selected || !S.retailers.some((r) => r.retailer_id === S.selected)) {
+    S.selected = S.retailers.some((r) => r.retailer_id === "R064") ? "R064" : S.retailers[0]?.retailer_id;
   }
-  if (keep && [...sel.options].some((o) => o.value === keep)) sel.value = keep;
-  else if (sel.options.length) sel.value = [...sel.options].some((o) => o.value === "R064") ? "R064" : sel.options[0].value;
+  $("retailerList").innerHTML = list.map((r) => {
+    const cls = r.dnc ? "dnc" : r.plan_status === "CALL" ? "call" : "";
+    const seq = r.dnc ? "✕" : r.plan_status === "CALL" ? `#${r.call_sequence}` : "–";
+    const prio = Math.max(0, Math.min(100, Number(r.priority) || 0));
+    return `<button class="rcard ${cls} ${r.retailer_id === S.selected ? "sel" : ""}" role="option" aria-selected="${r.retailer_id === S.selected}" data-id="${esc(r.retailer_id)}" title="Double-click to start the call">
+      <span class="seq">${seq}</span>
+      <span style="min-width:0"><div class="rname">${esc(r.name)}</div><div class="rmeta">${esc(r.retailer_id)} · ${esc(r.city)} · ${esc(r.language)}</div></span>
+      <span class="rside">${statusTag(r)}${r.plan_status === "CALL" ? `<span class="prio" title="Priority ${prio}"><i style="width:${prio}%"></i></span>` : ""}</span>
+    </button>`;
+  }).join("") || `<div class="empty-list">No retailers match.</div>`;
+  showRetailerInfo();
+}
+
+function selectRetailer(id) {
+  S.selected = id;
+  document.querySelectorAll(".rcard").forEach((c) => {
+    const on = c.dataset.id === id;
+    c.classList.toggle("sel", on); c.setAttribute("aria-selected", on);
+  });
   showRetailerInfo();
 }
 
 function showRetailerInfo() {
-  const r = S.retailers.find((x) => x.retailer_id === $("retailerSelect").value);
-  $("retailerInfo").textContent = r ? `${r.distributor_id} · window ${r.calling_window} · priority ${r.priority ?? "-"} · ${r.reasons || ""}` : "";
+  const r = S.retailers.find((x) => x.retailer_id === S.selected);
+  if (!r) { $("retailerInfo").innerHTML = `<span class="muted small">Select a retailer to call.</span>`; return; }
+  $("retailerInfo").innerHTML = `<div class="sname">${esc(r.name)}</div>`
+    + `<div class="smeta">${esc(r.retailer_id)} · ${esc(r.city)} · speaks ${esc(r.language)} · distributor ${esc(r.distributor_id)} · best time ${esc(r.calling_window)}</div>`
+    + `<div class="reasons">${r.dnc ? `<span class="tag dnc">Do not call: the agent will refuse to dial</span>` : reasonTags(r.reasons, 3)}</div>`;
+}
+
+function resetCallView() {
+  $("transcript").innerHTML = ""; $("trace").innerHTML = `<span class="muted">None yet.</span>`; $("latency").textContent = "";
+  $("timing").innerHTML = `<div class="muted small">Shown after the first reply.</div>`;
+  $("waBox").hidden = true; S.timing = null;
+  $("orderBox").hidden = true; $("outcome").innerHTML = `<span class="muted">Call in progress…</span>`;
+  renderState({ cart: [], cart_total_inr: 0 }, null);
+  renderStepper(null);
 }
 
 // ---------------------------------------------------------------- call lifecycle
 async function startCall() {
-  const rid = $("retailerSelect").value;
+  const rid = S.selected;
   if (!rid) return;
+  const r = S.retailers.find((x) => x.retailer_id === rid) || {};
   stopAll();
-  $("transcript").innerHTML = ""; $("trace").innerHTML = ""; $("latency").textContent = ""; $("timing").textContent = "";
-  $("waBox").hidden = true; S.timing = null;
-  $("orderBox").hidden = true; $("outcome").textContent = "-";
-  setStatus("Dialling " + rid + "…", "thinking");
+  resetCallView();
+  S.retailerName = r.name || rid;
+  $("callAvatar").textContent = initials(r.name || rid); $("callAvatar").classList.add("live");
+  $("callName").textContent = r.name || rid;
+  $("callMeta").textContent = `${rid} · ${r.city || ""} · Dialling…`;
+  setStatus("Dialling " + (r.name || rid) + "…", "thinking");
   try {
-    const d = await api("/api/call/start", { retailer_id: rid, hindi_script: $("hindiScript").value });
+    S.gender = null; S.agentName = null; S.warnedVoice = {};
+    const gender = await choosePersona(r.language);
+    const d = await api("/api/call/start", { retailer_id: rid, hindi_script: $("hindiScript").value, agent_gender: gender });
+    S.gender = d.agent?.gender || gender; S.agentName = d.agent?.name;
     S.callId = d.call_id; S.ended = d.ended;
+    S.retailerName = d.retailer.name;
+    $("callName").textContent = d.retailer.name;
+    $("callMeta").textContent = `${d.retailer.retailer_id} · ${d.retailer.city} · distributor ${d.retailer.distributor_id} · call ${d.call_id}`;
     renderBrief(d);
-    addMsg("system", `Call ${d.call_id} → ${d.retailer.name}, ${d.retailer.city} (${d.retailer.language}, distributor ${d.retailer.distributor_id})`);
+    addMsg("system", `Call connected to ${d.retailer.name}, ${d.retailer.city}. Language: ${d.retailer.language}.`);
     if (d.error) { addMsg("system", d.error); }
+    if (!d.ended) startTimer();
     setCallUi(!d.ended);
     await handleTurn(d);
-  } catch (e) { setStatus("Could not start: " + e.message); }
+  } catch (e) {
+    $("callAvatar").classList.remove("live");
+    $("callMeta").textContent = "Could not connect";
+    setStatus("Could not start: " + e.message);
+    addMsg("system", "Could not start the call: " + e.message);
+  }
 }
 
 async function hangUp() {
@@ -119,13 +263,16 @@ async function hangUp() {
   try {
     const d = await api(`/api/call/${S.callId}/hangup`, {});
     addMsg("system", "Retailer hung up.");
+    S.ended = true;
     renderState(d.state, d.order);
   } catch (e) { addMsg("system", e.message); }
   S.ended = true; setCallUi(false); setStatus("Call ended");
 }
 
 function setCallUi(live) {
+  if (!live) { stopTimer(); $("callAvatar").classList.remove("live"); }
   $("startBtn").disabled = live; $("endBtn").disabled = !live;
+  $("startBtn").lastChild.textContent = live ? "On call…" : (S.callId ? "Start new call" : "Start call");
   $("textInput").disabled = !live; $("sendBtn").disabled = !live;
   $("micBtn").disabled = !live || $("sttMode").value === "off";
   if (live) $("textInput").focus();
@@ -155,14 +302,16 @@ async function sendTurn(text, confidence = null, viaVoice = false, sttMs = null)
 
 async function handleTurn(d) {
   S.language = d.language; S.locale = d.locale; S.ended = d.ended;
-  $("langBadge").textContent = `${d.language} · ${d.locale}`;
+  $("langBadge").hidden = false;
+  $("langBadge").textContent = d.language;
+  $("langBadge").title = `Speech locale ${d.locale}`;
   renderState(d.state, d.order);
   renderTrace(d.tool_trace || [], d);
   if (d.text) addMsg("agent", d.text, d.latency_ms ? `${d.latency_ms} ms` : "");
   if (d.ended) {
     setCallUi(false);
     await speak(d.text);
-    setStatus(`Call ended · outcome: ${d.state?.outcome || "-"}`);
+    setStatus(`Call ended · ${outcomeInfo(d.state?.outcome).label}`);
     return;
   }
   S.lastAgentText = d.text;
@@ -171,7 +320,7 @@ async function handleTurn(d) {
   if ($("handsFree").checked && $("sttMode").value !== "off" && !S.ended) {
     await new Promise((res) => setTimeout(res, 700));       // let the speaker's echo die down first
     if (!S.ended && !S.busy) listen();
-  } else setStatus("Your turn - speak (🎤) or type");
+  } else setStatus("Your turn: speak (mic) or type the retailer's reply");
 }
 
 // Echo guard: with speakers, the microphone can pick up the end of the agent's own sentence.
@@ -191,41 +340,90 @@ function isLikelyEcho(heard, speechStartedAt, duringSpeech) {
 // ---------------------------------------------------------------- rendering
 function renderBrief(d) {
   const b = d.brief || {};
-  const items = (b.replenish || []).map((x) =>
-    `<div class="brief-item">• ${esc(x.product)} - last ${x.last_qty}, usual ${x.avg_monthly_qty}/mo, suggest <b>${x.suggested_qty}</b> (stock ${x.distributor_stock})</div>`).join("");
-  const oos = (b.out_of_stock_skus_they_buy || []).map((x) => `<div class="brief-item">⚠ ${esc(x.product)} out of stock → ${esc(x.alternatives.join(", ") || "no alternative")}</div>`).join("");
-  const xs = b.cross_sell ? `<div class="brief-item">➕ Cross-sell: ${esc(b.cross_sell.product)} ×${b.cross_sell.trial_qty} - ${esc(b.cross_sell.reason)}</div>` : "";
-  const up = b.upsell ? `<div class="brief-item">⬆ Upsell: ${esc(b.upsell.from)} → ${esc(b.upsell.to)} - ${esc(b.upsell.reason)}</div>` : "";
-  const plan = d.plan ? `<div class="brief-item muted">Planner: ${esc(d.plan.status)} · priority ${d.plan.priority} · ${esc(d.plan.reasons)}</div>` : "";
-  $("brief").classList.remove("muted");
-  $("brief").innerHTML = plan + items + oos + xs + up + `<div class="brief-item muted">Typical order ₹${inr(b.retailer?.typical_order_value_inr)} · re-confirm above ₹${inr(b.soft_cap_inr)}</div>`;
+  const r = d.retailer || {};
+  const p = d.plan;
+  const sec = (title, body) => body ? `<div class="bsec"><h4>${title}</h4>${body}</div>` : "";
+  const why = p ? `<div class="reasons">${reasonTags(p.reasons)}</div>` : "";
+  const stats = `<div class="bgrid">`
+    + `<div class="bstat"><b>₹${inr(b.retailer?.typical_order_value_inr)}</b><span>typical order</span></div>`
+    + `<div class="bstat"><b>${b.days_since_last_order ?? "-"} days</b><span>since last order</span></div>`
+    + `<div class="bstat"><b>${p?.priority ?? "-"}</b><span>call priority${p?.call_sequence ? ` (#${p.call_sequence} today)` : ""}</span></div>`
+    + `<div class="bstat"><b>₹${inr(b.soft_cap_inr)}</b><span>re-confirm orders above</span></div></div>`;
+  const rep = (b.replenish || []).length ? `<table class="btable"><thead><tr><th>Product</th><th class="num" title="Last order quantity">Last</th><th class="num" title="Average per month">Avg</th><th class="num" title="Suggested quantity">Suggest</th><th class="num" title="Distributor stock">Stock</th></tr></thead><tbody>`
+    + b.replenish.map((x) => `<tr><td>${esc(x.product)}</td><td class="num">${x.last_qty ?? "-"}</td><td class="num">${x.avg_monthly_qty ?? "-"}</td><td class="num sug">${x.suggested_qty ?? "-"}</td><td class="num">${x.distributor_stock ?? "-"}</td></tr>`).join("")
+    + `</tbody></table>` : "";
+  const oos = (b.out_of_stock_skus_they_buy || []).map((x) =>
+    `<div class="bcard oos"><div class="bt">⚠ ${esc(x.product)} is out of stock</div>Offer instead: ${esc(x.alternatives.join(", ") || "no alternative available")}</div>`).join("");
+  const xs = b.cross_sell ? `<div class="bcard xs"><div class="bt">＋ Try something new: ${esc(b.cross_sell.product)}</div>Trial of ${b.cross_sell.trial_qty} · ${esc(b.cross_sell.reason)}</div>` : "";
+  const up = b.upsell ? `<div class="bcard up"><div class="bt">↑ Bigger pack: ${esc(b.upsell.from)} → ${esc(b.upsell.to)}</div>${esc(b.upsell.reason)}</div>` : "";
+  $("brief").innerHTML = `<p class="small muted" style="margin:0 0 12px">Prepared from sales data before dialling ${esc(r.name || "")}. The agent uses this to guide the conversation.</p>`
+    + sec("Why call today", why) + sec("At a glance", stats) + sec("Suggested reorder", rep)
+    + sec("Stock alerts", oos) + sec("Opportunities", xs + up);
+  switchTab("brief");
 }
+
+const OUTCOMES = {
+  order_placed: { label: "Order placed", icon: "✓", cls: "good", note: "Sent to the distributor and summarised on WhatsApp" },
+  callback: { label: "Callback scheduled", icon: "↻", cls: "mid", note: "The retailer asked to be called later" },
+  no_response: { label: "No response", icon: "…", cls: "mid", note: "Nobody answered or the line went quiet" },
+  escalated: { label: "Escalated to a person", icon: "⇪", cls: "mid", note: "Handed to a human sales rep" },
+  wrong_person: { label: "Wrong person", icon: "?", cls: "bad", note: "The person was not the shop owner or manager" },
+  dnc: { label: "Opted out", icon: "✕", cls: "bad", note: "Added to the do-not-call list" },
+  blocked_dnc: { label: "Not dialled", icon: "✕", cls: "bad", note: "The retailer is on the do-not-call list" },
+};
+function outcomeInfo(o) {
+  return OUTCOMES[o] || { label: o ? o.replace(/_/g, " ") : "No outcome", icon: "•", cls: "mid", note: "" };
+}
+const IDENTITY = { confirmed: "Confirmed", unverified: "Not yet confirmed", wrong_person: "Wrong person", unsure: "Unsure" };
 
 function renderState(state, order) {
   if (!state) return;
+  const cart = state.cart || [];
   const tbody = $("cart").querySelector("tbody");
-  tbody.innerHTML = (state.cart || []).map((l) =>
-    `<tr><td>${esc(l.product)}${l.source && l.source !== "requested" ? ` <span class="muted">(${esc(l.source)})</span>` : ""}</td><td class="num">${l.qty}</td><td class="num">${inr(l.value_inr)}</td></tr>`).join("")
-    || `<tr><td colspan="3" class="muted">Empty</td></tr>`;
+  const SRC = { replenishment: ["Reorder", "call"], cross_sell: ["Cross-sell", "info"], upsell: ["Upsell", "violet"], substitute: ["Substitute", "warn"] };
+  const srcTag = (s) => (SRC[s] || [s.replace(/_/g, " "), ""]);
+  tbody.innerHTML = cart.map((l) =>
+    `<tr><td>${esc(l.product)}${l.source && l.source !== "requested" ? `<br><span class="tag ${srcTag(l.source)[1]} src">${esc(srcTag(l.source)[0])}</span>` : ""}</td><td class="num">${l.qty}</td><td class="num">${inr(l.value_inr)}</td></tr>`).join("")
+    || `<tr class="cart-empty"><td colspan="3">Nothing ordered yet. Items appear here as the retailer orders them.</td></tr>`;
   $("cartTotal").textContent = inr(state.cart_total_inr);
-  $("readback").innerHTML = state.order_id ? `<span class="flag ok">Order placed: ${esc(state.order_id)}</span>`
-    : (state.cart?.length ? (state.readback_current ? `<span class="flag ok">Read back - waiting for a clear yes</span>`
-      : `<span class="flag">Not read back yet - cannot be confirmed</span>`) : "");
-  const tasks = (state.tasks || []).map((t) => `${t.kind} ${t.task_id}`).join(", ");
-  $("outcome").innerHTML = `Outcome: <b>${esc(state.outcome || (state.ended ? "-" : "in progress"))}</b> · identity: ${esc(state.identity)}${tasks ? `<br>Records: ${esc(tasks)}` : ""}`;
+  $("cartCount").textContent = `${cart.length} item${cart.length === 1 ? "" : "s"}`;
+  $("readback").innerHTML = state.order_id ? `<div class="flag done">${icon("check")}Order placed · ${esc(state.order_id)}</div>`
+    : (cart.length ? (state.readback_current ? `<div class="flag ok">${icon("check")}Order read back. Waiting for a clear "yes".</div>`
+      : `<div class="flag">⚠ Not read back yet, so it cannot be confirmed</div>`) : "");
+  if (state.call_id) {
+    const tasks = (state.tasks || []).map((t) => `<span class="tag">${esc(t.kind.replace(/_/g, " "))} ${esc(t.task_id)}</span>`).join(" ");
+    const o = state.outcome ? outcomeInfo(state.outcome)
+      : state.ended ? outcomeInfo(null) : { label: "In progress", icon: "●", cls: "live", note: "The call is live" };
+    $("outcome").className = "";
+    $("outcome").innerHTML = `<div class="outcome-big"><span class="oi ${o.cls}">${o.icon}</span><div><b>${esc(o.label)}</b><small>${esc(o.note)}</small></div></div>`
+      + `<dl class="kv"><dt>Identity</dt><dd>${esc(IDENTITY[state.identity] || state.identity || "-")}</dd>`
+      + `<dt>Order value</dt><dd>₹${inr(state.cart_total_inr)}</dd>`
+      + (state.order_id ? `<dt>Order ID</dt><dd>${esc(state.order_id)}</dd>` : "")
+      + `</dl>` + (tasks ? `<div class="reasons" style="margin-top:8px">${tasks}</div>` : "");
+    renderStepper(state);
+  }
   if (order) { $("orderBox").hidden = false; $("orderJson").textContent = JSON.stringify(order, null, 2); }
   if (order?.notification?.text) { $("waBox").hidden = false; $("waText").textContent = order.notification.text; }
 }
 
+const TOOL_LABELS = {
+  verify_identity: "Checked who is speaking", search_products: "Searched the catalogue", check_inventory: "Checked distributor stock",
+  add_or_update_line: "Updated the order", remove_line: "Removed an item", get_order_summary: "Read the order back",
+  confirm_order: "Confirmed the order", record_offer: "Recorded an offer", schedule_callback: "Scheduled a callback",
+  log_complaint: "Logged a complaint", escalate_to_human: "Escalated to a person", set_do_not_call: "Added to do-not-call",
+  log_market_insight: "Noted market insight", set_language: "Switched language", end_call: "Ended the call",
+};
+
 function renderTrace(trace, d) {
   $("trace").innerHTML = trace.map((t) => {
     const ok = t.result && t.result.ok;
-    const detail = ok ? "" : ` → <b>${esc(t.result?.error || "error")}</b> ${esc(t.result?.message || "")}`;
-    return `<div class="tool ${ok ? "ok" : "err"}"><code>${esc(t.tool)}(${esc(JSON.stringify(t.args))})</code>${detail}</div>`;
-  }).join("") || `<span class="muted">No tool calls</span>`;
+    const detail = ok ? "" : `<div class="te">${esc(t.result?.error || "error")}${t.result?.message ? ": " + esc(t.result.message) : ""}</div>`;
+    return `<div class="tool ${ok ? "ok" : "err"}"><span class="ti">${ok ? "✓" : "!"}</span><div>`
+      + `<div class="tn">${esc(TOOL_LABELS[t.tool] || t.tool)}</div><code>${esc(t.tool)}(${esc(JSON.stringify(t.args))})</code>${detail}</div></div>`;
+  }).join("") || `<span class="muted">No actions this turn: the agent only spoke.</span>`;
   const u = d.usage || {};
   showTiming();
-  $("latency").textContent = d.latency_ms ? `Agent turn ${d.latency_ms} ms · tokens in ${u.input_tokens ?? 0} / out ${u.output_tokens ?? 0}${d.error ? " · warning: " + d.error : ""}` : "";
+  $("latency").textContent = d.latency_ms ? `Tokens: ${u.input_tokens ?? 0} in / ${u.output_tokens ?? 0} out${d.error ? " · warning: " + d.error : ""}` : "";
 }
 
 // ---------------------------------------------------------------- speech out
@@ -244,7 +442,29 @@ function loadVoices() {
   return voicesReady;
 }
 
-function pickVoice(locale) {
+// Gender of a browser voice, from its name. Chrome's "Google ..." Indian voices and most others are female;
+// male ones are named (Edge: Madhur, Prabhat, Valluvar ...; Windows: Hemant, Ravi; Apple: Rishi).
+const MALE_VOICE = /\b(male|madhur|prabhat|hemant|ravi|rishi|valluvar|manohar|niranjan|mohan|gagan|midhun|bashkar|sukant|priyom|aarav|arjun|kunal|prabhakar)\b/i;
+const voiceGender = (v) => (v ? (MALE_VOICE.test(v.name) ? "male" : "female") : null);
+
+// The agent's persona (name and Hindi/Marathi verb forms) follows the voice that will speak, so a female
+// voice never says "bol raha hoon". "Auto" uses the best voice for the call language.
+async function choosePersona(language) {
+  const mode = $("personaMode").value;
+  const locale = S.cfg?.locales?.[language] || "hi-IN";
+  if (!("speechSynthesis" in window)) return mode === "male" ? "male" : "female";
+  await loadVoices();
+  if (mode === "auto") return voiceGender(pickVoice(locale, null)) || "female";
+  const v = pickVoice(locale, mode);
+  if (v && voiceGender(v) !== mode && $("voiceOn").checked) {
+    addMsg("system", `This browser has no ${mode} ${language} voice, so the agent will speak as a ${voiceGender(v)}. `
+      + (mode === "male" ? "Microsoft Edge has natural male Indian voices (e.g. Madhur for Hindi)." : ""));
+    return voiceGender(v);
+  }
+  return mode;
+}
+
+function pickVoice(locale, gender = S.gender) {
   const voices = speechSynthesis.getVoices();
   const norm = (l) => (l || "").replace("_", "-").toLowerCase();
   const base = locale.split("-")[0];
@@ -252,8 +472,9 @@ function pickVoice(locale) {
   if (!cands.length) cands = voices.filter((v) => norm(v.lang).split("-")[0] === base);
   if (!cands.length && base === "en") cands = voices.filter((v) => norm(v.lang).startsWith("en"));
   // prefer natural / neural / online voices (Edge "Online (Natural)", Chrome "Google …") over robotic local ones
-  const score = (v) => (/natural|neural|online/i.test(v.name) ? 4 : 0) + (/google|microsoft/i.test(v.name) ? 2 : 0)
-    + (v.localService ? 0 : 1);
+  // the persona's gender first (a mid-call language switch keeps the same voice gender), then quality
+  const score = (v) => (gender && voiceGender(v) === gender ? 8 : 0)
+    + (/natural|neural|online/i.test(v.name) ? 4 : 0) + (/google|microsoft/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
   return cands.sort((a, b) => score(b) - score(a))[0] || null;
 }
 
@@ -268,7 +489,7 @@ async function speak(text) {
     S.warnedVoice = S.warnedVoice || {};
     if (!S.warnedVoice[S.locale]) {
       S.warnedVoice[S.locale] = true;
-      addMsg("system", voice ? `Voice: ${voice.name} (${voice.lang})`
+      addMsg("system", voice ? `Voice: ${voice.name} (${voice.lang}, ${voiceGender(voice)}) · agent speaks as ${S.agentName || "the agent"}`
         : `No ${S.locale} voice in this browser - replies shown as text only. Microsoft Edge has natural Indian voices.`);
     }
     S.speaking = true; setStatus("Speaking…", "speaking");
@@ -305,12 +526,15 @@ function speakFiller() {
 function showTiming() {
   const t = S.timing;
   if (!t) return;
-  const parts = [];
-  if (t.stt != null) parts.push(`heard in ${t.stt} ms`);
-  parts.push(`agent ${t.agent} ms`, `network+server ${t.roundTrip} ms`);
-  if (t.voiceStart != null) parts.push(`voice started ${t.voiceStart} ms after reply`);
+  const ms = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${v} ms`);
+  const tile = (label, v, title) => `<div class="metric" title="${title}"><b>${v == null ? "–" : ms(v)}</b><span>${label}</span></div>`;
   const total = (t.stt || 0) + t.roundTrip + (t.voiceStart || 0);
-  $("timing").textContent = `Turn timing: ${parts.join(" · ")} · end of speech → agent voice ≈ ${total} ms`;
+  const grade = total < 2000 ? "good" : total < 3500 ? "mid" : "slow";
+  $("timing").innerHTML = tile("speech recognised", t.stt, "Time to turn the retailer's speech into text")
+    + tile("agent thinking", t.agent, "Time the AI agent took on the server")
+    + tile("round trip", t.roundTrip, "Network plus server time, measured in the browser")
+    + tile("voice start", t.voiceStart, "Time from reply received to the agent starting to speak")
+    + `<div class="metric total ${grade}" title="End of the retailer's speech to the agent's voice"><span>Retailer stops → agent speaks</span><b>≈ ${ms(total)}</b></div>`;
 }
 
 function stopSpeaking() { S.speaking = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
@@ -380,7 +604,7 @@ function listenBrowser(bargeInMode) {
     if (r._error === "no-speech" && !gotSpeech && $("handsFree").checked && !S.busy) {
       return sendTurn("", null, true);                      // a real silence (CS22)
     }
-    setStatus("Your turn - speak (🎤) or type");
+    setStatus("Your turn: speak (mic) or type the retailer's reply");
   };
   S.recog = r;
   try { r.start(); } catch (e) { S.listening = false; }
@@ -448,8 +672,15 @@ function stopAll() { stopSpeaking(); stopListening(true); }
 
 // ---------------------------------------------------------------- events
 $("retailerFilter").addEventListener("input", renderRetailers);
-$("retailerSelect").addEventListener("change", showRetailerInfo);
-$("retailerSelect").addEventListener("dblclick", () => !S.callId || S.ended ? startCall() : null);
+$("retailerList").addEventListener("click", (e) => { const c = e.target.closest(".rcard"); if (c) selectRetailer(c.dataset.id); });
+$("retailerList").addEventListener("dblclick", (e) => { const c = e.target.closest(".rcard"); if (c && (!S.callId || S.ended)) { selectRetailer(c.dataset.id); startCall(); } });
+$("queueChips").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  S.filter = c.dataset.f;
+  document.querySelectorAll("#queueChips .chip").forEach((x) => x.classList.toggle("active", x === c));
+  renderRetailers();
+});
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.tab)));
 $("startBtn").addEventListener("click", startCall);
 $("endBtn").addEventListener("click", hangUp);
 $("sendBtn").addEventListener("click", () => { const t = $("textInput").value.trim(); if (t) { $("textInput").value = ""; stopAll(); sendTurn(t); } });

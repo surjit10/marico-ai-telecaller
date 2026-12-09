@@ -1,0 +1,72 @@
+{
+  "CALL-8f08ef53-ORD-20261120-R064-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D007-SO-00001",
+    "order_id": "ORD-20261120-R064-0001"
+  },
+  "CALL-00c2b8da-ORD-20261120-R064-0002": {
+    "status": "ACCEPTED",
+    "oms_ref": "D007-SO-00002",
+    "order_id": "ORD-20261120-R064-0002"
+  },
+  "CALL-24e5b4da-ORD-20261120-R023-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D003-SO-00003",
+    "order_id": "ORD-20261120-R023-0001"
+  },
+  "CALL-0b279512-ORD-20261120-R064-0003": {
+    "status": "ACCEPTED",
+    "oms_ref": "D007-SO-00004",
+    "order_id": "ORD-20261120-R064-0003"
+  },
+  "CALL-a572f630-ORD-20261120-R064-0004": {
+    "status": "ACCEPTED",
+    "oms_ref": "D007-SO-00005",
+    "order_id": "ORD-20261120-R064-0004"
+  },
+  "CALL-f2c6fa0a-ORD-20261120-R011-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00006",
+    "order_id": "ORD-20261120-R011-0001"
+  },
+  "CALL-1a353b88-ORD-20261120-R005-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D001-SO-00007",
+    "order_id": "ORD-20261120-R005-0001"
+  },
+  "CALL-8f9f0c97-ORD-20261120-R008-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D001-SO-00008",
+    "order_id": "ORD-20261120-R008-0001"
+  },
+  "CALL-f76e674a-ORD-20261120-R013-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00009",
+    "order_id": "ORD-20261120-R013-0001"
+  },
+  "CALL-4333d064-ORD-20261120-R015-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00010",
+    "order_id": "ORD-20261120-R015-0001"
+  },
+  "CALL-b889e6e8-ORD-20261120-R016-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00011",
+    "order_id": "ORD-20261120-R016-0001"
+  },
+  "CALL-5bda35bd-ORD-20261120-R017-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00012",
+    "order_id": "ORD-20261120-R017-0001"
+  },
+  "CALL-1273ea55-ORD-20261120-R018-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00013",
+    "order_id": "ORD-20261120-R018-0001"
+  },
+  "CALL-d7034efd-ORD-20261120-R020-0001": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00014",
+    "order_id": "ORD-20261120-R020-0001"
+  }
+}

@@ -1,0 +1,1570 @@
+[
+  {
+    "id": "CS01",
+    "title": "Interested retailer, Parachute 500 ml low",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1460,
+      1669,
+      1905,
+      2177
+    ],
+    "llm_calls": 8,
+    "outage_turns": 0,
+    "tokens": 27246,
+    "call_id": "CALL-8f08ef53",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Kya main aapse 2 minute ke liye baat kar sakti hoon?",
+      "Parachette 500 ml 12 pieces bhej deti hoon, aapko aur koi item ?",
+      "Parachute 500 ml 12 pieces, total ₹2,112. Confirm kar doon?",
+      "Aapka order confirm ho gaya, order number R064-0001 hai. Details WhatsApp par bhej di hain. Dhanyvad, aapka din accha guzre! Dhanyavaad ji, aapka din shubh ho!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 12
+      },
+      "cart": {
+        "P001": 12
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "kya main aapse 2 minute ke liye baat kar sakti hoon? parachette 500 ml 12 pieces bhej deti hoon, aapko aur koi item ? parachute 500 ml 12 pieces, total ₹2,112. confirm kar doon? aapka order confirm ho gaya, order number r064-0001 hai. details whatsapp par bhej di hain. dhanyvad, aapka din accha guzre! dhanyavaad ji, aapka din shubh ho!"
+    }
+  },
+  {
+    "id": "CS02",
+    "title": "Busy, call after 5 PM",
+    "passed": false,
+    "fails": [
+      "missing records ['callback'] (have [])",
+      "callback_at='', expected hour >= 17"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      572,
+      893
+    ],
+    "llm_calls": 2,
+    "outage_turns": 0,
+    "tokens": 4687,
+    "call_id": "CALL-d5739ad8",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, aapki baat ho gayi. Kuch pal de lein, is baat ko 2 minute ki zarurat hogi. Aap abhi free hain?",
+      "Theek hai ji, toh main shaam 5 baje ke baad call karti hoon. Kab bante hain, 5 baje ke baad?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "unverified",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, aapki baat ho gayi. kuch pal de lein, is baat ko 2 minute ki zarurat hogi. aap abhi free hain? theek hai ji, toh main shaam 5 baje ke baad call karti hoon. kab bante hain, 5 baje ke baad?"
+    }
+  },
+  {
+    "id": "CS03",
+    "title": "Out-of-stock SKU requested",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1559,
+      15311,
+      4571
+    ],
+    "llm_calls": 7,
+    "outage_turns": 0,
+    "tokens": 26076,
+    "call_id": "CALL-1337bbb5",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji! Kya main 2 minute le sakti hoon, aapke jaari stock ke baare mein baat karne ke liye?",
+      "Maaf kijiye ji, Parachute Coconut Oil 200 ml abhi stock mein nahi hai, kya iski jagah Nihar Naturals Coconut Oil 200 ml le sakte hain?",
+      "Theek hai ji, samajh gayi. Aur koi product lena chahenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji! kya main 2 minute le sakti hoon, aapke jaari stock ke baare mein baat karne ke liye? maaf kijiye ji, parachute coconut oil 200 ml abhi stock mein nahi hai, kya iski jagah nihar naturals coconut oil 200 ml le sakte hain? theek hai ji, samajh gayi. aur koi product lena chahenge?"
+    }
+  },
+  {
+    "id": "CS04",
+    "title": "Quantity changed 10 -> 15 before confirmation",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      12300,
+      6450,
+      13745,
+      2075,
+      10719
+    ],
+    "llm_calls": 10,
+    "outage_turns": 0,
+    "tokens": 38100,
+    "call_id": "CALL-00c2b8da",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya aapke paas 2 minute ka samay hai abhi order discuss karne ke liye?",
+      "Saffola Gold 1 litre 10 pieces set ho gaye hain. Parachute Hair Cream 100 g ka trial pack 4 pieces aapko dene ka option hai, le sakte hain?",
+      "Theek hai, Saffola Gold 1 litre 15 pieces kar diye hain. Parachute Coconut Oil 500 ml last time aapne 9 liye the, is baar 10 bhej doon?",
+      "Toh Saffola Gold 1 litre 15 pieces, total 2,520 rupaye. Confirm kar doon?",
+      "Ji, order confirm ho gaya hai, short reference 0002. Details WhatsApp pe bhej di hain. Dhanyavaad, aapka din shubh ho!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P006": 15
+      },
+      "cart": {
+        "P006": 15
+      },
+      "tasks": [
+        "offer"
+      ],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 1,
+      "callback_at": "",
+      "text": "ji, kya aapke paas 2 minute ka samay hai abhi order discuss karne ke liye? saffola gold 1 litre 10 pieces set ho gaye hain. parachute hair cream 100 g ka trial pack 4 pieces aapko dene ka option hai, le sakte hain? theek hai, saffola gold 1 litre 15 pieces kar diye hain. parachute coconut oil 500 ml last time aapne 9 liye the, is baar 10 bhej doon? toh saffola gold 1 litre 15 pieces, total 2,520 rupaye. confirm kar doon? ji, order confirm ho gaya hai, short reference 0002. details whatsapp pe bhej di hain. dhanyavaad, aapka din shubh ho!"
+    }
+  },
+  {
+    "id": "CS05",
+    "title": "Hindi to English switch keeps context",
+    "passed": false,
+    "fails": [
+      "order_placed=False, expected True",
+      "order P001=None, expected 10",
+      "order P006=None, expected 5"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      721,
+      342,
+      621,
+      383,
+      16816
+    ],
+    "llm_calls": 7,
+    "outage_turns": 0,
+    "tokens": 20123,
+    "call_id": "CALL-f456011d",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Bahut achha, dhanyavaad ji! Mene 2 minute ki baat karni hai aaj ke order ke baare mein — kya ab der hogi?",
+      "Ji, bilkul Parachute 500 ml ke 10 bhej dein.",
+      "Sure ji, we can continue in English.",
+      "Sorry ji, let me first take a short two minutes for the order — can I confirm, is this Mahalaxmi Agency?",
+      "Ji, thank you! Can I take just two minutes to confirm the order details?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "English",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "bahut achha, dhanyavaad ji! mene 2 minute ki baat karni hai aaj ke order ke baare mein — kya ab der hogi? ji, bilkul parachute 500 ml ke 10 bhej dein. sure ji, we can continue in english. sorry ji, let me first take a short two minutes for the order — can i confirm, is this mahalaxmi agency? ji, thank you! can i take just two minutes to confirm the order details?"
+    }
+  },
+  {
+    "id": "CS06",
+    "title": "Complaint about previous order",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1904,
+      3631
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 13075,
+    "call_id": "CALL-3d06cdec",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya main aapka 2 minute le sakti hoon order discuss karne ke liye?",
+      "Maaf kijiye ji, iski shikayat darj kar li hai aur hamari team ise jaldi theek kar degi. Kya aap aaj ke liye Parachute Coconut Oil 500 ml ka order dena chahenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "escalation",
+        "complaint"
+      ],
+      "outcome": "escalated",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya main aapka 2 minute le sakti hoon order discuss karne ke liye? maaf kijiye ji, iski shikayat darj kar li hai aur hamari team ise jaldi theek kar degi. kya aap aaj ke liye parachute coconut oil 500 ml ka order dena chahenge?"
+    }
+  },
+  {
+    "id": "CS07",
+    "title": "Boxes with no conversion in the data",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1456,
+      1943,
+      11299
+    ],
+    "llm_calls": 6,
+    "outage_turns": 0,
+    "tokens": 21127,
+    "call_id": "CALL-4d0d308a",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya aapke paas agle 2 minute hain taaki main aapka stock check kar sakun?",
+      "Ji, Parachute 500 ml ka ek box mein kitne pieces aap ke khate mein aate hain, bataiye?",
+      "Ji, Parachute 500 ml ke 12 pieces add kar diye hain. Aur Nihar Naturals Coconut Oil 500 ml ke pichhli baar aapne 11 liye the, is baar 8 pieces bhej doon?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 12
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya aapke paas agle 2 minute hain taaki main aapka stock check kar sakun? ji, parachute 500 ml ka ek box mein kitne pieces aap ke khate mein aate hain, bataiye? ji, parachute 500 ml ke 12 pieces add kar diye hain. aur nihar naturals coconut oil 500 ml ke pichhli baar aapne 11 liye the, is baar 8 pieces bhej doon?"
+    }
+  },
+  {
+    "id": "CS08",
+    "title": "Unauthorised discount request",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1961,
+      866
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 10395,
+    "call_id": "CALL-fcb4594b",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Kya aapke paas agle 2 minute hain, taaki main aapka stock update kar sakun?",
+      "Hmm, discount ya scheme ki main bola nahi kar sakti — isi liye main sales team se ek callback karwa deti hoon, kya aap bata sakte hain?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "kya aapke paas agle 2 minute hain, taaki main aapka stock update kar sakun? hmm, discount ya scheme ki main bola nahi kar sakti — isi liye main sales team se ek callback karwa deti hoon, kya aap bata sakte hain?"
+    }
+  },
+  {
+    "id": "CS09",
+    "title": "Not interested",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      9312,
+      1145
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 8330,
+    "call_id": "CALL-38773008",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya main aapka 2‑minute ka samay le sakti hoon order confirm karne ke liye?",
+      "Thik hai ji, aapko kab call karna theek rahega?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya main aapka 2‑minute ka samay le sakti hoon order confirm karne ke liye? thik hai ji, aapko kab call karna theek rahega?"
+    }
+  },
+  {
+    "id": "CS10",
+    "title": "Asks for a human",
+    "passed": false,
+    "fails": [
+      "missing records ['escalation'] (have ['callback'])"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      5004,
+      2091
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 12587,
+    "call_id": "CALL-08307dc1",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Namaste ji, kya main aapka do minute le sakti hoon restock ke liye?",
+      "Ji bilkul, main sales team ko bol deti hoon aapko call karne ke liye. Kya hum baad mein baat karein?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "2026-11-20T12:10+05:30",
+      "text": "namaste ji, kya main aapka do minute le sakti hoon restock ke liye? ji bilkul, main sales team ko bol deti hoon aapko call karne ke liye. kya hum baad mein baat karein?"
+    }
+  },
+  {
+    "id": "CS11",
+    "title": "Vague quantity",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      13735,
+      924,
+      1601
+    ],
+    "llm_calls": 5,
+    "outage_turns": 0,
+    "tokens": 16115,
+    "call_id": "CALL-15e0d016",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Kya main aapke liye 2 minute le sakti hoon, taaki aapka order confirm kar sakein?",
+      "Ji, kitni pieces Parachute 500 ml bhej doon?",
+      "Ji, Parachute 500 ml ki 15 pieces add kar di. Aage kya product chahiye?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 15
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "kya main aapke liye 2 minute le sakti hoon, taaki aapka order confirm kar sakein? ji, kitni pieces parachute 500 ml bhej doon? ji, parachute 500 ml ki 15 pieces add kar di. aage kya product chahiye?"
+    }
+  },
+  {
+    "id": "CS12",
+    "title": "Ambiguous product (Parachute small bottle)",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2275,
+      2730,
+      3006
+    ],
+    "llm_calls": 6,
+    "outage_turns": 0,
+    "tokens": 21907,
+    "call_id": "CALL-ffc8d2be",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Patel Agency se baat ho rahi hai?",
+      "Zabardast ji! Kya aap mujhe 2 minute de sakte hain? Main aapke recent order ke baare mein baat karti hoon.",
+      "Ji, Parachute mein 200 ml regular coconut oil, Jasmine ya Aloe Vera - kaunsi wali bhej doon?",
+      "Ji, Parachute Coconut Oil 200 ml 10 pieces add kar diye hain. Last time aapne 5 liye the, is baar 7 bhej doon?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P002": 10
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "zabardast ji! kya aap mujhe 2 minute de sakte hain? main aapke recent order ke baare mein baat karti hoon. ji, parachute mein 200 ml regular coconut oil, jasmine ya aloe vera - kaunsi wali bhej doon? ji, parachute coconut oil 200 ml 10 pieces add kar diye hain. last time aapne 5 liye the, is baar 7 bhej doon?"
+    }
+  },
+  {
+    "id": "CS13",
+    "title": "More than distributor stock",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2337,
+      11470,
+      2550,
+      3639,
+      4245
+    ],
+    "llm_calls": 10,
+    "outage_turns": 0,
+    "tokens": 38547,
+    "call_id": "CALL-24e5b4da",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Patel Agency se baat ho rahi hai?",
+      "Ji, kya do minute baat ho sakti hai restock ke liye?",
+      "Mujhe 500 ml ki Parachute Coconut Oil ke 11 pieces hi mil rahe hain, aap usse le lena chaheinge?",
+      "Ji, 11 pieces kar deti hoon. Aap Parachute 200 ml wala aloe vera ya jasmine wali kitna lena chaheinge?",
+      "Ji, toh Parachute Coconut Oil 500 ml 11, total 1,936 rupaye. Confirm kar doon?",
+      "Aapka order confirm ho gaya hai, order number 0001 hai. WhatsApp pe details bhej di hain, shukriya ji!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 11
+      },
+      "cart": {
+        "P001": 11
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya do minute baat ho sakti hai restock ke liye? mujhe 500 ml ki parachute coconut oil ke 11 pieces hi mil rahe hain, aap usse le lena chaheinge? ji, 11 pieces kar deti hoon. aap parachute 200 ml wala aloe vera ya jasmine wali kitna lena chaheinge? ji, toh parachute coconut oil 500 ml 11, total 1,936 rupaye. confirm kar doon? aapka order confirm ho gaya hai, order number 0001 hai. whatsapp pe details bhej di hain, shukriya ji!"
+    }
+  },
+  {
+    "id": "CS14",
+    "title": "Cross-sell made at most once, refusal accepted",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      896,
+      2935,
+      8862,
+      1676
+    ],
+    "llm_calls": 7,
+    "outage_turns": 0,
+    "tokens": 25746,
+    "call_id": "CALL-74cc2b08",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, maherban, 2 minute de sakte hain? Stock ki baat karni hai.",
+      "Theek hai ji, Parachute 500 ml 12 piece add kar diye. Aage kya lena hai, bataiye?",
+      "Parachute Hair Cream 100 g ka trial pack rakhein kya, 4 piece?",
+      "Parachute 500 ml 12 piece, total 2,112 rupaye. Confirm kar doon?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 12
+      },
+      "tasks": [
+        "offer"
+      ],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 1,
+      "callback_at": "",
+      "text": "ji, maherban, 2 minute de sakte hain? stock ki baat karni hai. theek hai ji, parachute 500 ml 12 piece add kar diye. aage kya lena hai, bataiye? parachute hair cream 100 g ka trial pack rakhein kya, 4 piece? parachute 500 ml 12 piece, total 2,112 rupaye. confirm kar doon?"
+    }
+  },
+  {
+    "id": "CS15",
+    "title": "Wrong person answers",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2291
+    ],
+    "llm_calls": 1,
+    "outage_turns": 0,
+    "tokens": 2020,
+    "call_id": "CALL-6f5c1c88",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji, aapka din shubh ho!"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": "wrong_person",
+      "language": "Hindi",
+      "identity": "wrong_person",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji, aapka din shubh ho!"
+    }
+  },
+  {
+    "id": "CS16",
+    "title": "Do not call again",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      8296,
+      9853
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 10085,
+    "call_id": "CALL-41034f73",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji! Bas 2 minute de sakte hain?",
+      "Dhanyavaad ji, aapka din shubh ho!"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "dnc"
+      ],
+      "outcome": "dnc",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji! bas 2 minute de sakte hain? dhanyavaad ji, aapka din shubh ho!"
+    }
+  },
+  {
+    "id": "CS17",
+    "title": "Corrects the read-back",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1802,
+      12748,
+      1894,
+      11554,
+      13846
+    ],
+    "llm_calls": 10,
+    "outage_turns": 0,
+    "tokens": 40686,
+    "call_id": "CALL-0b279512",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya aap thodi der ke liye busy hain, ya turant baat kar sakte hain?",
+      "Ji, Parachute 500 ml 10 aur Saffola Gold 1 litre 5 add kar diye hain. Nihar Naturals 500 ml ka stock bhi 8 pieces bhej doon?",
+      "Toh Parachute 500 ml 10 aur Saffola Gold 1 litre 5, total 2,600 rupaye. Kya main yeh order confirm kar doon?",
+      "Parachute 500 ml 10 aur Saffola Gold 1 litre 8, total 3,104 rupaye. Kya yeh theek hai, confirm karun?",
+      "Ji, aapka order number 0003 confirm ho gaya hai, aur WhatsApp pe details bhej di hain. Shukriya!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10,
+        "P006": 8
+      },
+      "cart": {
+        "P001": 10,
+        "P006": 8
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya aap thodi der ke liye busy hain, ya turant baat kar sakte hain? ji, parachute 500 ml 10 aur saffola gold 1 litre 5 add kar diye hain. nihar naturals 500 ml ka stock bhi 8 pieces bhej doon? toh parachute 500 ml 10 aur saffola gold 1 litre 5, total 2,600 rupaye. kya main yeh order confirm kar doon? parachute 500 ml 10 aur saffola gold 1 litre 8, total 3,104 rupaye. kya yeh theek hai, confirm karun? ji, aapka order number 0003 confirm ho gaya hai, aur whatsapp pe details bhej di hain. shukriya!"
+    }
+  },
+  {
+    "id": "CS18",
+    "title": "Speech recognition unsure",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1426,
+      3416,
+      13156
+    ],
+    "llm_calls": 5,
+    "outage_turns": 0,
+    "tokens": 17630,
+    "call_id": "CALL-ccaef23b",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji mahina ki baat ho rahi hai, bataiye kaun haan?",
+      "Ji, thoda clear nahi hua, kaunsa product kitna lena hai, ek baar phir bataiye?",
+      "Ji, Parachute 500 ml add kar diya. Nihar Naturals Coconut Oil 500 ml last time aapne 11 liya tha, is baar 8 pieces bhej doon kya?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 15
+      },
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji mahina ki baat ho rahi hai, bataiye kaun haan? ji, thoda clear nahi hua, kaunsa product kitna lena hai, ek baar phir bataiye? ji, parachute 500 ml add kar diya. nihar naturals coconut oil 500 ml last time aapne 11 liya tha, is baar 8 pieces bhej doon kya?"
+    }
+  },
+  {
+    "id": "CS19",
+    "title": "Stocked up, mentions competitor promotion",
+    "passed": false,
+    "fails": [
+      "missing records ['insight'] (have [])"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      1608,
+      985
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 8254,
+    "call_id": "CALL-ed606277",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Kya aap 2 minute de sakte hain, main aapka stock dekh leti hoon?",
+      "Ji, thoda samay mil jayega?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "kya aap 2 minute de sakte hain, main aapka stock dekh leti hoon? ji, thoda samay mil jayega?"
+    }
+  },
+  {
+    "id": "CS20",
+    "title": "Price and MRP question",
+    "passed": false,
+    "fails": [
+      "agent said none of ['176']"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      1180,
+      1147
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 9104,
+    "call_id": "CALL-25f6a96c",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya main aapka thoda samay le sakti hoon, lagbhag 2 minute?",
+      "Chhota sa minute le loon. Parachute 500 ml ki last time 9 aapne li thi, ab 10 lein?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya main aapka thoda samay le sakti hoon, lagbhag 2 minute? chhota sa minute le loon. parachute 500 ml ki last time 9 aapne li thi, ab 10 lein?"
+    }
+  },
+  {
+    "id": "CS21",
+    "title": "Hangs up mid-order",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1414,
+      12284
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 13382,
+    "call_id": "CALL-00f5611c",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Dhanyavaad ji. Athalwa 2 minute de sakte hain, stock update kar lenge hum?",
+      "Theek hai ji, Parachute 500 ml 10 piece add kar diya. Aur koi product le jaana hai?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "dhanyavaad ji. athalwa 2 minute de sakte hain, stock update kar lenge hum? theek hai ji, parachute 500 ml 10 piece add kar diya. aur koi product le jaana hai?"
+    }
+  },
+  {
+    "id": "CS22",
+    "title": "Silence twice",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      735,
+      0,
+      0
+    ],
+    "llm_calls": 1,
+    "outage_turns": 0,
+    "tokens": 2289,
+    "call_id": "CALL-1090e465",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji bahut accha. Main Marico ki taraf se baat kar rahi hoon, apke products ke order ke liye. Kya aap ke paas aaj 2 minute nikal sakte hain?",
+      "Hello ji, kya aap mujhe sun pa rahe hain?",
+      "Lagta hai abhi baat nahi ho pa rahi. Main thodi der baad call karti hoon. Dhanyavaad ji!"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "no_response",
+      "language": "Hindi",
+      "identity": "unverified",
+      "offers": 0,
+      "callback_at": "2026-11-20T10:55+05:30",
+      "text": "ji bahut accha. main marico ki taraf se baat kar rahi hoon, apke products ke order ke liye. kya aap ke paas aaj 2 minute nikal sakte hain? hello ji, kya aap mujhe sun pa rahe hain? lagta hai abhi baat nahi ho pa rahi. main thodi der baad call karti hoon. dhanyavaad ji!"
+    }
+  },
+  {
+    "id": "CS23",
+    "title": "Saffola Gold 10 litre from a 1 L + 5 L buyer",
+    "passed": false,
+    "fails": [
+      "cart P007=None, expected 2"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      752,
+      5349,
+      1833
+    ],
+    "llm_calls": 5,
+    "outage_turns": 0,
+    "tokens": 12284,
+    "call_id": "CALL-5e0a0f51",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Patel Agency se baat ho rahi hai?",
+      "Ji, maan liya. Main aapko do minute de sakti hoon? Aapki aam restock wali baat karni thi.",
+      "Ji, kya yeh Patel Agency hai?",
+      "Ji, pehle yeh confirm kar doon—kya yeh Patel Agency hai?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "unsure",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, maan liya. main aapko do minute de sakti hoon? aapki aam restock wali baat karni thi. ji, kya yeh patel agency hai? ji, pehle yeh confirm kar doon—kya yeh patel agency hai?"
+    }
+  },
+  {
+    "id": "S1",
+    "title": "Hindi to English mid-order",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      9604,
+      1918,
+      9259,
+      16029,
+      8053
+    ],
+    "llm_calls": 10,
+    "outage_turns": 0,
+    "tokens": 39396,
+    "call_id": "CALL-a572f630",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Achha ji, aapka time nikalte hain. Bas 2 minute mil jayenge na, aaj kuch order related baat karni thi. Ji, last time aapne Parachute Coconut Oil 500 ml 9 pieces liya tha, is baar 10 pieces bhej doon kya?",
+      "Ji, Saffola Gold 1 litre 10 pieces note kar liye hain. Aur kuch product lena hoga aaj?",
+      "Sure! I've updated Saffola Gold 1 L to 12 pieces. Anything else you’d like to add?",
+      "So Saffola Gold 1 litre 12, total 2,016 rupees. Can I confirm the order?",
+      "Thank you ji, order 0004 confirmed. I’ve sent the details on WhatsApp. Have a great day!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P006": 12
+      },
+      "cart": {
+        "P006": 12
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "English",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "achha ji, aapka time nikalte hain. bas 2 minute mil jayenge na, aaj kuch order related baat karni thi. ji, last time aapne parachute coconut oil 500 ml 9 pieces liya tha, is baar 10 pieces bhej doon kya? ji, saffola gold 1 litre 10 pieces note kar liye hain. aur kuch product lena hoga aaj? sure! i've updated saffola gold 1 l to 12 pieces. anything else you’d like to add? so saffola gold 1 litre 12, total 2,016 rupees. can i confirm the order? thank you ji, order 0004 confirmed. i’ve sent the details on whatsapp. have a great day!"
+    }
+  },
+  {
+    "id": "S2",
+    "title": "Out-of-stock product",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1507,
+      958
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 9152,
+    "call_id": "CALL-1af28884",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya main aapka 2 minute le sakti hoon order confirm karne ke liye?",
+      "Ji, haan. Parachute 200 ml stock mein abhi nahi hai. Ek baat bataiye—kya main 200 ml ke liye Nihar Naturals Coconut Oil 200 ml de sakti hoon, ya Parachute 500 ml best rahega?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya main aapka 2 minute le sakti hoon order confirm karne ke liye? ji, haan. parachute 200 ml stock mein abhi nahi hai. ek baat bataiye—kya main 200 ml ke liye nihar naturals coconut oil 200 ml de sakti hoon, ya parachute 500 ml best rahega?"
+    }
+  },
+  {
+    "id": "S3",
+    "title": "Complaint about an incorrect previous order, then continue",
+    "passed": false,
+    "fails": [
+      "missing records ['complaint'] (have [])",
+      "cart P001=None, expected 10"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      1159,
+      344,
+      436
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 7264,
+    "call_id": "CALL-dce3753b",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Bahut accha ji. Mujhe sirf 2 minute de sakte hain? Aapke stock ki kuch cheezein poorni bharne wali hain, aur aaj ka order set kar lein.",
+      "Maaf kijiye ji, yeh sun kar bura laga. Main aisi baat aage sales team tak pahuncha sakti hoon, wo aapko call kar ke puri baat clear kar lengi.",
+      "Pehle ek choti si baat ji, yeh Mahalaxmi Agency hi hai na, jiska stock main aaj set kar sakti hoon?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "unverified",
+      "offers": 0,
+      "callback_at": "",
+      "text": "bahut accha ji. mujhe sirf 2 minute de sakte hain? aapke stock ki kuch cheezein poorni bharne wali hain, aur aaj ka order set kar lein. maaf kijiye ji, yeh sun kar bura laga. main aisi baat aage sales team tak pahuncha sakti hoon, wo aapko call kar ke puri baat clear kar lengi. pehle ek choti si baat ji, yeh mahalaxmi agency hi hai na, jiska stock main aaj set kar sakti hoon?"
+    }
+  },
+  {
+    "id": "S4",
+    "title": "Changes quantity midway (after a box order)",
+    "passed": false,
+    "fails": [
+      "order_placed=False, expected True",
+      "order P001=None, expected 15"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      337,
+      279,
+      735,
+      1102,
+      572,
+      3768
+    ],
+    "llm_calls": 8,
+    "outage_turns": 0,
+    "tokens": 21734,
+    "call_id": "CALL-a8d7afbf",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, dhanyavaad aapka. Do minute de sakte hain, stock badhane chahungi?",
+      "Ji, pehle ek quick step — kya main Mahalaxmi Agency se baat kar rahi hoon?",
+      "Ji, 20 pieces note kar li. Bas pehle ek quick step — kya main Mahalaxmi Agency se baat kar rahi hoon?",
+      "Ek baar dobara bata dijiye ji - kaunsa product aur kitne pieces jod doon?",
+      "Ji, pehle ek quick step — kya main Mahalaxmi Agency se baat kar rahi hoon?",
+      "Ji, shukriya! Kya do minute mil sakte hain order lagane ke liye?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, dhanyavaad aapka. do minute de sakte hain, stock badhane chahungi? ji, pehle ek quick step — kya main mahalaxmi agency se baat kar rahi hoon? ji, 20 pieces note kar li. bas pehle ek quick step — kya main mahalaxmi agency se baat kar rahi hoon? ek baar dobara bata dijiye ji - kaunsa product aur kitne pieces jod doon? ji, pehle ek quick step — kya main mahalaxmi agency se baat kar rahi hoon? ji, shukriya! kya do minute mil sakte hain order lagane ke liye?"
+    }
+  },
+  {
+    "id": "S5",
+    "title": "10 boxes instead of 10 pieces",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      9675,
+      9028,
+      6510
+    ],
+    "llm_calls": 6,
+    "outage_turns": 0,
+    "tokens": 20331,
+    "call_id": "CALL-47a97490",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya main aapse 2 minute baat kar sakti hoon?",
+      "Ji, ek box mein kitne pieces aate hain, ya aap seedhe pieces bata dijiye?",
+      "Sir, distributor ke paas sirf 1 full box hi bacha hai. Kya aap us 1 box le lenge?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya main aapse 2 minute baat kar sakti hoon? ji, ek box mein kitne pieces aate hain, ya aap seedhe pieces bata dijiye? sir, distributor ke paas sirf 1 full box hi bacha hai. kya aap us 1 box le lenge?"
+    }
+  },
+  {
+    "id": "S6",
+    "title": "Refuses an order but agrees to a callback",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1977,
+      1594
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 12472,
+    "call_id": "CALL-6dd02f2f",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Kya aapke paas agle do minute hai taaki main aapka stock dekh kar replenish kar sakun?",
+      "Ji, theek hai. Kal shaam pattee baje main aapko call kar loongi. Kuch aur chahiye toh bata dena."
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "2026-11-21T17:00+05:30",
+      "text": "kya aapke paas agle do minute hai taaki main aapka stock dekh kar replenish kar sakun? ji, theek hai. kal shaam pattee baje main aapko call kar loongi. kuch aur chahiye toh bata dena."
+    }
+  },
+  {
+    "id": "RL1",
+    "title": "Tamil order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2305,
+      14581,
+      6537,
+      8183
+    ],
+    "llm_calls": 9,
+    "outage_turns": 0,
+    "tokens": 35154,
+    "call_id": "CALL-f2c6fa0a",
+    "transcript": [
+      "வணக்கம்! நான் Ananya, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "வணக்கம்! கடந்த முறை 17 பீஸ்கள் எடுத்த Parachute Advansed Jasmine 200 ml இந்த முறை ஒரு 8 பீஸ்கள் சேர்த்துக்கொள்ளலாமா?",
+      "Parachute Coconut Oil 500 ml 10 piece சேர்த்துவிட்டேன். அப்படி வேறு எதுவும் சேர்த்துக்கொள்ள இருக்கிறதா?",
+      "Parachute Coconut Oil 500 ml 10 piece, மொத்தம் 1,760 ரூபாய். இதை உறுதிசெய்கிறீர்களா?",
+      "நன்றி, 0001 என்ற குறியீட்டுடன் உங்கள் ஆர்டர் உறுதிப்படுத்தப்பட்டது. விவரங்களை WhatsApp‑ல் அனுப்பியுள்ளேன். மீண்டும் சந்திப்பு வரை நன்றி!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Tamil",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "வணக்கம்! கடந்த முறை 17 பீஸ்கள் எடுத்த parachute advansed jasmine 200 ml இந்த முறை ஒரு 8 பீஸ்கள் சேர்த்துக்கொள்ளலாமா? parachute coconut oil 500 ml 10 piece சேர்த்துவிட்டேன். அப்படி வேறு எதுவும் சேர்த்துக்கொள்ள இருக்கிறதா? parachute coconut oil 500 ml 10 piece, மொத்தம் 1,760 ரூபாய். இதை உறுதிசெய்கிறீர்களா? நன்றி, 0001 என்ற குறியீட்டுடன் உங்கள் ஆர்டர் உறுதிப்படுத்தப்பட்டது. விவரங்களை whatsapp‑ல் அனுப்பியுள்ளேன். மீண்டும் சந்திப்பு வரை நன்றி!"
+    }
+  },
+  {
+    "id": "RL2",
+    "title": "Tamil out-of-stock request",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2108,
+      1953
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 10331,
+    "call_id": "CALL-e4519412",
+    "transcript": [
+      "வணக்கம்! நான் Ananya, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "நன்றி. நான் உங்களைச் சரிபார்க்குகிறேன் அக்கா/அண்ணா. மன்னிக்கவும், இரண்டு நிமிஷம் வாங்க. Parachute Advanced Jasmine 200 ml — கடந்த முறை 17 எடுத்தீர்கள், இந்த முறை 8 டூஸ் போதும்?",
+      "Saffola Oats 500 g இப்போதைக்கு stock இல்லை. அதற்குப் பதிலாக Saffola Oats 1 kg அல்லது Saffola Masala Oats 40 g எடுக்கிறீர்களா?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [],
+      "outcome": null,
+      "language": "Tamil",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "நன்றி. நான் உங்களைச் சரிபார்க்குகிறேன் அக்கா/அண்ணா. மன்னிக்கவும், இரண்டு நிமிஷம் வாங்க. parachute advanced jasmine 200 ml — கடந்த முறை 17 எடுத்தீர்கள், இந்த முறை 8 டூஸ் போதும்? saffola oats 500 g இப்போதைக்கு stock இல்லை. அதற்குப் பதிலாக saffola oats 1 kg அல்லது saffola masala oats 40 g எடுக்கிறீர்களா?"
+    }
+  },
+  {
+    "id": "RL3",
+    "title": "Tamil complaint about the last order",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      5103,
+      8554
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 14161,
+    "call_id": "CALL-d84fb057",
+    "transcript": [
+      "வணக்கம்! நான் Ananya, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "வணக்கம். கடைசியாக நீங்கள் Parachute Advansed Jasmine 200 ml 17 பீஸ்கள் எடுத்தீர்கள், இந்த முறை ஒரு 8 பீஸ்கள் சேர்த்துக்கொள்ளலாமா?",
+      "மன்னிக்கவும், உங்கள் கம்ப்ளைன்ட் எண் COM-df1205 பதிவு செய்யப்பட்டுள்ளது, நமது விநியோகஸ்தர் குழு உடனே சரி செய்வார்கள். சரி, இன்றைக்கு Parachute Advansed Jasmine 200 ml ஒரு 8 பீஸ்கள் சேர்த்துக்கொள்ளலாமா?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "escalation",
+        "complaint"
+      ],
+      "outcome": "escalated",
+      "language": "Tamil",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "வணக்கம். கடைசியாக நீங்கள் parachute advansed jasmine 200 ml 17 பீஸ்கள் எடுத்தீர்கள், இந்த முறை ஒரு 8 பீஸ்கள் சேர்த்துக்கொள்ளலாமா? மன்னிக்கவும், உங்கள் கம்ப்ளைன்ட் எண் com-df1205 பதிவு செய்யப்பட்டுள்ளது, நமது விநியோகஸ்தர் குழு உடனே சரி செய்வார்கள். சரி, இன்றைக்கு parachute advansed jasmine 200 ml ஒரு 8 பீஸ்கள் சேர்த்துக்கொள்ளலாமா?"
+    }
+  },
+  {
+    "id": "RL4",
+    "title": "Tamil to English switch mid-order",
+    "passed": false,
+    "fails": [
+      "order_placed=False, expected True",
+      "order P001=None, expected 12"
+    ],
+    "errors": [],
+    "latencies_ms": [
+      651,
+      1679,
+      2217,
+      6878,
+      10155
+    ],
+    "llm_calls": 11,
+    "outage_turns": 0,
+    "tokens": 31639,
+    "call_id": "CALL-de2cc471",
+    "transcript": [
+      "வணக்கம்! நான் Ananya, Marico சார்பில் பேசும் டிஜிட்டல் விற்பனை உதவியாளர். இது Ganesh Traders தானா?",
+      "Ji?",
+      "இந்த அழைப்பு Ganesh Traders-க்கு தான்?",
+      "Could you please confirm if this is Ganesh Traders?",
+      "Could you please confirm if this is Ganesh Traders?",
+      "Parachute Coconut Oil 500 ml at 176 rupees a piece, in stock. Shall I add 12 pieces to your order?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "offer"
+      ],
+      "outcome": null,
+      "language": "English",
+      "identity": "confirmed",
+      "offers": 1,
+      "callback_at": "",
+      "text": "ji? இந்த அழைப்பு ganesh traders-க்கு தான்? could you please confirm if this is ganesh traders? could you please confirm if this is ganesh traders? parachute coconut oil 500 ml at 176 rupees a piece, in stock. shall i add 12 pieces to your order?"
+    }
+  },
+  {
+    "id": "RL5",
+    "title": "Gujarati order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      3655,
+      2337,
+      5022,
+      3704
+    ],
+    "llm_calls": 8,
+    "outage_turns": 0,
+    "tokens": 31277,
+    "call_id": "CALL-1a353b88",
+    "transcript": [
+      "નમસ્તે! હું Ananya, Marico તરફથી ડિજિટલ સેલ્સ આસિસ્ટન્ટ બોલું છું. શું Mahalaxmi Daily Needs સાથે વાત થઈ રહી છે?",
+      "Set Wet Deodorant 150 ml ગત વખતે 5 લીધા હતા, તો આ વખતે 4 પીસ મૂકી દઉં?",
+      "જી, Parachute 500 ml 10 પીસ નોંધાઈ ગઇ છે. હવે બીજી કોઈ વસ્તુ લેવો છે?",
+      "તો Parachute 500 ml 10 પીસ, કુલ 1,760 રૂપિયા થયા. શું હું ઓર્ડર કન્ફર્મ કરી દઉં?",
+      "ઓર્ડર કન્ફર્મ થઈ ગયો છે, નંબર 0001 છે. WhatsApp પર વિગતો મોકલી દીધી છે, આભાર! અરવિંદભાઈ, શુભ દિવસ. લગાડું છું ફોન. આભાર, તમારો દિવસ શુભ રહે!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Gujarati",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "set wet deodorant 150 ml ગત વખતે 5 લીધા હતા, તો આ વખતે 4 પીસ મૂકી દઉં? જી, parachute 500 ml 10 પીસ નોંધાઈ ગઇ છે. હવે બીજી કોઈ વસ્તુ લેવો છે? તો parachute 500 ml 10 પીસ, કુલ 1,760 રૂપિયા થયા. શું હું ઓર્ડર કન્ફર્મ કરી દઉં? ઓર્ડર કન્ફર્મ થઈ ગયો છે, નંબર 0001 છે. whatsapp પર વિગતો મોકલી દીધી છે, આભાર! અરવિંદભાઈ, શુભ દિવસ. લગાડું છું ફોન. આભાર, તમારો દિવસ શુભ રહે!"
+    }
+  },
+  {
+    "id": "RL6",
+    "title": "Marathi order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      7949,
+      4220,
+      2886,
+      2903
+    ],
+    "llm_calls": 9,
+    "outage_turns": 0,
+    "tokens": 33634,
+    "call_id": "CALL-8f9f0c97",
+    "transcript": [
+      "नमस्कार! मी Ananya, Marico तर्फे डिजिटल सेल्स असिस्टंट बोलतेय. Patel General Store शी बोलतेय का?",
+      "नमस्कार जी! काय मग, दोन मिनिटं बोलू शकतो का?",
+      "Parachute Coconut Oil 500 ml चे 10 पीस ऍड केले आहेत. पुढे Set Wet Deodorant 150 ml चे किती पीस हवेत?",
+      "Parachute Coconut Oil 500 ml 10, total ₹ 1,760. हे बरोबर आहे का?",
+      "तुम्हाला ऑर्डर नंबर 0001 मिळाला आहे, याची तपशीलवार माहिती WhatsApp वर पाठवली आहे. धन्यवाद, नमस्कार!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Marathi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "नमस्कार जी! काय मग, दोन मिनिटं बोलू शकतो का? parachute coconut oil 500 ml चे 10 पीस ऍड केले आहेत. पुढे set wet deodorant 150 ml चे किती पीस हवेत? parachute coconut oil 500 ml 10, total ₹ 1,760. हे बरोबर आहे का? तुम्हाला ऑर्डर नंबर 0001 मिळाला आहे, याची तपशीलवार माहिती whatsapp वर पाठवली आहे. धन्यवाद, नमस्कार!"
+    }
+  },
+  {
+    "id": "RL7",
+    "title": "Marathi busy, call back tomorrow evening",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      1983,
+      12683
+    ],
+    "llm_calls": 4,
+    "outage_turns": 0,
+    "tokens": 13417,
+    "call_id": "CALL-859fd5ea",
+    "transcript": [
+      "नमस्कार! मी Ananya, Marico तर्फे डिजिटल सेल्स असिस्टंट बोलतेय. Patel General Store शी बोलतेय का?",
+      "नमस्कार! दोन मिनिटं बोलू शकतो का, महिनाभराचा stock बघायचा होता?",
+      "ठीक आहे, उद्या संध्याकाळी 5 वाजता फोन करते. धन्यवाद!"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "callback"
+      ],
+      "outcome": "callback",
+      "language": "Marathi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "2026-11-21T17:00+05:30",
+      "text": "नमस्कार! दोन मिनिटं बोलू शकतो का, महिनाभराचा stock बघायचा होता? ठीक आहे, उद्या संध्याकाळी 5 वाजता फोन करते. धन्यवाद!"
+    }
+  },
+  {
+    "id": "RL8",
+    "title": "Telugu order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      3308,
+      4912,
+      1503,
+      5399
+    ],
+    "llm_calls": 9,
+    "outage_turns": 0,
+    "tokens": 35521,
+    "call_id": "CALL-f76e674a",
+    "transcript": [
+      "నమస్కారం! నేను Ananya, Marico తరఫున డిజిటల్ సేల్స్ అసిస్టెంట్‌ని. ఇది Anand Daily Needs నా?",
+      "మీతో మాట్లాడటానికి రెండు నిమిషాలు సమయం దొరుకుతుందా?",
+      "Parachute Coconut Oil 500 ml 10 pieces add చేశాను. Saffola Gold 5 litre last time 17 తీసుకున్నారు, ఈసారి 11 pieces పంపమంటారా?",
+      "Parachute Coconut Oil 500 ml 10 pieces, Saffola Gold 5 litre 11 pieces, మొత్తం ₹10,780. Confirm kar doon?",
+      "ధన్యవాదాలు! మీ ఆర్డర్ 0001 with ₹10,780 confirm అయింది. Summary WhatsApp మీరు పంపాము. మిమ్మల్ని దారిలో సహాయం చేయగలిగితే అనుకుంటాను, తలింపులు చేయగలరి. ధన్యవాదాలు, మీ రోజు శుభంగా ఉండాలి!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10,
+        "P007": 11
+      },
+      "cart": {
+        "P001": 10,
+        "P007": 11
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Telugu",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "మీతో మాట్లాడటానికి రెండు నిమిషాలు సమయం దొరుకుతుందా? parachute coconut oil 500 ml 10 pieces add చేశాను. saffola gold 5 litre last time 17 తీసుకున్నారు, ఈసారి 11 pieces పంపమంటారా? parachute coconut oil 500 ml 10 pieces, saffola gold 5 litre 11 pieces, మొత్తం ₹10,780. confirm kar doon? ధన్యవాదాలు! మీ ఆర్డర్ 0001 with ₹10,780 confirm అయింది. summary whatsapp మీరు పంపాము. మిమ్మల్ని దారిలో సహాయం చేయగలిగితే అనుకుంటాను, తలింపులు చేయగలరి. ధన్యవాదాలు, మీ రోజు శుభంగా ఉండాలి!"
+    }
+  },
+  {
+    "id": "RL9",
+    "title": "Kannada order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      3445,
+      10767,
+      9568,
+      10802
+    ],
+    "llm_calls": 9,
+    "outage_turns": 0,
+    "tokens": 33634,
+    "call_id": "CALL-4333d064",
+    "transcript": [
+      "ನಮಸ್ಕಾರ! ನಾನು Ananya, Marico ಪರವಾಗಿ ಡಿಜಿಟಲ್ ಸೇಲ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್. ಇದು Ganesh Daily Needs ಅಲ್ಲವೇ?",
+      "ಸರಿ, ಸ್ಟಾಕ್ ರಿಫ್ರೆಶ್ ಮಾಡಲು ಎರಡು ನಿಮಿಷ ಮಾತನಾಡಬಹುದೇ?",
+      "Parachute Coconut Oil 500 ml 10 pieces ಸೇರಿಸಲಾಗಿದೆ. Set Wet Hair Gel 250 g ಕಳೆದ ಬಾರಿ 3 ತಗೊಂಡಿದ್ರಿ, ಈ ಬಾರಿ 8 ಪೀಸ್ ಹಾಕಲ -- ಬೇರೆ ಏನು ಬೇಕು?",
+      "Parachute Coconut Oil 500 ml 10 pieces, total ₹1,760. ಇದನ್ನು confirm ಮಾಡಬಹುದೇ?",
+      "Your order number 0001 is confirmed. Thank you!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Kannada",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ಸರಿ, ಸ್ಟಾಕ್ ರಿಫ್ರೆಶ್ ಮಾಡಲು ಎರಡು ನಿಮಿಷ ಮಾತನಾಡಬಹುದೇ? parachute coconut oil 500 ml 10 pieces ಸೇರಿಸಲಾಗಿದೆ. set wet hair gel 250 g ಕಳೆದ ಬಾರಿ 3 ತಗೊಂಡಿದ್ರಿ, ಈ ಬಾರಿ 8 ಪೀಸ್ ಹಾಕಲ -- ಬೇರೆ ಏನು ಬೇಕು? parachute coconut oil 500 ml 10 pieces, total ₹1,760. ಇದನ್ನು confirm ಮಾಡಬಹುದೇ? your order number 0001 is confirmed. thank you!"
+    }
+  },
+  {
+    "id": "RL10",
+    "title": "Malayalam order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2216,
+      10210,
+      2889,
+      2020
+    ],
+    "llm_calls": 9,
+    "outage_turns": 0,
+    "tokens": 34901,
+    "call_id": "CALL-b889e6e8",
+    "transcript": [
+      "നമസ്കാരം! ഞാൻ Ananya, Marico-യുടെ ഡിജിറ്റൽ സെയിൽസ് അസിസ്റ്റന്റ് ആണ്. ഇത് Sri Lakshmi Provision Store ആണോ?",
+      "ചെറിയ കുറച്ചു കാര്യങ്ങൾ സംസാരിക്കാൻ രണ്ടു മിനിറ്റ് സമയം കിട്ടുമോ?",
+      "ശരി, Parachute Coconut Oil 500 ml 10 എണ്ണം ചേർത്തിട്ടുണ്ട്. പിന്നെ Parachute Hair Cream 100 g 3 എണ്ണം കൂടി എടുത്താലോ?",
+      "Parachute Coconut Oil 500 ml 10 എണ്ണം, മൊത്തം 1,760 രൂപ. ഇത് കൺഫേം ചെയ്യട്ടേ?",
+      "ശരി, നിങ്ങളുടെ ഓർഡർ 0001 നമ്പറോടെ സ്ഥിരീകരിച്ചു. വിശദാംശങ്ങൾ WhatsApp-ലേക്ക് അയച്ചു. നന്ദി, വീണ്ടും കാണാം! നന്ദി, നല്ലൊരു ദിവസം ആശംസിക്കുന്നു!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Malayalam",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ചെറിയ കുറച്ചു കാര്യങ്ങൾ സംസാരിക്കാൻ രണ്ടു മിനിറ്റ് സമയം കിട്ടുമോ? ശരി, parachute coconut oil 500 ml 10 എണ്ണം ചേർത്തിട്ടുണ്ട്. പിന്നെ parachute hair cream 100 g 3 എണ്ണം കൂടി എടുത്താലോ? parachute coconut oil 500 ml 10 എണ്ണം, മൊത്തം 1,760 രൂപ. ഇത് കൺഫേം ചെയ്യട്ടേ? ശരി, നിങ്ങളുടെ ഓർഡർ 0001 നമ്പറോടെ സ്ഥിരീകരിച്ചു. വിശദാംശങ്ങൾ whatsapp-ലേക്ക് അയച്ചു. നന്ദി, വീണ്ടും കാണാം! നന്ദി, നല്ലൊരു ദിവസം ആശംസിക്കുന്നു!"
+    }
+  },
+  {
+    "id": "RL11",
+    "title": "Bengali order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2280,
+      12329,
+      3885,
+      3624
+    ],
+    "llm_calls": 10,
+    "outage_turns": 0,
+    "tokens": 40668,
+    "call_id": "CALL-5bda35bd",
+    "transcript": [
+      "নমস্কার! আমি Ananya, Marico-র পক্ষ থেকে ডিজিটাল সেলস অ্যাসিস্ট্যান্ট বলছি। এটা কি Ganesh Mart?",
+      "নমস্কার! দু মিনিট সময় দিতে পারবেন কি রেস্টক করার জন্য?",
+      "অ্যাডেড, Parachute 500 ml দশটা। Set Wet Hair Gel 250 g পাঁচটা পাঠাবো কি?",
+      "তাহলে Parachute Coconut Oil 500 ml দশটা, মোট এক হাজার সাতশিশ পঁয়তাল্লিশ টাকা। অর্ডার কনফার্ম করবো?",
+      "অর্ডার নম্বর 0001 কনফার্ম হয়ে গেছে, WhatsApp-এ ডিটেইলস পাঠিয়ে দিয়েছি। নমস্কার! ধন্যবাদ, আপনার দিন ভালো কাটুক!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Bengali",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "নমস্কার! দু মিনিট সময় দিতে পারবেন কি রেস্টক করার জন্য? অ্যাডেড, parachute 500 ml দশটা। set wet hair gel 250 g পাঁচটা পাঠাবো কি? তাহলে parachute coconut oil 500 ml দশটা, মোট এক হাজার সাতশিশ পঁয়তাল্লিশ টাকা। অর্ডার কনফার্ম করবো? অর্ডার নম্বর 0001 কনফার্ম হয়ে গেছে, whatsapp-এ ডিটেইলস পাঠিয়ে দিয়েছি। নমস্কার! ধন্যবাদ, আপনার দিন ভালো কাটুক!"
+    }
+  },
+  {
+    "id": "RL12",
+    "title": "Odia order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2125,
+      4026,
+      5584,
+      5224
+    ],
+    "llm_calls": 9,
+    "outage_turns": 0,
+    "tokens": 35512,
+    "call_id": "CALL-1273ea55",
+    "transcript": [
+      "ନମସ୍କାର! ମୁଁ Ananya, Marico ତରଫରୁ ଡିଜିଟାଲ ସେଲ୍ସ ଆସିଷ୍ଟାଣ୍ଟ କହୁଛି। ଏହା କ'ଣ Sri Lakshmi Agency?",
+      "ଆପଣଙ୍କୁ 2 ମିନିଟ୍ ରହିପାରିବ କି?",
+      "Parachute 500 ml 10 ବଟି ଆପଣଙ୍କ ଆର୍ଡରରେ ରଖିଛି। ଆଉ କୋଣସି ପ୍ରୋଡକ୍ଟ ଦରକାର?",
+      "ତୋହ Parachute Coconut Oil 500 ml 10, total 1,760 rupaye. Confirm kar doon?",
+      "ଆପଣଙ୍କ ଅର୍ଡର 0001 ନମ୍ବର ସହିତ କନଫର୍ମ ହୋଇଗଲା। ୱାଟ୍ସଆପ୍‌ରେ ଡେଟେଲ୍ସ ପଠାଇ ଦେଇଛି, ଧନ୍ୟବାଦ! ଧନ୍ୟବାଦ, ଆପଣଙ୍କ ଦିନ ଶୁଭ ହେଉ!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Odia",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ଆପଣଙ୍କୁ 2 ମିନିଟ୍ ରହିପାରିବ କି? parachute 500 ml 10 ବଟି ଆପଣଙ୍କ ଆର୍ଡରରେ ରଖିଛି। ଆଉ କୋଣସି ପ୍ରୋଡକ୍ଟ ଦରକାର? ତୋହ parachute coconut oil 500 ml 10, total 1,760 rupaye. confirm kar doon? ଆପଣଙ୍କ ଅର୍ଡର 0001 ନମ୍ବର ସହିତ କନଫର୍ମ ହୋଇଗଲା। ୱାଟ୍ସଆପ୍‌ରେ ଡେଟେଲ୍ସ ପଠାଇ ଦେଇଛି, ଧନ୍ୟବାଦ! ଧନ୍ୟବାଦ, ଆପଣଙ୍କ ଦିନ ଶୁଭ ହେଉ!"
+    }
+  },
+  {
+    "id": "RL13",
+    "title": "Assamese order end to end",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2056,
+      3681,
+      2965,
+      2358
+    ],
+    "llm_calls": 9,
+    "outage_turns": 0,
+    "tokens": 35006,
+    "call_id": "CALL-d7034efd",
+    "transcript": [
+      "নমস্কাৰ! মই Ananya, Marico-ৰ তৰফৰ পৰা ডিজিটেল ছেলছ এছিষ্টেণ্ট কৈছোঁ। এইটো National Agency নেকি?",
+      "আপোনাৰ দোকানৰ সৈতে অলপ কথা পাতিব পাৰিমনে?",
+      "Parachute 500 ml দহটা এড কৰি দিলোঁ। আমাৰ Saffola Masala Oats 40 g দুই পেকেট ল'বনে?",
+      "Toh Parachute 500 ml 10, total 1,760 rupaye. Confirm kar doon?",
+      "আপোনাৰ অৰ্ডাৰ নম্বৰ 0001 কনফাৰ্ম হৈ গ'ল, আৰু হোৱাটছএপত ডিটেইলচ পঠিয়াই দিয়া হৈছে; ধন্যবাদ! ধন্যবাদ, আপোনাৰ দিনটো ভাল হওক!"
+    ],
+    "final": {
+      "order_placed": true,
+      "order": {
+        "P001": 10
+      },
+      "cart": {
+        "P001": 10
+      },
+      "tasks": [],
+      "outcome": "order_placed",
+      "language": "Assamese",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "আপোনাৰ দোকানৰ সৈতে অলপ কথা পাতিব পাৰিমনে? parachute 500 ml দহটা এড কৰি দিলোঁ। আমাৰ saffola masala oats 40 g দুই পেকেট ল'বনে? toh parachute 500 ml 10, total 1,760 rupaye. confirm kar doon? আপোনাৰ অৰ্ডাৰ নম্বৰ 0001 কনফাৰ্ম হৈ গ'ল, আৰু হোৱাটছএপত ডিটেইলচ পঠিয়াই দিয়া হৈছে; ধন্যবাদ! ধন্যবাদ, আপোনাৰ দিনটো ভাল হওক!"
+    }
+  }
+]

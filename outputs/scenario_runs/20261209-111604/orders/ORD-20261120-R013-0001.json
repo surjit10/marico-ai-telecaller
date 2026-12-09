@@ -1,0 +1,57 @@
+{
+  "order_id": "ORD-20261120-R013-0001",
+  "idempotency_key": "CALL-f76e674a-ORD-20261120-R013-0001",
+  "call_id": "CALL-f76e674a",
+  "created_at": "2026-12-09T11:25:09+05:30",
+  "channel": "AI_TELECALL",
+  "retailer_id": "R013",
+  "retailer_name": "Anand Daily Needs",
+  "dialled_contact_id": "TEST-0013",
+  "distributor_id": "D002",
+  "lines": [
+    {
+      "sku_id": "P001",
+      "product": "Parachute Coconut Oil",
+      "pack_size": "500 ml",
+      "qty_units": 10,
+      "unit": "piece",
+      "unit_price_inr": 176,
+      "line_value_inr": 1760,
+      "source": "requested",
+      "note": "",
+      "stock_at_confirm": 178
+    },
+    {
+      "sku_id": "P007",
+      "product": "Saffola Gold",
+      "pack_size": "5 litre",
+      "qty_units": 11,
+      "unit": "5-litre pack",
+      "unit_price_inr": 820,
+      "line_value_inr": 9020,
+      "source": "replenishment",
+      "note": "",
+      "stock_at_confirm": 35
+    }
+  ],
+  "total_value_inr": 10780,
+  "pricing_basis": "Distributor_Billing_Price_INR",
+  "confirmation": {
+    "status": "CONFIRMED",
+    "method": "verbal_after_full_readback",
+    "readback_version": 2,
+    "retailer_utterance": "సరే, కన్ఫర్మ్ చేయండి",
+    "confirmed_at": "2026-12-09T11:25:09+05:30"
+  },
+  "oms_sync": {
+    "status": "ACCEPTED",
+    "oms_ref": "D002-SO-00009",
+    "attempts": 1
+  },
+  "notification": {
+    "channel": "whatsapp",
+    "status": "SIMULATED",
+    "to": "R013",
+    "text": "Marico order ORD-20261120-R013-0001 confirmed\nShop: Anand Daily Needs (R013) | Distributor: D002\n- Parachute Coconut Oil 500 ml x 10 = Rs 1,760\n- Saffola Gold 5 litre x 11 = Rs 9,020\nTotal: Rs 10,780 (distributor billing price)\nReply HELP to speak to the sales team."
+  }
+}

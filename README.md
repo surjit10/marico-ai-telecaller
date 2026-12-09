@@ -29,8 +29,9 @@ microphone when asked. Typing always works as a fallback.
 | Impact model workbook | `.venv/bin/python scripts/build_impact_model.py` |
 
 **Models.** Runs on free tiers by default: Groq `openai/gpt-oss-120b`. When a model hits its free per-minute limit
-or returns an error, `LLM_FALLBACK_CHAIN` moves the request to the next model (Groq `qwen3.8-27b`, Gemini
-`gemini-3.5-flash-lite`, Groq `gpt-oss-20b`). To use a paid model, set `LLM_PROVIDER=anthropic` and
+or returns an error, `LLM_FALLBACK_CHAIN` moves the request to the next model (the same model on the other Groq keys, then Gemini
+`gemini-3.5-flash-lite`, Groq `qwen3.8-27b`, Groq `gpt-oss-20b`); a rate-limited model rests until the provider
+says it is free again. To use a paid model, set `LLM_PROVIDER=anthropic` and
 `ANTHROPIC_API_KEY` in `.env`; nothing else changes. Free-tier limits add latency when requests fall back; a paid
 tier removes that.
 

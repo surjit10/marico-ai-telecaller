@@ -20,9 +20,21 @@ from app import config
 
 
 class LLMError(Exception):
-    def __init__(self, kind: str, message: str):
+    def __init__(self, kind: str, message: str, retry_after: float | None = None):
         super().__init__(message)
         self.kind = kind          # rate_limit | connection | auth | bad_request | other
+        self.retry_after = retry_after    # seconds until a rate-limited model can be used again, if known
+
+
+def retry_seconds(message: str) -> float | None:
+    """Wait time in a provider's rate-limit message: Groq "try again in 1m2.5s" / "6.2s" / "450ms",
+    Gemini "retryDelay": "23s"."""
+    m = re.search(r"try again in (?:(\d+)m)?([\d.]+)(ms|s)", message or "")
+    if m:
+        secs = float(m.group(2)) / (1000 if m.group(3) == "ms" else 1)
+        return secs + 60 * int(m.group(1) or 0)
+    m = re.search(r'"retryDelay":\s*"([\d.]+)s"', message or "")
+    return float(m.group(1)) if m else None
 
 
 @dataclass
@@ -108,18 +120,14 @@ class GroqLLM:
         extras = self._model_extras()
         t0 = time.perf_counter()
         resp = None
-        waited = False
         for attempt in range(3):
             try:
                 resp = self.client.chat.completions.create(**payload, **extras)
                 break
             except groq.RateLimitError as exc:
-                wait = re.search(r"try again in ([\d.]+)s", str(exc))
-                if wait and float(wait.group(1)) <= 2.5 and not waited:   # wait only for short per-minute limits
-                    waited = True
-                    time.sleep(float(wait.group(1)) + 0.2)
-                    continue
-                raise LLMError("rate_limit", f"Groq rate limit ({self.model}): {str(exc)[:200]}") from exc
+                # No waiting here: the agent moves straight to the next model and rests this one (agent._chat)
+                raise LLMError("rate_limit", f"Groq rate limit ({self.model}): {str(exc)[:200]}",
+                               retry_after=retry_seconds(str(exc))) from exc
             except groq.AuthenticationError as exc:
                 raise LLMError("auth", f"Groq key rejected: {exc}") from exc
             except groq.APIConnectionError as exc:
@@ -186,7 +194,7 @@ class GeminiLLM:
         except httpx.HTTPError as exc:
             raise LLMError("connection", f"Gemini connection error: {exc}") from exc
         if r.status_code == 429:
-            raise LLMError("rate_limit", f"Gemini rate limit: {r.text[:200]}")
+            raise LLMError("rate_limit", f"Gemini rate limit: {r.text[:200]}", retry_after=retry_seconds(r.text))
         if r.status_code in (401, 403):
             raise LLMError("auth", f"Gemini key rejected: {r.text[:200]}")
         if r.status_code >= 400:
@@ -328,7 +336,7 @@ def make_fallback_chain() -> list:
     """Fallback models, tried in order when the primary is rate-limited or unavailable.
 
     Each Groq model has its own per-minute token budget, so rotating models increases free-tier capacity.
-    Configure with LLM_FALLBACK_CHAIN="groq:qwen/qwen3.8-27b,groq:openai/gpt-oss-20b,gemini:gemini-3.5-flash-lite".
+    Configure with LLM_FALLBACK_CHAIN="gemini:gemini-3.5-flash-lite,groq:qwen/qwen3.8-27b,groq:openai/gpt-oss-20b".
     """
     specs = [s.strip() for s in config.LLM_FALLBACK_CHAIN.split(",") if s.strip()]
     if not specs and config.LLM_FALLBACK_PROVIDER:

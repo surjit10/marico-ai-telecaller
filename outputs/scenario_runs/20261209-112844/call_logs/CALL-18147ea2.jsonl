@@ -1,0 +1,11 @@
+{"ts": 1796795990.6008515, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795990.6010303, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796795990.6012492, "event": "identity_confirmed_by_code", "text": "Haan ji"}
+{"ts": 1796795990.6014018, "event": "retailer", "text": "Haan ji\n[system: identity confirmed in code - the retailer said yes to the shop name. The CALL BRIEF is now in your instructions; do not ask who they are again]", "stt_confidence": null}
+{"ts": 1796795991.1807559, "event": "llm", "provider": "groq#6", "model": "openai/gpt-oss-120b", "latency_ms": 579, "usage": {"input_tokens": 3019, "output_tokens": 81}, "tool_calls": []}
+{"ts": 1796795991.1815965, "event": "agent", "text": "Ji, kya aapke paas agle 2 minute hain taaki aaj ka stock update kar lein?", "latency_ms": 580}
+{"ts": 1796795991.1822026, "event": "retailer", "text": "Nahi, abhi kuch nahi chahiye. Order nahi dena", "stt_confidence": null}
+{"ts": 1796795991.2723324, "event": "llm_fallback", "from": "groq#6:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m12axv"}
+{"ts": 1796795991.453724, "event": "llm_fallback", "from": "groq#7:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m12axv"}
+{"ts": 1796795993.818479, "event": "llm", "provider": "gemini#2", "model": "gemini-3.5-flash-lite", "latency_ms": 2364, "usage": {"input_tokens": 3658, "output_tokens": 17}, "tool_calls": []}
+{"ts": 1796795993.8194046, "event": "agent", "text": "Koi baat nahi ji. Kya main aapko kisi aur din call kar loon?", "latency_ms": 2636}

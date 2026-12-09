@@ -1,0 +1,6 @@
+task_id,created_at,call_id,retailer_id,retailer_name,callback_at,requested_text,reason
+CAL-3e1f8e,2026-12-09T11:18:24+05:30,CALL-08307dc1,R064,Mahalaxmi Agency,2026-11-20T12:10+05:30,Please let me know a convenient time,Retailer wants human sales person
+CAL-e42e31,2026-12-09T11:21:14+05:30,CALL-00f5611c,R064,Mahalaxmi Agency,,line dropped mid-order,draft order not confirmed
+CAL-1eff5d,2026-12-09T11:21:15+05:30,CALL-1090e465,R064,Mahalaxmi Agency,2026-11-20T10:55+05:30,no response twice,no response
+CAL-668efe,2026-12-09T11:22:51+05:30,CALL-6dd02f2f,R064,Mahalaxmi Agency,2026-11-21T17:00+05:30,kal shaam 5 baje,reorder
+CAL-4b36a8,2026-12-09T11:24:52+05:30,CALL-859fd5ea,R008,Patel General Store,2026-11-21T17:00+05:30,उद्या संध्याकाळी 5 वाजता,"Retailer busy, asked to call tomorrow evening at 5 PM"

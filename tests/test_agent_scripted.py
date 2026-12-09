@@ -64,7 +64,7 @@ def test_confirm_in_same_turn_as_readback_is_blocked(store):
 def test_identity_gate_blocks_order_tools(store):                 # CS15
     agent = make_agent(store, "R064", [("", [("add_or_update_line", {"sku_id": "P001", "quantity": 5})]), ("Ji?", [])])
     agent.start()
-    turn = agent.respond("haan")
+    turn = agent.respond("hello?")                              # not a yes to the shop name: still unverified
     assert tool_results(turn, "add_or_update_line")[0]["error"] == "identity_not_verified"
 
 
@@ -154,7 +154,7 @@ def test_second_cross_sell_offer_is_refused(store):               # CS14
 def test_bad_tool_arguments_do_not_crash(store):
     agent = make_agent(store, "R064", [("", [("check_inventory", {"wrong": 1}), ("nonexistent_tool", {})]), ("Ji", [])])
     agent.start()
-    turn = agent.respond("haan")
+    turn = agent.respond("hello?")
     assert turn.tool_trace[0]["result"]["error"] == "bad_arguments"
     assert turn.tool_trace[1]["result"]["error"] == "unknown_tool"
 

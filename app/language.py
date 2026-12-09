@@ -204,6 +204,67 @@ WHISPER_CODES = {"Hindi": "hi", "English": "en", "Tamil": "ta", "Telugu": "te", 
 LANGUAGES = list(LOCALES)
 
 
+# First-person verb forms that change with the speaker's gender. Only forms with "hoon/हूँ" (I am ...) and the
+# first-person future ("karungi/करूँगी") are touched, so they always refer to the agent itself. Applied to fixed
+# lines and to every model reply, because models slip ("भेज रहा हूँ" from a female persona).
+_HOON = r"(?=\s+(?:हूँ|हूं))"
+_HOON_LATIN = r"(?=\s+(?:hoon|hun|hu|hoo)\b)"
+_END = r"(?=[\s।,.?!]|$)"
+_TO_FEMALE = [
+    (r"(रह|गय|चुक|त)ा" + _HOON, lambda m: {"गय": "गई"}.get(m.group(1), m.group(1) + "ी")),
+    (r"([ूऊ][ँं]?ग)ा" + _END, r"\1ी"),                                   # करूँगा -> करूँगी
+    (r"\b(rah|gay|chuk|\w+?t)a" + _HOON_LATIN, r"\1i"),                   # raha / karta hoon
+    (r"\b(\w+?)(u|oo)nga\b", r"\1\2ngi"),                                 # karunga -> karungi
+    ("बोलतोय", "बोलतेय"),                                                  # Marathi greeting
+]
+_TO_MALE = [
+    (r"(रह|चुक|त)ी" + _HOON, r"\1ा"), (r"ग(ई|यी)" + _HOON, "गया"),
+    (r"([ूऊ][ँं]?ग)ी" + _END, r"\1ा"),
+    (r"\b(rah|gay|chuk|\w+?t)i" + _HOON_LATIN, r"\1a"),
+    (r"\b(\w+?)(u|oo)ngi\b", r"\1\2nga"),
+    ("बोलतेय", "बोलतोय"),
+]
+
+
+def gendered(text: str, gender: str) -> str:
+    """Make the agent's own first-person verbs match the persona's gender ("bol rahi hoon" for a woman)."""
+    if not text:
+        return text
+    for pattern, repl in (_TO_FEMALE if (gender or "").lower() == "female" else _TO_MALE):
+        text = re.sub(pattern, repl, text)
+    return text
+
+
+# Feminine verb forms used for the retailer ("kya aap ... sakti hain?"): the retailer is addressed with the
+# respectful plural, which is masculine in form. Only sentences that contain "aap/आप" are changed.
+_ADDRESS = [
+    (r"(सक|रह|ले|कर|दे|चाह|बेच|मंगा|मँगा)ती(?=\s+हैं)", r"\1ते"), (r"(सक|रह)ी(?=\s+हैं)", r"\1े"),
+    (r"(\S+)ेंगी" + _END, r"\1ेंगे"),
+    (r"\b(sak|rah|le|kar|de|chah)ti(?=\s+hain\b)", r"\1te"), (r"\b(sak|rah)i(?=\s+hain\b)", r"\1e"),
+    (r"\b(\w+)engi\b", r"\1enge"),
+]
+
+
+def polite_address(text: str) -> str:
+    """Address the retailer with the respectful plural ("aap le sakte hain"), never with feminine forms."""
+    out = []
+    for sentence in re.split(r"(?<=[.?!।])\s+", text or ""):
+        if re.search(r"आप|\baap\b", sentence, re.IGNORECASE):
+            for pattern, repl in _ADDRESS:
+                sentence = re.sub(pattern, repl, sentence)
+        out.append(sentence)
+    return " ".join(out)
+
+
+def one_question(text: str) -> str:
+    """Keep only the last question in a reply: the retailer can answer one question per turn."""
+    sentences = re.split(r"(?<=[.?!।])\s+", (text or "").strip())
+    questions = [i for i, x in enumerate(sentences) if x.rstrip().endswith(("?", "？"))]
+    if len(questions) < 2:
+        return text
+    return " ".join(x for i, x in enumerate(sentences) if i not in questions[:-1])
+
+
 def line(table: dict, language: str, script: str = "roman", **fmt) -> str:
     """Return a fixed line in `language`. Hindi entries may have "roman" and "devanagari" variants."""
     text = table.get(language) or table["English"]

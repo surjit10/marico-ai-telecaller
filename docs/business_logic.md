@@ -162,8 +162,14 @@ Escalations are written to `outputs/tasks/escalations.csv` with reason, urgency 
 | A complaint about an earlier order is always logged and escalated (by code if the model does not) | `language.complaint_category`, `agent._run_loop` |
 | Only items the retailer asked for or agreed to can enter the order: a new line needs the product named in the retailer's last two turns, or offered by the agent and not refused | `tools._retailer_consented` |
 | A "yes" that also asks for a change ("haan, lekin Saffola hata do", "make it 12") does not confirm the order | `order_state.requests_change` |
-| Identity needs a spoken yes (or the shop's name) from the person; "hello?" or stock talk is not enough. The call is placed to the shop's own contact ID | `tools._verify_identity`, `language.confirms_identity` |
+| A "no" that gives another number ("nahi, 10 bhejo" after "19 bhej doon?") is a counter-offer and adds that number in one step; "10 bhi nahi chahiye" stays a no | `tools._retailer_consented`, `tools.stated_quantities` |
+| Fewer than the retailer asked for (typically "only 19 in stock" when they wanted 20) is added only after they say yes | `tools._add_or_update_line` |
+| A suggested quantity comes from the Brief: a question offering one Brief product may only name its suggested quantity, last order, monthly average, stock, a quantity already in the order or a number the retailer said; anything else is replaced with the suggestion before it is spoken | `agent._fix_invented_quantities` |
+| One question per reply (the latest); bracketed asides are never spoken; the agent's own verb forms match its voice's gender and the retailer is always addressed with the respectful "aap … sakte hain" | `language.one_question`, `agent.speakable`, `language.gendered`, `language.polite_address` |
+| Identity needs a spoken yes (or the shop's name) from the person; "hello?" or stock talk is not enough. A clear yes to "is this <shop>?" confirms it in code even if the model skips the tool; someone else at the shop ("main unka beta hoon") or unclear speech is left to the conversation. The call is placed to the shop's own contact ID | `tools._verify_identity`, `language.confirms_identity`, `agent.respond` |
 | Order numbers are unique even when two calls confirm at once | `order_state.next_order_id` |
 | A turn stops calling further models after a time budget (`TURN_TIME_BUDGET_S`, 20 s) and says a holding line | `agent._chat` |
 | Vague amounts ("thoda zyada"), unclear speech, and boxes without a stated box size never become a quantity | `tools._add_or_update_line`, `tools.execute_tool` |
 | DNC checked at planning and again at dial time | `planner`, `agent.start` |
+| Asking for a person ("kisi insaan se baat karni hai", "sales wale ko bolo") always creates a human escalation, even if the model books a callback | `tools._schedule_callback` |
+| Competitor news (a competitor brand with a scheme, price or other remark) is always recorded as a market insight for the sales team | `agent._run_loop` |

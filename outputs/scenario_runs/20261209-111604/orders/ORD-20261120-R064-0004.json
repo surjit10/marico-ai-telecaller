@@ -1,0 +1,45 @@
+{
+  "order_id": "ORD-20261120-R064-0004",
+  "idempotency_key": "CALL-a572f630-ORD-20261120-R064-0004",
+  "call_id": "CALL-a572f630",
+  "created_at": "2026-12-09T11:22:08+05:30",
+  "channel": "AI_TELECALL",
+  "retailer_id": "R064",
+  "retailer_name": "Mahalaxmi Agency",
+  "dialled_contact_id": "TEST-0064",
+  "distributor_id": "D007",
+  "lines": [
+    {
+      "sku_id": "P006",
+      "product": "Saffola Gold",
+      "pack_size": "1 litre",
+      "qty_units": 12,
+      "unit": "1-litre pack",
+      "unit_price_inr": 168,
+      "line_value_inr": 2016,
+      "source": "requested",
+      "note": "",
+      "stock_at_confirm": 19
+    }
+  ],
+  "total_value_inr": 2016,
+  "pricing_basis": "Distributor_Billing_Price_INR",
+  "confirmation": {
+    "status": "CONFIRMED",
+    "method": "verbal_after_full_readback",
+    "readback_version": 2,
+    "retailer_utterance": "Yes, confirm.",
+    "confirmed_at": "2026-12-09T11:22:08+05:30"
+  },
+  "oms_sync": {
+    "status": "ACCEPTED",
+    "oms_ref": "D007-SO-00005",
+    "attempts": 1
+  },
+  "notification": {
+    "channel": "whatsapp",
+    "status": "SIMULATED",
+    "to": "R064",
+    "text": "Marico order ORD-20261120-R064-0004 confirmed\nShop: Mahalaxmi Agency (R064) | Distributor: D007\n- Saffola Gold 1 litre x 12 = Rs 2,016\nTotal: Rs 2,016 (distributor billing price)\nReply HELP to speak to the sales team."
+  }
+}

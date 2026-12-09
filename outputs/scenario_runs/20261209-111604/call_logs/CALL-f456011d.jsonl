@@ -1,0 +1,29 @@
+{"ts": 1796795243.4972997, "event": "call_start", "retailer_id": "R064", "dialled": "TEST-0064", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796795243.4974992, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796795243.4977295, "event": "retailer", "text": "Haan ji main hi hoon", "stt_confidence": null}
+{"ts": 1796795243.621766, "event": "llm_fallback", "from": "groq#4:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kzh5np"}
+{"ts": 1796795243.7571275, "event": "llm_fallback", "from": "groq#5:openai/gpt-oss-120b", "reason": "Groq rate limit (openai/gpt-oss-120b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kzh5np"}
+{"ts": 1796795244.2185564, "event": "llm", "provider": "groq#4", "model": "qwen/qwen3.8-27b", "latency_ms": 460, "usage": {"input_tokens": 2243, "output_tokens": 40}, "tool_calls": []}
+{"ts": 1796795244.2195063, "event": "agent", "text": "Bahut achha, dhanyavaad ji! Mene 2 minute ki baat karni hai aaj ke order ke baare mein — kya ab der hogi?", "latency_ms": 721}
+{"ts": 1796795244.2201083, "event": "retailer", "text": "Parachute 500 ml ke 10 bhej do", "stt_confidence": null}
+{"ts": 1796795244.562163, "event": "llm", "provider": "groq#4", "model": "qwen/qwen3.8-27b", "latency_ms": 341, "usage": {"input_tokens": 2362, "output_tokens": 22}, "tool_calls": []}
+{"ts": 1796795244.562936, "event": "agent", "text": "Ji, bilkul Parachute 500 ml ke 10 bhej dein.", "latency_ms": 342}
+{"ts": 1796795244.5632892, "event": "language_switch", "from": "Hindi", "to": "English", "by": "code"}
+{"ts": 1796795244.5636027, "event": "retailer", "text": "Can we continue in English? Please also add 5 Saffola Gold 1 litre.", "stt_confidence": null}
+{"ts": 1796795244.6287684, "event": "llm_fallback", "from": "groq#4:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kzh5np26e5er"}
+{"ts": 1796795244.7805274, "event": "llm_fallback", "from": "groq#5:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kzh5np26e5er"}
+{"ts": 1796795245.1844714, "event": "llm", "provider": "groq#6", "model": "qwen/qwen3.8-27b", "latency_ms": 403, "usage": {"input_tokens": 2466, "output_tokens": 10}, "tool_calls": []}
+{"ts": 1796795245.1852696, "event": "agent", "text": "Sure ji, we can continue in English.", "latency_ms": 621}
+{"ts": 1796795245.1858795, "event": "retailer", "text": "That's all. Please read back the order.", "stt_confidence": null}
+{"ts": 1796795245.5690486, "event": "llm", "provider": "groq#6", "model": "qwen/qwen3.8-27b", "latency_ms": 382, "usage": {"input_tokens": 2548, "output_tokens": 28}, "tool_calls": []}
+{"ts": 1796795245.569995, "event": "agent", "text": "Sorry ji, let me first take a short two minutes for the order — can I confirm, is this Mahalaxmi Agency?", "latency_ms": 383}
+{"ts": 1796795245.5705314, "event": "retailer", "text": "Yes, confirm it", "stt_confidence": null}
+{"ts": 1796795245.6283743, "event": "llm_fallback", "from": "groq#6:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m12axvxremtb"}
+{"ts": 1796795245.7672956, "event": "llm_fallback", "from": "groq#7:qwen/qwen3.8-27b", "reason": "Groq rate limit (qwen/qwen3.8-27b): Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m12axvxremtb"}
+{"ts": 1796795248.149436, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 2381, "usage": {"input_tokens": 2316, "output_tokens": 16}, "tool_calls": ["verify_identity"]}
+{"ts": 1796795248.149959, "event": "tool", "tool": "verify_identity", "args": {"status": "confirmed"}, "result": {"ok": true, "instruction": "Verified. The CALL BRIEF is now in your instructions. Ask for 2 minutes. Then go ONE item per turn: start with the first replenish item only (what they took last time + suggested_qty) in one short sentence, and wait for the answer before the next item."}, "ms": 0}
+{"ts": 1796795260.8670075, "event": "llm", "provider": "gemini", "model": "gemini-3.5-flash-lite", "latency_ms": 12716, "usage": {"input_tokens": 4248, "output_tokens": 83}, "tool_calls": ["add_or_update_line", "add_or_update_line"]}
+{"ts": 1796795260.8675044, "event": "tool", "tool": "add_or_update_line", "args": {"quantity": 10, "unit": "piece", "sku_id": "P001", "source": "requested"}, "result": {"ok": false, "error": "needs_retailer_consent", "message": "The retailer has not asked for Parachute Coconut Oil 500 ml or agreed to it. Ask first (one short question) and add it only after they say yes."}, "ms": 0}
+{"ts": 1796795260.8678856, "event": "tool", "tool": "add_or_update_line", "args": {"source": "requested", "sku_id": "P006", "unit": "piece", "quantity": 5}, "result": {"ok": false, "error": "needs_retailer_consent", "message": "The retailer has not asked for Saffola Gold 1 litre or agreed to it. Ask first (one short question) and add it only after they say yes."}, "ms": 0}
+{"ts": 1796795262.3863304, "event": "llm", "provider": "groq", "model": "openai/gpt-oss-120b", "latency_ms": 1518, "usage": {"input_tokens": 3644, "output_tokens": 97}, "tool_calls": []}
+{"ts": 1796795262.3872828, "event": "agent", "text": "Ji, thank you! Can I take just two minutes to confirm the order details?", "latency_ms": 16816}

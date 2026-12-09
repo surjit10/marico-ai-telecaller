@@ -75,7 +75,7 @@ The open points are listed in section 6.
 
 | Point | Impact | Mitigation |
 |---|---|---|
-| LLM capacity on free tiers | Rate limits and provider overload cause slower turns or a "please repeat" | Fallback across models and two Groq keys; a paid tier removes this |
+| LLM capacity on free tiers | Rate limits and provider overload cause slower turns or a "please repeat" | Fallback across models and up to nine Groq keys (only keys from separate accounts add capacity); rate-limited models rest instead of being retried each turn; a paid tier removes this |
 | Voice quality depends on the browser | Chrome provides Hindi; regional voices vary by machine | Groq Whisper for recognition in all languages; vendor TTS in production |
 | Regional fixed lines | Written without native-speaker review | Review before any pilot |
 | Live scenario runs | Free-tier models: when limits are hit, turns fall back to slower models | See `docs/test_report.md` for the clean run of all 42 scenarios on the final code |

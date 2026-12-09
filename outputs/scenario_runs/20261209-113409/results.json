@@ -1,0 +1,36 @@
+[
+  {
+    "id": "CS19",
+    "title": "Stocked up, mentions competitor promotion",
+    "passed": true,
+    "fails": [],
+    "errors": [],
+    "latencies_ms": [
+      2219,
+      1152
+    ],
+    "llm_calls": 3,
+    "outage_turns": 0,
+    "tokens": 9650,
+    "call_id": "CALL-d71eaa61",
+    "transcript": [
+      "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Mahalaxmi Agency se baat ho rahi hai?",
+      "Ji, kya aapke paas agle 2 minute hai aaj ka order confirm karne ke liye?",
+      "Ji, aapke paas agle 2 minute hai aaj ka order confirm karne ke liye?"
+    ],
+    "final": {
+      "order_placed": false,
+      "order": {},
+      "cart": {},
+      "tasks": [
+        "insight"
+      ],
+      "outcome": null,
+      "language": "Hindi",
+      "identity": "confirmed",
+      "offers": 0,
+      "callback_at": "",
+      "text": "ji, kya aapke paas agle 2 minute hai aaj ka order confirm karne ke liye? ji, aapke paas agle 2 minute hai aaj ka order confirm karne ke liye?"
+    }
+  }
+]

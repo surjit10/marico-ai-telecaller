@@ -6,7 +6,7 @@ import pytest
 
 from app import config
 from app.agent import Agent
-from app.language import (ASK_AGAIN_LINE, CLOSING_LINE, CONFIRM_ASK_LINE, GREETINGS, HOLDING_LINE, NO_RESPONSE_END_LINE,
+from app.language import (gendered, ASK_AGAIN_LINE, CLOSING_LINE, CONFIRM_ASK_LINE, GREETINGS, HOLDING_LINE, NO_RESPONSE_END_LINE,
                           REPROMPT_LINE, claims_order_placed, detect_switch, line)
 from app.llm import LLMError, ScriptedLLM
 
@@ -283,7 +283,8 @@ def test_second_silence_ends_call_with_retry(store):
     agent.respond("")
     turn = agent.respond("  ")
     s = agent.session
-    assert turn.ended and s.outcome == "no_response" and turn.text == line(NO_RESPONSE_END_LINE, "Hindi")
+    assert turn.ended and s.outcome == "no_response" and turn.text == gendered(line(NO_RESPONSE_END_LINE, "Hindi"),
+                                                                                agent.gender)
     assert [t["kind"] for t in s.tasks] == ["callback"] and s.tasks[0]["callback_at"].startswith("2026-11-20T10:55")
 
 

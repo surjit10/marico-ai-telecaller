@@ -1,0 +1,4 @@
+{"ts": 1796796012.385501, "event": "call_start", "retailer_id": "R023", "dialled": "TEST-0023", "language": "Hindi", "provider": "groq", "model": "openai/gpt-oss-120b"}
+{"ts": 1796796012.3856707, "event": "agent", "text": "Namaste ji! Main Ananya, Marico ki taraf se digital sales assistant bol rahi hoon. Kya Patel Agency se baat ho rahi hai?", "templated": true}
+{"ts": 1796796012.3858082, "event": "identity_confirmed_by_code", "text": "Haan ji"}
+{"ts": 1796796012.385878, "event": "retailer", "text": "Haan ji\n[system: identity confirmed in code - the retailer said yes to the shop name. The CALL BRIEF is now in your instructions; do not ask who they are again]", "stt_confidence": null}
