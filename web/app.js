@@ -1,6 +1,7 @@
 // Call Console: turn-based, hands-free voice loop around the /api endpoints.
 // Speech in:  Chrome Web Speech API (locale follows the call language) or Groq Whisper via /api/stt.
-// Speech out: browser speechSynthesis with a voice matching the call language.
+// Speech out: browser speechSynthesis with a voice matching the call language, or the Sarvam voice via /api/tts
+//             where the browser has none (Odia everywhere; Bengali, Tamil ... in Chrome) or when chosen.
 "use strict";
 
 const $ = (id) => document.getElementById(id);
@@ -139,7 +140,9 @@ async function init() {
       `<span class="pill plain" title="The date the prototype treats as today">Today (simulated): <b>${esc(simDate)}</b></span>`,
       `<span class="pill ${health.llm_key_set ? "ok" : "bad"}" title="Language model that runs the agent">AI model (${esc(health.llm_provider)}) ${health.llm_key_set ? "ready" : "key missing"}</span>`,
       `<span class="pill ${health.whisper_stt ? "ok" : ""}" title="Groq Whisper speech recognition">Whisper ${health.whisper_stt ? "ready" : "off"}</span>`,
+      `<span class="pill ${cfg.sarvam_tts ? "ok" : ""}" title="Sarvam voice for languages the browser cannot speak (e.g. Odia)">Sarvam voice ${cfg.sarvam_tts ? "ready" : "off"}</span>`,
     ].join("");
+    if (!cfg.sarvam_tts) { $("ttsEngine").value = "browser"; $("ttsEngine").querySelector('option[value="sarvam"]').disabled = true; }
     const nCall = retailers.filter((r) => r.plan_status === "CALL").length, nDnc = retailers.filter((r) => r.dnc).length;
     $("queueStats").innerHTML = `<div class="qstat call"><b>${nCall}</b><span>to call today</span></div>`
       + `<div class="qstat"><b>${retailers.length}</b><span>retailers</span></div>`
@@ -316,6 +319,7 @@ async function handleTurn(d) {
   }
   S.lastAgentText = d.text;
   await speak(d.text);
+  prefetchFiller();
   S.ttsEndedAt = performance.now();
   if ($("handsFree").checked && $("sttMode").value !== "off" && !S.ended) {
     await new Promise((res) => setTimeout(res, 700));       // let the speaker's echo die down first
@@ -443,8 +447,11 @@ function loadVoices() {
 }
 
 // Gender of a browser voice, from its name. Chrome's "Google ..." Indian voices and most others are female;
-// male ones are named (Edge: Madhur, Prabhat, Valluvar ...; Windows: Hemant, Ravi; Apple: Rishi).
-const MALE_VOICE = /\b(male|madhur|prabhat|hemant|ravi|rishi|valluvar|manohar|niranjan|mohan|gagan|midhun|bashkar|sukant|priyom|aarav|arjun|kunal|prabhakar)\b/i;
+// male ones are named (Edge: Madhur, Prabhat, Valluvar ...; Windows: Hemant, Ravi; Apple: Rishi). Edge writes
+// most Indian voice names in their own script ("Microsoft मधुर Online (Natural) - Hindi (India)").
+const MALE_VOICE = new RegExp("\\b(male|madhur|prabhat|hemant|ravi|rishi|valluvar|manohar|niranjan|mohan|gagan|midhun"
+  + "|bashkar|sukant|priyom|aarav|arjun|kunal|prabhakar|salman|kumar|surya|anbu|pradeep)\\b"
+  + "|मधुर|मनोहर|ভাস্কর|প্রদ্বীপ|નિરંજન|ಗಗನ್|മിഥുൻ|வள்ளுவர்|குமார்|சூர்யா|அன்பு|మోహన్|سلمان", "i");
 const voiceGender = (v) => (v ? (MALE_VOICE.test(v.name) ? "male" : "female") : null);
 
 // The agent's persona (name and Hindi/Marathi verb forms) follows the voice that will speak, so a female
@@ -452,8 +459,10 @@ const voiceGender = (v) => (v ? (MALE_VOICE.test(v.name) ? "male" : "female") : 
 async function choosePersona(language) {
   const mode = $("personaMode").value;
   const locale = S.cfg?.locales?.[language] || "hi-IN";
-  if (!("speechSynthesis" in window)) return mode === "male" ? "male" : "female";
   await loadVoices();
+  // the Sarvam voice has a male and a female speaker, so the chosen gender is kept as is
+  if (useSarvam(language, locale)) return mode === "auto" ? (S.cfg?.agent_gender || "female") : mode;
+  if (!("speechSynthesis" in window)) return mode === "male" ? "male" : "female";
   if (mode === "auto") return voiceGender(pickVoice(locale, null)) || "female";
   const v = pickVoice(locale, mode);
   if (v && voiceGender(v) !== mode && $("voiceOn").checked) {
@@ -478,9 +487,74 @@ function pickVoice(locale, gender = S.gender) {
   return cands.sort((a, b) => score(b) - score(a))[0] || null;
 }
 
+// ---- Sarvam voice: the server calls Sarvam and returns MP3, so the key never reaches the browser.
+// Auto mode uses it only where the browser has no voice for the call language, to keep credit use low.
+function useSarvam(language, locale) {
+  const c = S.cfg;
+  if (!c?.sarvam_tts || !(c.sarvam_languages || []).includes(language)) return false;
+  const mode = $("ttsEngine").value;
+  if (mode === "sarvam") return true;
+  if (mode === "browser") return false;
+  return !("speechSynthesis" in window) || !pickVoice(locale, null);
+}
+
+async function fetchSarvam(text, language = S.language) {
+  const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, language, gender: S.gender || "female" }) });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail || `HTTP ${r.status}`); }
+  return { url: URL.createObjectURL(await r.blob()), speaker: r.headers.get("X-TTS-Speaker"), language };
+}
+
+function stopAudio() {
+  if (S.fillerAudio) { S.fillerAudio.pause(); S.fillerAudio = null; }
+  if (S.audio) { const a = S.audio; a.pause(); a.onended?.(); }
+}
+
+// Resolves true once spoken (or stopped by barge-in), false if Sarvam failed so the caller can fall back.
+async function speakSarvam(text) {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopAudio();
+  S.speaking = true; setStatus("Speaking…", "speaking");
+  let clip;
+  try { clip = await fetchSarvam(text); } catch (e) {
+    S.speaking = false;
+    addMsg("system", `Sarvam voice failed (${e.message}). Using the browser voice if there is one.`);
+    return false;
+  }
+  if (!S.speaking) { URL.revokeObjectURL(clip.url); return true; }   // the retailer spoke while it loaded
+  S.warnedVoice = S.warnedVoice || {};
+  if (!S.warnedVoice[S.locale]) {
+    S.warnedVoice[S.locale] = true;
+    addMsg("system", `Voice: Sarvam ${clip.speaker} (${S.language}, ${S.gender || "female"}) · agent speaks as ${S.agentName || "the agent"}`);
+  }
+  if ($("bargeIn").checked && $("sttMode").value === "browser") listen(true);
+  return new Promise((resolve) => {
+    const a = new Audio(clip.url);
+    S.audio = a;
+    const done = () => {
+      a.onended = a.onerror = null; URL.revokeObjectURL(clip.url);
+      if (S.audio === a) S.audio = null;
+      S.speaking = false; resolve(true);
+    };
+    a.onplaying = () => { if (S.timing && S.timing.voiceStart == null) { S.timing.voiceStart = Math.round(performance.now() - S.timing.replyAt); showTiming(); } };
+    a.onended = done; a.onerror = done;
+    a.play().catch(done);
+  });
+}
+
+// The filler line ("one moment...") is fetched once per language, so it can play without a wait.
+async function prefetchFiller() {
+  if (!useSarvam(S.language, S.locale) || S.fillerClip?.language === S.language) return;
+  const text = fillerText();
+  if (!text) return;
+  try { S.fillerClip = await fetchSarvam(text); } catch { S.fillerClip = null; }
+}
+
 async function speak(text) {
-  if (!text || !$("voiceOn").checked || !("speechSynthesis" in window)) return;
+  if (!text || !$("voiceOn").checked) return;
   await loadVoices();
+  if (useSarvam(S.language, S.locale) && await speakSarvam(text)) return;
+  if (!("speechSynthesis" in window)) return;
   return new Promise((resolve) => {
     speechSynthesis.cancel();
     // Chrome stops long utterances, so speak sentence by sentence
@@ -489,8 +563,15 @@ async function speak(text) {
     S.warnedVoice = S.warnedVoice || {};
     if (!S.warnedVoice[S.locale]) {
       S.warnedVoice[S.locale] = true;
+      const sarvamLang = (S.cfg?.sarvam_languages || []).includes(S.language);
       addMsg("system", voice ? `Voice: ${voice.name} (${voice.lang}, ${voiceGender(voice)}) · agent speaks as ${S.agentName || "the agent"}`
-        : `No ${S.locale} voice in this browser - replies shown as text only. Microsoft Edge has natural Indian voices.`);
+        : S.cfg?.sarvam_tts && !sarvamLang
+          ? `Neither this browser nor Sarvam has a ${S.language} voice, so replies are shown as text only.`
+          : S.cfg?.sarvam_tts && $("ttsEngine").value === "browser"
+            ? `No ${S.language} voice in this browser, so replies are shown as text only. Set Voice engine to Auto to use the Sarvam voice.`
+            : !S.cfg?.sarvam_tts && /^(or|as)-/i.test(S.locale)
+              ? `No browser has a ${S.language} voice, so replies are shown as text only. Set SARVAM_API_KEY in .env for an Odia voice.`
+              : `No ${S.language} voice in this browser, so replies are shown as text only. Open the console in Microsoft Edge (natural ${S.language} voices)${S.cfg?.sarvam_tts ? "" : " or set SARVAM_API_KEY"}.`);
     }
     S.speaking = true; setStatus("Speaking…", "speaking");
     if ($("bargeIn").checked && $("sttMode").value === "browser") listen(true);
@@ -514,7 +595,14 @@ function fillerText() {
 }
 
 function speakFiller() {
-  if (!$("voiceOn").checked || !("speechSynthesis" in window)) return;
+  if (!$("voiceOn").checked) return;
+  if (useSarvam(S.language, S.locale)) {
+    if (S.fillerClip?.language !== S.language) return;
+    S.fillerAudio = new Audio(S.fillerClip.url);   // the reply's speakSarvam() stops it if it is still playing
+    S.fillerAudio.play().catch(() => {});
+    return;
+  }
+  if (!("speechSynthesis" in window)) return;
   const voice = pickVoice(S.locale);
   const text = fillerText();
   if (!voice || !text) return;
@@ -537,7 +625,7 @@ function showTiming() {
     + `<div class="metric total ${grade}" title="End of the retailer's speech to the agent's voice"><span>Retailer stops → agent speaks</span><b>≈ ${ms(total)}</b></div>`;
 }
 
-function stopSpeaking() { S.speaking = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+function stopSpeaking() { S.speaking = false; stopAudio(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 
 // ---------------------------------------------------------------- speech in
 function listen(bargeInMode = false) {

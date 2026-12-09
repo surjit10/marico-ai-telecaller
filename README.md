@@ -39,7 +39,7 @@ tier removes that.
 
 | Capability (brief §4) | Where |
 |---|---|
-| Two-way voice interface | `web/` Call Console (Chrome speech recognition or Groq Whisper; browser speech synthesis), `app/server.py` |
+| Two-way voice interface | `web/` Call Console (Chrome speech recognition or Groq Whisper; browser voices, Sarvam voice where the browser has none), `app/server.py` |
 | Retailer identification | `verify_identity` tool; call brief revealed only after the shop confirms (`app/agent.py`) |
 | Preferred language + switching | fixed lines in 11 languages and switch detection in `app/language.py`; `set_language` tool |
 | Personalisation, recommendations | `app/recommender.py` (replenish, substitute, 1 cross-sell, 1 upsell, with reasons) |
@@ -70,7 +70,7 @@ tier removes that.
 | Business logic (no AI) | `app/planner.py`, `app/recommender.py`, `app/catalogue.py`, `app/order_state.py`, `app/timeparse.py` | When to call, what and how much, SKU and unit resolution, order state machine, callback times |
 | Bridge | `app/tools.py` | The 15 tools the LLM may call; identity gate; task records |
 | AI | `app/llm.py`, `app/agent.py`, `app/language.py`, `app/prompts/system.md` | Provider adapters + fallback chain, conversation loop, languages |
-| Voice + API | `app/server.py`, `app/voice/stt.py`, `web/` | Call Console, call API, Whisper STT, mock OMS endpoint |
+| Voice + API | `app/server.py`, `app/voice/stt.py`, `app/voice/tts.py`, `web/` | Call Console, call API, Whisper STT, Sarvam TTS, mock OMS endpoint |
 | Integration | `app/oms_mock.py`, `app/records.py` | Idempotent mock distributor OMS; orders JSON/CSV; task CSVs; call logs |
 
 ## Outputs
@@ -89,7 +89,11 @@ tier removes that.
   MRP is reference only. Box/case sizes are not in the data, so they are always clarified. No delivery dates are
   promised.
 - All calls are simulated in the browser; no real numbers are dialled.
-- Voice quality depends on the browser: Chrome is needed for speech recognition, and spoken replies need a voice
-  for the call's language installed in the browser/OS (Hindi and English are common; others vary). Groq Whisper
-  covers recognition for all languages.
+- Spoken replies use the browser's voices where it has one for the call language. **Microsoft Edge** has natural
+  male and female voices for Hindi, Indian English, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi and Gujarati;
+  Chrome on Linux has Hindi and English only, and no browser has Odia. Where the browser has no voice, the console
+  uses the **Sarvam "Bulbul" voice** (`SARVAM_API_KEY` in `.env`; male `shubh`, female `ishita`), fetched through
+  `/api/tts` so the key stays on the server. Settings → Voice engine can force Sarvam or browser-only. If Sarvam fails
+  or its credit runs out, the console falls back to the browser voice, then to text. Sarvam has no Assamese voice, so
+  Assamese calls are shown as text. Speech recognition works in Chrome or Edge; Groq Whisper covers all languages.
 - Regional-language fixed lines (greeting, closing) should be reviewed by native speakers before a pilot.

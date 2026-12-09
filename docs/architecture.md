@@ -22,12 +22,12 @@ covered by an automated test.
  Browser · Call Console (web/)                                        Operator view, Chrome on localhost
  ┌────────────────────────────────────────────────────────────────────────────────────────────────────┐
  │ mic ─► speech-to-text: Web Speech API (locale follows call language)  OR  audio clip ─► /api/stt     │
- │ speaker ◄─ text-to-speech: speechSynthesis, voice chosen by locale (hi-IN, ta-IN, …)               │
+ │ speaker ◄─ text-to-speech: speechSynthesis by locale; Sarvam MP3 via /api/tts where no voice exists │
  │ live panels: call brief · transcript · cart + read-back state · order JSON · tool trace + latency   │
  └───────────────┬──────────────────────────────────────────────────────────────▲────────────────────┘
                  │ POST /api/turn {text, stt confidence}                          │ reply text + state JSON
  ┌───────────────▼──────────────────────────────────────────────────────────────┴────────────────────┐
- │ FastAPI (app/server.py)                                   /api/stt → Groq Whisper (app/voice/stt.py) │
+ │ FastAPI (app/server.py)     /api/stt → Groq Whisper (app/voice/stt.py) · /api/tts → Sarvam (tts.py) │
  │   Agent (app/agent.py): per-call session, language switch detection, token budget, fallback chain   │
  │     │  LLM adapters (app/llm.py): Groq gpt-oss-120b → Gemini → qwen → gpt-oss-20b; Anthropic option  │
  │     ▼  15 tools (app/tools.py) - the ONLY bridge from the model to business logic                    │
@@ -44,7 +44,7 @@ covered by an automated test.
 |---|---|---|---|
 | **Voice interface** | Browser Call Console, hands-free turn-taking, barge-in (headset), typed fallback | Runs on any laptop; no telephony needed for a simulated call (brief: calls must be simulated) | Telephony via a CPaaS/SIP provider with streaming audio (e.g. Pipecat / LiveKit Agents style pipeline) |
 | **Speech-to-text** | Chrome Web Speech API in the call's locale; **Groq Whisper** option that auto-detects language and returns a confidence | Free; Whisper handles language switches that a fixed-locale recogniser cannot | Streaming Indian-language STT (vendor or self-hosted), per-language accuracy tests |
-| **Text-to-speech** | Browser `speechSynthesis`, voice picked by locale; Hindi written in Devanagari for voice calls. The agent's persona follows the voice: a female voice speaks as Ananya ("bol rahi hoon"), a male one as Aarav ("bol raha hoon"), set per call by the console | Free and instant | Natural Indian voices (vendor TTS), cached audio for fixed phrases (greeting, closing) |
+| **Text-to-speech** | Browser `speechSynthesis`, voice picked by locale; where the browser has no voice for the language (Odia everywhere; Bengali, Tamil … in Chrome), Sarvam "Bulbul" through the server (`/api/tts`, key server-side, repeated lines cached, falls back to browser voice then text). Hindi written in Devanagari for voice calls. The agent's persona follows the voice: a female voice speaks as Ananya ("bol rahi hoon"), a male one as Aarav ("bol raha hoon"), set per call by the console | Free and instant | Natural Indian voices (vendor TTS), cached audio for fixed phrases (greeting, closing) |
 | **Language model** | Groq `openai/gpt-oss-120b` with tool calling; automatic fallback to other models on rate limits/errors; provider switch by `.env` | Fast, free tier; adapters avoid vendor lock-in | An LLM gateway: model routing by task, caching, rate limiting, evaluation-gated releases |
 | **Conversation logic** | Short system prompt + live state note each turn; progressive disclosure; 15 tools; templated greeting/closing in 11 languages; code-level language-switch detection | Rules in code are testable; small prompts are cheap and fast | Same pattern; versioned prompt/policy registry; language packs |
 | **Recommendation engine** | Rule-based, explainable scores and formulas (see `business_logic.md`) | Transparent, works on small synthetic data | Propensity models trained on pilot outcomes, A/B tested against the rules |
@@ -96,7 +96,7 @@ covered by an automated test.
 - **Unclear speech:** low-confidence turns are flagged so no order line can come from them (CS18).
 - **Dropped call:** an unconfirmed cart is never placed; a callback task is created instead (CS21).
 - **Every call is logged** turn by turn (text, tool calls, latency, tokens, model used) in `outputs/call_logs/`.
-- **Tests:** 187 automated tests with a scripted model (no API key) plus a live scenario suite of 42 scenarios
+- **Tests:** 200 automated tests with a scripted model (no API key) plus a live scenario suite of 42 scenarios
   (the workbook's 19, 4 of our own, the brief's 6 surprise scenarios and 13 in the nine regional languages of the
   data) - see `docs/test_report.md`.
 

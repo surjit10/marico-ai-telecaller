@@ -52,6 +52,16 @@ GEMINI_KEYS = [k for k in [os.getenv("GEMINI_API_KEY", "")] + [os.getenv(f"GEMIN
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
+# ---------------------------------------------------------------- voice (text-to-speech)
+# Sarvam "Bulbul" speaks 11 Indian languages (incl. Odia, which no browser has). Used by the console where the
+# browser has no voice for the call language, or always if chosen in Settings. Empty key -> browser voices only.
+SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "").strip()
+SARVAM_TTS_MODEL = os.getenv("SARVAM_TTS_MODEL", "bulbul:v3").strip()
+SARVAM_SPEAKER_FEMALE = os.getenv("SARVAM_SPEAKER_FEMALE", "ishita").strip()
+SARVAM_SPEAKER_MALE = os.getenv("SARVAM_SPEAKER_MALE", "shubh").strip()
+SARVAM_PACE = float(os.getenv("SARVAM_PACE", "1.0"))
+SARVAM_TIMEOUT_S = float(os.getenv("SARVAM_TIMEOUT_S", "12"))
+
 # ---------------------------------------------------------------- conversation
 AGENT_NAME = os.getenv("AGENT_NAME", "Aarav")                     # male persona
 AGENT_NAME_FEMALE = os.getenv("AGENT_NAME_FEMALE", "Ananya")       # female persona

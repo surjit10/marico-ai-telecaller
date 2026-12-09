@@ -95,10 +95,17 @@
       <div class="setting-group">
         <div class="setting-title">Speaking</div>
         <label class="toggle"><input type="checkbox" id="voiceOn" checked><span class="switch"></span>
-          <span><b>Speak agent replies</b><small>Uses the browser's voice for the call language</small></span></label>
+          <span><b>Speak agent replies</b><small>Browser voice, or the Sarvam voice where the browser has none</small></span></label>
+        <label class="field">Voice engine
+          <select id="ttsEngine">
+            <option value="auto">Auto: browser voice, Sarvam where missing</option>
+            <option value="sarvam">Sarvam voice always</option>
+            <option value="browser">Browser voice only</option>
+          </select>
+        </label>
         <label class="field">Agent voice
           <select id="personaMode">
-            <option value="auto">Auto: match the browser's voice</option>
+            <option value="auto">Auto: match the voice that will speak</option>
             <option value="female">Female (Ananya)</option>
             <option value="male">Male (Aarav)</option>
           </select>

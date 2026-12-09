@@ -11,7 +11,7 @@ The open points are listed in section 6.
 
 | Capability | How it is met | Evidence | Status |
 |---|---|---|---|
-| Voice interaction | Browser Call Console: speech recognition (Chrome Web Speech, or Groq Whisper with language detection), spoken replies, hands-free turn-taking, barge-in, echo guard, typed fallback | `web/`, `app/server.py`, `app/voice/stt.py`; tests `test_server.py` | ✅ |
+| Voice interaction | Browser Call Console: speech recognition (Chrome Web Speech, or Groq Whisper with language detection), spoken replies (browser voices; Sarvam voice where the browser has none, e.g. Odia), hands-free turn-taking, barge-in, echo guard, typed fallback | `web/`, `app/server.py`, `app/voice/stt.py`, `app/voice/tts.py`; tests `test_server.py`, `test_tts.py` | ✅ |
 | Retailer identification | The call is placed to the shop's own contact ID; the person must say yes (or the shop name) before history and prices enter the prompt | `app/tools.py:_verify_identity`, `app/language.py:confirms_identity`; tests `test_hello_does_not_confirm_identity`, `test_same_name_shops_are_told_apart_by_the_number_dialled`; live CS15 | ✅ |
 | Language adaptation | Greets in the retailer's preferred language (fixed lines for all 10 data languages and English); switches mid-call, detected in code | `app/language.py`; live CS05, S1, RL1–RL13 (all 10 data languages) | ✅ |
 | Personalisation | Call brief from purchase history: last order, usual volume, trend, suggested quantity, with reasons | `app/recommender.py`, `outputs/call_briefs/` | ✅ |
@@ -76,6 +76,6 @@ The open points are listed in section 6.
 | Point | Impact | Mitigation |
 |---|---|---|
 | LLM capacity on free tiers | Rate limits and provider overload cause slower turns or a "please repeat" | Fallback across models and up to nine Groq keys (only keys from separate accounts add capacity); rate-limited models rest instead of being retried each turn; a paid tier removes this |
-| Voice quality depends on the browser | Chrome provides Hindi; regional voices vary by machine | Groq Whisper for recognition in all languages; vendor TTS in production |
+| Voice quality depends on the browser | Chrome provides Hindi; regional voices vary by machine | Sarvam voice fills languages the browser lacks (not Assamese); Groq Whisper for recognition in all languages |
 | Regional fixed lines | Written without native-speaker review | Review before any pilot |
 | Live scenario runs | Free-tier models: when limits are hit, turns fall back to slower models | See `docs/test_report.md` for the clean run of all 42 scenarios on the final code |

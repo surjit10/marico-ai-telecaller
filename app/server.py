@@ -16,7 +16,7 @@ from collections import OrderedDict
 from functools import lru_cache
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -26,7 +26,7 @@ from app.data_store import get_store
 from app.language import FILLER_LINE, LANGUAGES, LOCALES
 from app.llm import LLMError
 from app.recommender import compact_brief_for_llm
-from app.voice import stt
+from app.voice import stt, tts
 
 WEB_DIR = config.BASE_DIR / "web"
 MAX_SESSIONS = 50
@@ -79,7 +79,7 @@ def health() -> dict:
     return {"ok": True, "sim_date": config.SIM_DATE.isoformat(), "llm_provider": config.LLM_PROVIDER,
             "llm_key_set": bool({"groq": config.GROQ_API_KEY, "gemini": config.GEMINI_API_KEY,
                                  "anthropic": config.ANTHROPIC_API_KEY}.get(config.LLM_PROVIDER)),
-            "whisper_stt": stt.available(), "active_calls": len(_calls)}
+            "whisper_stt": stt.available(), "sarvam_tts": tts.available(), "active_calls": len(_calls)}
 
 
 @app.get("/api/config")
@@ -87,7 +87,8 @@ def ui_config() -> dict:
     return {"languages": LANGUAGES, "locales": LOCALES, "whisper_stt": stt.available(),
             "agent_name": config.AGENT_NAME, "agent_names": {"male": config.AGENT_NAME, "female": config.AGENT_NAME_FEMALE},
             "agent_gender": config.AGENT_GENDER, "sim_date": config.SIM_DATE.isoformat(),
-            "default_hindi_script": "devanagari", "fillers": FILLER_LINE}
+            "default_hindi_script": "devanagari", "fillers": FILLER_LINE,
+            "sarvam_tts": tts.available(), "sarvam_languages": list(tts.LANGUAGE_CODES)}
 
 
 @app.get("/api/retailers")
@@ -183,6 +184,25 @@ def speech_to_text(audio: UploadFile = File(...), language_hint: str = Form(""))
         return stt.transcribe(audio.file.read(), audio.filename or "turn.webm", language_hint or None)
     except stt.STTError as exc:
         raise HTTPException(503, str(exc)) from exc
+
+
+class TTSRequest(BaseModel):
+    text: str = Field(..., max_length=tts.MAX_CHARS)
+    language: str = "Hindi"
+    gender: str = Field("female", pattern="^(male|female)$")
+
+
+@app.post("/api/tts")
+def text_to_speech(req: TTSRequest) -> Response:
+    """Speak a reply with Sarvam (MP3). The console calls this only where the browser has no voice, or when
+    the Sarvam voice is chosen; on an error it falls back to the browser voice or to text."""
+    try:
+        audio, info = tts.synthesize(req.text, req.language, req.gender)
+    except tts.TTSError as exc:
+        raise HTTPException(exc.status, str(exc)) from exc
+    return Response(audio, media_type=tts.MIME, headers={
+        "X-TTS-Speaker": info["speaker"], "X-TTS-Ms": str(info["ms"]), "X-TTS-Cached": str(info["cached"]).lower(),
+        "Cache-Control": "no-store"})
 
 
 # ----------------------------------------------------------------------------- mock distributor OMS
