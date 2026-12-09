@@ -27,6 +27,7 @@ microphone when asked. Typing always works as a fallback.
 | Text-only call in the terminal | `.venv/bin/python scripts/chat_cli.py R064` |
 | Live scenario suite (uses LLM quota) | `.venv/bin/python scripts/run_scenarios.py --only S1,S2,S3,S4,S5,S6 --max-calls 80` |
 | Impact model workbook | `.venv/bin/python scripts/build_impact_model.py` |
+| Crash-recovery demo: two servers share calls in Redis, one is killed mid-turn (no API key) | `docker run -d --rm --name telecaller-redis -p 6379:6379 redis:7-alpine` then `.venv/bin/python scripts/crash_demo.py` |
 
 **Models.** Runs on free tiers by default: Groq `openai/gpt-oss-120b`. When a model hits its free per-minute limit
 or returns an error, `LLM_FALLBACK_CHAIN` moves the request to the next model (the same model on the other Groq keys, then Gemini

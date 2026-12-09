@@ -242,7 +242,7 @@ async function startCall() {
     const gender = await choosePersona(r.language);
     const d = await api("/api/call/start", { retailer_id: rid, hindi_script: $("hindiScript").value, agent_gender: gender });
     S.gender = d.agent?.gender || gender; S.agentName = d.agent?.name;
-    S.callId = d.call_id; S.ended = d.ended;
+    S.callId = d.call_id; S.ended = d.ended; S.turnSeq = 0;
     S.retailerName = d.retailer.name;
     $("callName").textContent = d.retailer.name;
     $("callMeta").textContent = `${d.retailer.retailer_id} · ${d.retailer.city} · distributor ${d.retailer.distributor_id} · call ${d.call_id}`;
@@ -281,6 +281,24 @@ function setCallUi(live) {
   if (live) $("textInput").focus();
 }
 
+// A turn is sent with a number. If the server handling it fails (crash, restart, overload), the same turn is
+// sent again: with shared state (STATE_BACKEND=redis) another server continues the call, and a turn that already
+// ran is answered from its saved reply instead of running twice.
+async function postTurn(body, attempts = 4) {
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch("/api/turn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) return data;
+      if (i >= attempts || ![409, 502, 503, 504].includes(r.status)) throw new Error(data.detail || `HTTP ${r.status}`);
+    } catch (e) {
+      if (i >= attempts || !(e instanceof TypeError)) throw e;   // TypeError = network failure
+    }
+    setStatus("Reconnecting…", "thinking");
+    await new Promise((res) => setTimeout(res, 1000 * i));
+  }
+}
+
 async function sendTurn(text, confidence = null, viaVoice = false, sttMs = null) {
   if (!S.callId || S.ended || S.busy) return;
   S.busy = true;
@@ -290,7 +308,7 @@ async function sendTurn(text, confidence = null, viaVoice = false, sttMs = null)
   const filler = setTimeout(() => { if (S.busy) speakFiller(); }, 1200);
   const sent = performance.now();
   try {
-    const d = await api("/api/turn", { call_id: S.callId, text, confidence, stt_ms: sttMs });
+    const d = await postTurn({ call_id: S.callId, text, confidence, stt_ms: sttMs, turn_id: `${S.callId}:${++S.turnSeq}` });
     clearTimeout(filler);
     S.busy = false;
     S.timing = { stt: sttMs, roundTrip: Math.round(performance.now() - sent), agent: d.latency_ms, replyAt: performance.now() };

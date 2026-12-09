@@ -131,6 +131,22 @@ class Agent:
         self.totals = {"input_tokens": 0, "output_tokens": 0, "llm_calls": 0}
         self._base_prompt = (config.PROMPTS_DIR / "system.md").read_text(encoding="utf-8")
 
+    # ------------------------------------------------------------------ saving a call (STATE_BACKEND=redis)
+    def __getstate__(self) -> dict:
+        """Call state only: model clients and the prompt file are recreated where the call continues."""
+        state = self.__dict__.copy()
+        for key in ("llm", "fallbacks", "_base_prompt"):
+            state.pop(key, None)
+        state["_llm_spec"] = (getattr(self.llm, "provider", None), getattr(self.llm, "model", None))
+        return state
+
+    def __setstate__(self, state: dict) -> None:
+        spec = state.pop("_llm_spec", (None, None))
+        self.__dict__.update(state)
+        self.llm = make_llm(*spec) if spec[0] in ("groq", "gemini", "anthropic") else make_llm()
+        self.fallbacks = make_fallback_chain()
+        self._base_prompt = (config.PROMPTS_DIR / "system.md").read_text(encoding="utf-8")
+
     # ------------------------------------------------------------------ prompt & context
     def system_prompt(self) -> str:
         r = self.session.retailer

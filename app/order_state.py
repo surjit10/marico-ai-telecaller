@@ -204,7 +204,7 @@ class OrderSession:
                                 "full order back again, then ask for confirmation.")}
 
         quantities = {sku: line.qty_units for sku, line in self.cart.lines.items()}
-        ok, short = self.store.reserve(self.distributor_id, quantities)
+        ok, short = self.store.reserve(self.distributor_id, quantities, owner=self.call_id)
         if not ok:
             return {"ok": False, "error": "stock_changed", "available_now": short,
                     "message": "Stock changed during the call. Tell the retailer the available quantities and "
@@ -212,7 +212,11 @@ class OrderSession:
 
         now = datetime.now().astimezone()
         rid = self.retailer["retailer_id"]
-        order_id = next_order_id(rid)
+        from app import state
+        shared = state.shared()
+        # with shared state, a replayed confirmation (retry after a crash) gets the same order number
+        order_id = (shared.order_id_for_call(self.call_id, f"ORD-{config.SIM_DATE:%Y%m%d}-{rid}-") if shared
+                    else next_order_id(rid))
         hold = self.cart.total > self.retailer["typical_order_value_inr"] * config.HARD_CAP_MULTIPLIER
         self.confirmed_order = {
             "order_id": order_id,

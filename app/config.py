@@ -77,7 +77,12 @@ TURN_TIME_BUDGET_S = float(os.getenv("TURN_TIME_BUDGET_S", "20"))
 # is refused ("all lines busy"). Calls idle this long (the retailer's browser closed) are cleared.
 MAX_LIVE_CALLS = int(os.getenv("MAX_LIVE_CALLS", "200"))
 SESSION_IDLE_S = float(os.getenv("SESSION_IDLE_S", "900"))
-WORKER_THREADS = int(os.getenv("WORKER_THREADS", "256"))   # turns wait on the LLM, so threads are cheap  # after this, no new model request in a turn
+WORKER_THREADS = int(os.getenv("WORKER_THREADS", "256"))   # turns wait on the LLM, so threads are cheap
+# Where live calls are kept (app/state.py): "memory" (one server process, the default) or "redis" (several server
+# processes share calls, stock reservations and order numbers; a call survives a server crash).
+STATE_BACKEND = os.getenv("STATE_BACKEND", "memory").strip().lower()
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+REDIS_PREFIX = os.getenv("REDIS_PREFIX", "telecaller:")  # after this, no new model request in a turn
 HISTORY_TURNS_KEPT = 6           # retailer turns kept in context on free providers (per-minute token limits)
 OLD_TOOL_RESULT_CHARS = 240      # older tool results are shortened to this many characters (free providers)
 

@@ -154,6 +154,25 @@ recommendation service, `order_state`/`tools` → dialogue manager + order servi
 
 ### 6.5 Reliability at scale
 
+**Built and demonstrated: shared call state (`STATE_BACKEND=redis`, `app/state.py`).** The servers keep no call
+in memory: after every turn the call (conversation, cart, read-back and identity state) is saved to Redis, so the
+next turn can go to any server behind the load balancer, and a call survives a server crash. Everything that must
+happen exactly once is enforced in Redis rather than in one process:
+
+| Risk with several servers | Guard |
+|---|---|
+| A turn is retried after a crash or a double send, and "add 12" runs twice | Each turn carries a `turn_id`; the reply is saved with the call in one transaction, and a repeated `turn_id` is answered from it without running the tools again |
+| Two servers work on the same call at once | A per-call lock in Redis, renewed every 1.7 s while the turn runs; a crashed holder's lock expires within 5 s |
+| Two servers sell the same last units | Stock reserved by one atomic Redis script (all lines or none), at most once per call, so a replayed confirmation reserves nothing new |
+| Duplicate or clashing order numbers | One order number per call (`HSETNX`), from a shared counter; the order system already rejects a repeated idempotency key |
+
+`scripts/crash_demo.py` runs two server processes on one Redis, kills one in the middle of a turn, and finishes the
+call on the other: 12 items in the cart (not 24), one order, stock reserved once. `tests/test_shared_state.py`
+covers the same guarantees with an in-memory Redis. Without Redis (`STATE_BACKEND=memory`, the default) a single
+process runs as before, refusing new calls at `MAX_LIVE_CALLS` rather than dropping live ones. In production the
+confirmed order goes to a database (the system of record); Redis holds only live calls, for an hour.
+
+
 Multiple carriers and speech vendors with failover; graceful degradation (shorter flows when the model is slow,
 a WhatsApp order link when speech fails); atomic stock reservations; idempotent orders; per-language canary
 releases; dashboards by language, distributor and model version.

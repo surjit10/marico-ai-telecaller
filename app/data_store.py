@@ -162,7 +162,9 @@ class DataStore:
     # ------------------------------------------------------------------ inventory
     def available(self, distributor_id: str, sku_id: str) -> int:
         key = (distributor_id, sku_id)
-        return max(0, self._stock.get(key, 0) - self._reserved.get(key, 0))
+        shared = _shared_state()
+        reserved = shared.reserved(distributor_id, sku_id) if shared else self._reserved.get(key, 0)
+        return max(0, self._stock.get(key, 0) - reserved)
 
     def stock_label(self, distributor_id: str, sku_id: str) -> str:
         qty = self.available(distributor_id, sku_id)
@@ -170,8 +172,15 @@ class DataStore:
             return "Out of stock"
         return "Low stock" if qty <= 15 else "Available"
 
-    def reserve(self, distributor_id: str, lines: dict[str, int]) -> tuple[bool, dict[str, int]]:
-        """Atomically reserve all lines or none. Returns (ok, shortfalls {sku: available})."""
+    def reserve(self, distributor_id: str, lines: dict[str, int], owner: str | None = None) -> tuple[bool, dict[str, int]]:
+        """Atomically reserve all lines or none. Returns (ok, shortfalls {sku: available}).
+
+        With STATE_BACKEND=redis the reservation is made in Redis (shared by every server process) and at most once
+        per owner (the call), so a replayed confirmation reserves nothing new."""
+        shared = _shared_state()
+        if shared and owner:
+            stock = {sku: self._stock.get((distributor_id, sku), 0) for sku in lines}
+            return shared.reserve(distributor_id, lines, stock, owner)
         with self._lock:
             short = {sku: self.available(distributor_id, sku)
                      for sku, qty in lines.items() if qty > self.available(distributor_id, sku)}
@@ -197,6 +206,11 @@ class DataStore:
 
     def add_runtime_dnc(self, retailer_id: str) -> None:
         self.runtime_dnc.add(retailer_id)
+
+
+def _shared_state():
+    from app import state
+    return state.shared()
 
 
 @lru_cache(maxsize=1)

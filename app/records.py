@@ -46,8 +46,9 @@ def write_task(kind: str, row: dict) -> None:
 def write_order(order: dict) -> Path:
     path = config.ORDERS_DIR / f"{order['order_id']}.json"
     with _lock:
+        replay = path.exists()          # the same order written again (a retried turn): no second CSV row
         path.write_text(json.dumps(order, indent=2, ensure_ascii=False), encoding="utf-8")
-        for line in order["lines"]:
+        for line in ([] if replay else order["lines"]):
             _append_csv(config.ORDERS_DIR / "orders.csv", ORDER_CSV_FIELDS, {
                 **line, "order_id": order["order_id"], "created_at": order["created_at"],
                 "retailer_id": order["retailer_id"], "distributor_id": order["distributor_id"],

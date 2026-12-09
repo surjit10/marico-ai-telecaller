@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import config, oms_mock
+from app import config, oms_mock, state
 from app.agent import Agent, AgentTurn
 from app.data_store import get_store
 from app.language import FILLER_LINE, LANGUAGES, LOCALES
@@ -102,7 +102,8 @@ def health() -> dict:
     return {"ok": True, "sim_date": config.SIM_DATE.isoformat(), "llm_provider": config.LLM_PROVIDER,
             "llm_key_set": bool({"groq": config.GROQ_API_KEY, "gemini": config.GEMINI_API_KEY,
                                  "anthropic": config.ANTHROPIC_API_KEY}.get(config.LLM_PROVIDER)),
-            "whisper_stt": stt.available(), "sarvam_tts": tts.available(), "active_calls": len(_calls)}
+            "whisper_stt": stt.available(), "sarvam_tts": tts.available(), "state_backend": config.STATE_BACKEND,
+            "active_calls": state.shared().live_calls() if state.shared() else len(_calls)}
 
 
 @app.get("/api/config")
@@ -141,6 +142,8 @@ class TurnRequest(BaseModel):
     text: str = ""
     confidence: float | None = Field(None, ge=0, le=1)
     stt_ms: int | None = Field(None, ge=0)        # time to recognise the retailer's speech (browser-measured)
+    turn_id: str | None = Field(None, max_length=64)  # the console numbers its turns; a retried turn is answered
+                                                      # from the saved reply and never runs twice
 
 
 @app.post("/api/call/start")
@@ -154,16 +157,21 @@ def start_call(req: StartRequest) -> dict:
     rid = req.retailer_id.strip().upper()
     if rid not in store.retailers:
         raise HTTPException(404, f"Unknown retailer {rid}")
-    with _calls_lock:
-        if not _make_room():
-            raise HTTPException(503, f"All {config.MAX_LIVE_CALLS} lines are busy. Try again in a minute.")
+    shared = state.shared()
+    if not shared:
+        with _calls_lock:
+            if not _make_room():
+                raise HTTPException(503, f"All {config.MAX_LIVE_CALLS} lines are busy. Try again in a minute.")
     try:
         agent = Agent(rid, hindi_script=req.hindi_script, agent_gender=req.agent_gender)
     except LLMError as exc:
         raise HTTPException(503, f"LLM not configured: {exc}") from exc
     turn = agent.start()
-    with _calls_lock:
-        _calls[agent.session.call_id] = _Call(agent)
+    if shared:
+        shared.save_call(agent.session.call_id, agent)
+    else:
+        with _calls_lock:
+            _calls[agent.session.call_id] = _Call(agent)
     out = _turn_json(agent, turn)
     out["retailer"] = {k: agent.session.retailer[k] for k in ("retailer_id", "name", "city", "language",
                                                              "distributor_id", "calling_window", "segment")}
@@ -173,32 +181,54 @@ def start_call(req: StartRequest) -> dict:
     return out
 
 
+def _with_call(call_id: str, work, turn_id: str | None = None, save: bool = True):
+    """Run work(agent) on a call with one turn at a time. Memory mode: the call in this process. Redis mode: the
+    call is loaded from Redis under a lock shared by all server processes and saved back with the reply, so the
+    next turn (or a retry after a crash) can go to any server."""
+    shared = state.shared()
+    if not shared:
+        call = _get_call(call_id)
+        with call.lock:
+            return work(call.agent)
+    try:
+        with shared.call_lock(call_id):
+            saved = shared.saved_reply(call_id, turn_id)
+            if saved is not None:                     # a retried turn: answer it again, do not run it again
+                return saved
+            agent = shared.load_call(call_id)
+            if agent is None:
+                raise HTTPException(404, f"Unknown call {call_id}. Start a new call.")
+            out = work(agent)
+            if save:
+                shared.save_call(call_id, agent, turn_id, out)
+            return out
+    except state.CallBusy as exc:
+        raise HTTPException(409, "The previous turn of this call is still running. Retry shortly.") from exc
+
+
 @app.post("/api/turn")
 def turn(req: TurnRequest) -> dict:
-    call = _get_call(req.call_id)
-    with call.lock:
+    def work(agent: Agent) -> dict:
         if req.stt_ms is not None:
-            call.agent._log({"event": "stt", "ms": req.stt_ms})
+            agent._log({"event": "stt", "ms": req.stt_ms})
         try:
-            result = call.agent.respond(req.text, stt_confidence=req.confidence)
+            result = agent.respond(req.text, stt_confidence=req.confidence)
         except LLMError as exc:                       # configuration errors are reported to the operator
             raise HTTPException(503, str(exc)) from exc
-        return _turn_json(call.agent, result)
+        return _turn_json(agent, result)
+    return _with_call(req.call_id, work, req.turn_id)
 
 
 @app.post("/api/call/{call_id}/hangup")
 def hangup(call_id: str) -> dict:
-    call = _get_call(call_id)
-    with call.lock:
-        snap = call.agent.hangup()
-    return {"state": snap, "order": call.agent.session.order.confirmed_order}
+    return _with_call(call_id, lambda agent: {"state": agent.hangup(), "order": agent.session.order.confirmed_order})
 
 
 @app.get("/api/call/{call_id}/state")
 def call_state(call_id: str) -> dict:
-    agent = _get_call(call_id).agent
-    return {"state": agent.session.snapshot(), "order": agent.session.order.confirmed_order,
-            "totals": agent.totals, "language": agent.session.language}
+    return _with_call(call_id, lambda agent: {
+        "state": agent.session.snapshot(), "order": agent.session.order.confirmed_order,
+        "totals": agent.totals, "language": agent.session.language}, save=False)
 
 
 @app.post("/api/stt")
