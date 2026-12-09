@@ -115,11 +115,23 @@ ORDER_CLAIM_PATTERNS = [
     rf"{_ORDER}.{{0,40}}?{_DONE}",                                # "aapka order confirm ho gaya", "Order confirmed!"
     r"\b(has|have)\s+been\s+(placed|confirmed)\b",
     r"\b[A-Z]{2,5}-\d{4,}",                                       # an invented reference like "MO-20231120-001"
+    # the plain "order ho gaya" and its equivalents in the call languages (at most one word in between)
+    r"\border\s+(\w+\s+)?(ho\s+gay[ai]|ho\s+chuka|lag\s+gaya)\b",
+    r"ऑर्डर\s+(\S+\s+)?(हो\s+गया|हो\s+गई|हो\s+चुका|लग\s+गया|झाली|झाला|झाले)",           # Hindi, Marathi
+    r"অর্ডার\s+(\S+\s+)?(হয়ে\s+গেছে|হয়ে\s+গিয়েছে|নেওয়া\s+হয়েছে|কনফার্ম\s+হয়েছে)",  # Bengali
+    r"ઓર્ડર\s+(\S+\s+)?(થઈ\s+ગયો|થઈ\s+ગયું|નોંધાઈ\s+ગયો|કન્ફર્મ\s+થઈ\s+ગયો)",          # Gujarati
+    r"ఆర్డర్\s+(\S+\s+)?(అయింది|నమోదు\s+అయింది|కన్ఫర్మ్\s+అయింది)",                    # Telugu
+    r"ಆರ್ಡರ್\s+(\S+\s+)?(ಆಗಿದೆ|ಕನ್ಫರ್ಮ್\s+ಆಗಿದೆ)",                                    # Kannada
+    r"ഓർഡർ\s+(\S+\s+)?(ആയി|സ്ഥിരീകരിച്ചു|കൺഫേം\s+ചെയ്തു)",                            # Malayalam
+    r"ଅର୍ଡର\s+(\S+\s+)?(ହୋଇଗଲା|ହୋଇଛି|କନଫର୍ମ\s+ହୋଇଛି)",                               # Odia
 ]
 
 
 _NOT_YET = re.compile(r"\b(before|once|after|will|shall|can|could|should|would|to be|if|when|kya|agar|jab)\b",
                       re.IGNORECASE)
+# right after the match: a negation ("order nahi hua", "ऑर्डर झाली नाही") or a past reference ("jo order ho gaya tha")
+_NOT_DONE_AFTER = re.compile(r"^\s*(hai\s+)?(nahi|nahin|tha|thi|था|थी|नहीं|नाही|না|નથી|లేదు|ಇಲ್ಲ|ഇല്ല|ନାହିଁ|இல்லை)(?=\W|$)",
+                             re.IGNORECASE)
 
 
 # Problems with an earlier order or delivery, by complaint category (first match wins). "galat number"
@@ -190,8 +202,11 @@ def claims_order_placed(text: str) -> bool:
     for p in ORDER_CLAIM_PATTERNS:
         for m in re.finditer(p, text, flags=re.IGNORECASE):
             context = text[max(0, m.start() - 20):m.end()]
-            if not _NOT_YET.search(context):
-                return True
+            end = re.search(r"[.!?।\n]", text[m.end():])
+            if (_NOT_YET.search(context) or _NOT_DONE_AFTER.search(text[m.end():])
+                    or (end and end.group() == "?")):          # a question ("order ho gaya?") claims nothing
+                continue
+            return True
     return False
 
 

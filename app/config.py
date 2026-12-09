@@ -72,7 +72,12 @@ AGENT_GENDER = os.getenv("AGENT_GENDER", "female").strip().lower()
 # The voice console overrides it per call (Devanagari for speech).
 HINDI_SCRIPT = os.getenv("HINDI_SCRIPT", "roman").strip().lower()
 MAX_TOOL_ROUNDS_PER_TURN = 8
-TURN_TIME_BUDGET_S = float(os.getenv("TURN_TIME_BUDGET_S", "20"))  # after this, no new model request in a turn
+TURN_TIME_BUDGET_S = float(os.getenv("TURN_TIME_BUDGET_S", "20"))
+# Parallel calls on one server process. A call in progress is never dropped to make room: at the limit a new call
+# is refused ("all lines busy"). Calls idle this long (the retailer's browser closed) are cleared.
+MAX_LIVE_CALLS = int(os.getenv("MAX_LIVE_CALLS", "200"))
+SESSION_IDLE_S = float(os.getenv("SESSION_IDLE_S", "900"))
+WORKER_THREADS = int(os.getenv("WORKER_THREADS", "256"))   # turns wait on the LLM, so threads are cheap  # after this, no new model request in a turn
 HISTORY_TURNS_KEPT = 6           # retailer turns kept in context on free providers (per-minute token limits)
 OLD_TOOL_RESULT_CHARS = 240      # older tool results are shortened to this many characters (free providers)
 

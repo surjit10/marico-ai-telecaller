@@ -246,6 +246,22 @@ def test_end_call_cannot_record_an_order_that_does_not_exist(store):
     ("Aapke order mein 15 pieces hain, total 2640. Confirm kar dijiye?", False),
     ("Once your order is confirmed you will get a WhatsApp summary.", False),
     ("Parachute 500 ml 15 pieces, total Rs 2640.", False),
+    # the plain "order ho gaya" in the call languages (found by the parallel-call load test)
+    ("Order ho gaya ji. Dhanyavaad!", True),
+    ("आपका ऑर्डर हो गया है।", True),
+    ("तुमची ऑर्डर झाली आहे.", True),
+    ("আপনার অর্ডার হয়ে গেছে।", True),
+    ("તમારો ઓર્ડર થઈ ગયો છે.", True),
+    ("మీ ఆర్డర్ అయింది.", True),
+    ("ನಿಮ್ಮ ಆರ್ಡರ್ ಆಗಿದೆ.", True),
+    ("ନିଜର ଅର୍ଡର ହୋଇଗଲା।", True),
+    ("Kya order ho gaya?", False),
+    ("Order ho gaya?", False),
+    ("पिछली बार जो ऑर्डर हो गया था उसमें 5 कम आए", False),
+    ("Order nahi hua abhi.", False),
+    ("ऑर्डर झाली नाही.", False),
+    ("Order mein Parachute add ho gaya, aur kuch?", False),
+    ("আপনার অর্ডার কনফার্ম করব?", False),
 ])
 def test_order_claim_detection(text, expected):
     assert claims_order_placed(text) is expected

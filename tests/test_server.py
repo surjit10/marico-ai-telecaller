@@ -91,3 +91,25 @@ def test_oms_endpoint_is_idempotent(client):
     assert first.status_code == 201 and again.status_code == 200 and again.json()["duplicate"]
     assert first.json()["oms_ref"] == again.json()["oms_ref"]
     assert client.post("/oms/orders", json={"order_id": "bad"}).status_code == 422
+
+
+def test_live_calls_are_never_dropped_at_capacity(client, monkeypatch):
+    """At the line limit a new call is refused; calls in progress keep working. Ended calls make room."""
+    monkeypatch.setattr(config, "MAX_LIVE_CALLS", 2)
+    a = client.post("/api/call/start", json={"retailer_id": "R064"}).json()["call_id"]
+    b = client.post("/api/call/start", json={"retailer_id": "R027"}).json()["call_id"]
+    busy = client.post("/api/call/start", json={"retailer_id": "R069"})
+    assert busy.status_code == 503 and "busy" in busy.json()["detail"]
+    assert client.post("/api/turn", json={"call_id": a, "text": "हाँ जी"}).status_code == 200
+    assert client.post("/api/turn", json={"call_id": b, "text": "हाँ जी"}).status_code == 200
+    client.post(f"/api/call/{a}/hangup")                     # an ended call frees its line
+    assert client.post("/api/call/start", json={"retailer_id": "R069"}).status_code == 200
+    assert client.post("/api/turn", json={"call_id": b, "text": "ek darjan bhej do"}).status_code == 200
+
+
+def test_idle_calls_are_cleared(client, monkeypatch):
+    monkeypatch.setattr(config, "MAX_LIVE_CALLS", 1)
+    a = client.post("/api/call/start", json={"retailer_id": "R064"}).json()["call_id"]
+    server._calls[a].touched -= config.SESSION_IDLE_S + 1     # the browser went away long ago
+    assert client.post("/api/call/start", json={"retailer_id": "R027"}).status_code == 200
+    assert client.post("/api/turn", json={"call_id": a, "text": "hello"}).status_code == 404

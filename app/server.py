@@ -29,7 +29,6 @@ from app.recommender import compact_brief_for_llm
 from app.voice import stt, tts
 
 WEB_DIR = config.BASE_DIR / "web"
-MAX_SESSIONS = 50
 
 app = FastAPI(title="Marico AI Sales Telecaller", version="1.0")
 app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
@@ -39,16 +38,40 @@ class _Call:
     def __init__(self, agent: Agent):
         self.agent = agent
         self.lock = threading.Lock()      # one turn at a time per call (barge-in can double-post)
-        self.created = time.time()
+        self.created = self.touched = time.time()
 
 
 _calls: OrderedDict[str, _Call] = OrderedDict()
 _calls_lock = threading.Lock()
 
 
+@app.on_event("startup")
+def _more_worker_threads() -> None:
+    """Each turn blocks a thread while it waits for the LLM, so the default 40 threads would cap parallel turns."""
+    import anyio.to_thread
+    anyio.to_thread.current_default_thread_limiter().total_tokens = config.WORKER_THREADS
+
+
+def _make_room() -> bool:
+    """Call with _calls_lock held. Clears idle calls, then ended ones (oldest first) if needed.
+    A call in progress is never removed. Returns False when every line is busy."""
+    now = time.time()
+    for cid, c in list(_calls.items()):
+        if now - c.touched > config.SESSION_IDLE_S:
+            del _calls[cid]
+    for cid, c in list(_calls.items()):
+        if len(_calls) < config.MAX_LIVE_CALLS:
+            break
+        if c.agent.session.ended:
+            del _calls[cid]
+    return len(_calls) < config.MAX_LIVE_CALLS
+
+
 def _get_call(call_id: str) -> _Call:
     with _calls_lock:
         call = _calls.get(call_id)
+        if call:
+            call.touched = time.time()
     if not call:
         raise HTTPException(404, f"Unknown call {call_id}. Start a new call.")
     return call
@@ -131,6 +154,9 @@ def start_call(req: StartRequest) -> dict:
     rid = req.retailer_id.strip().upper()
     if rid not in store.retailers:
         raise HTTPException(404, f"Unknown retailer {rid}")
+    with _calls_lock:
+        if not _make_room():
+            raise HTTPException(503, f"All {config.MAX_LIVE_CALLS} lines are busy. Try again in a minute.")
     try:
         agent = Agent(rid, hindi_script=req.hindi_script, agent_gender=req.agent_gender)
     except LLMError as exc:
@@ -138,8 +164,6 @@ def start_call(req: StartRequest) -> dict:
     turn = agent.start()
     with _calls_lock:
         _calls[agent.session.call_id] = _Call(agent)
-        while len(_calls) > MAX_SESSIONS:
-            _calls.popitem(last=False)
     out = _turn_json(agent, turn)
     out["retailer"] = {k: agent.session.retailer[k] for k in ("retailer_id", "name", "city", "language",
                                                              "distributor_id", "calling_window", "segment")}
