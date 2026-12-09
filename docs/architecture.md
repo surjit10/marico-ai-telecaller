@@ -185,7 +185,7 @@ flowchart LR
 - **Unclear speech:** low-confidence turns are flagged so no order line can come from them (CS18).
 - **Dropped call:** an unconfirmed cart is never placed; a callback task is created instead (CS21).
 - **Every call is logged** turn by turn (text, tool calls, latency, tokens, model used) in `outputs/call_logs/`.
-- **Tests:** 234 automated tests with a scripted or stand-in model (no API key), plus a live scenario suite of 42
+- **Tests:** 249 automated tests with a scripted or stand-in model (no API key), plus a live scenario suite of 42
   scenarios (the workbook's 19, 4 of our own, the brief's 6 surprise scenarios and 13 in the nine regional
   languages of the data) - see `docs/test_report.md`.
 
@@ -220,7 +220,7 @@ flowchart TB
 | Piece | Where | Evidence |
 |---|---|---|
 | Campaign runner (queue, rate limit, retries, callbacks) | `scripts/run_campaign.py`, `app/ratelimit.py` | 500 outlets: 808 dials, 184 calls at once in one process, 397 orders; calls stall when the model budget is too small |
-| Learning loop | `app/learning.py` → `recommender.pick_cross_sell` | Simulated market, 1,000 outlets: next-day cross-sell acceptance 57% → 64% |
+| Learning loop | `app/learning.py` → `recommender.pick_cross_sell`, `pick_upsell`, `call_focus` | Simulated market, 1,000 outlets: next-day cross-sell acceptance 62% → 66%; refused upsells drop out; open complaints followed up first |
 | Sales dashboard and field intelligence | `app/analytics.py`, `/dashboard` | Live scenario runs: 42 orders from 138 calls, ₹7 per order measured; ~₹1.5 lakh a month of sales at risk from distributor stock gaps |
 
 ---

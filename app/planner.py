@@ -50,6 +50,12 @@ def score_retailer(store: DataStore, retailer_id: str, value_rank: float) -> dic
     if brief["upsell"]:
         reasons.append(f"UPSELL:{brief['upsell']['from_sku']}->{brief['upsell']['to_sku']}")
 
+    focus = brief.get("call_focus") or {}
+    if focus.get("type") == "open_complaint":
+        reasons.append(f"OPEN_COMPLAINT:{focus['complaint_id']}")
+    elif focus.get("type") == "win_back":
+        reasons.append(f"WIN_BACK({days_since_any}d/{r['purchase_frequency_days']}d)")
+
     declining = sum(1 for row in history if row["last_qty"] < row["prev_qty"]) / len(history)
     if declining >= 0.6:
         reasons.append(f"TREND_DOWN({declining:.0%} of SKUs)")

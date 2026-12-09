@@ -12,7 +12,7 @@ from datetime import datetime, time as dtime
 from typing import Any, Callable
 
 from app import config, oms_mock, records
-from app.catalogue import CASE_WORDS, _tokens, agent_offered, mentions_pieces, retailer_named, vague_without_number
+from app.catalogue import CASE_WORDS, DOZEN_WORDS, _tokens, agent_offered, mentions_pieces, names_brand, retailer_named, vague_without_number
 from app.catalogue import search_products as _search
 from app.data_store import DataStore
 from app.language import LANGUAGES, confirms_identity
@@ -45,6 +45,7 @@ class CallSession:
         self.order = OrderSession(store, retailer_id, self.call_id)
         self.offers = {"cross_sell": 0, "upsell": 0}
         self.offered_skus: set[str] = set()
+        self.answered_offers: set[str] = set()   # offers with an accepted/declined row in offers.csv
         self.clarify_failures: dict[str, int] = {}
         self.recent_utterances: list[str] = []  # retailer utterances, used by the box-unit check
         self.low_confidence_turn = False         # set by the agent when speech recognition was unsure
@@ -213,6 +214,14 @@ def stated_quantities(text: str, product=None) -> set[int]:
     return out
 
 
+_CLOCK = re.compile(r"\b\d{1,2}[:.]\d{2}\b")
+
+
+def _mentions_dozen(text: str) -> bool:
+    low = (text or "").lower()
+    return "दर्जन" in low or any(w in low for w in DOZEN_WORDS)
+
+
 def _retailer_consented(s: CallSession, product, quantity: float | None = None) -> bool:
     """A NEW line needs the retailer's consent: they named the product in their last two turns, or the agent's
     previous reply offered it and the retailer did not say no. A "no" that gives another number ("nahi, 10
@@ -259,6 +268,16 @@ def _add_or_update_line(s: CallSession, sku_id: str, quantity: float, unit: str 
         return {"ok": False, "error": "needs_retailer_consent",
                 "message": (f"The retailer asked for {asked}, not {int(quantity)}. If stock is short, say how many are "
                             f"available and ask if they will take that many; add it only after they say yes.")}
+    # The retailer said numbers but not this one ("मुझे 11:30 चाहिए" after "10 bhej doon?"): a misheard
+    # quantity must not turn into a yes to the suggestion. Dozens, boxes and numbers for another named
+    # product are left to the checks below.
+    if (product and said and float(quantity).is_integer() and int(quantity) not in said
+            and not mentions_case([last]) and not _mentions_dozen(last)
+            and not any(names_brand(last, p) for p in s.store.products.values() if p.brand != product.brand)):
+        clock = " Speech recognition may have turned the number into a clock time." if _CLOCK.search(last) else ""
+        return {"ok": False, "error": "needs_clarification",
+                "message": (f"The retailer said '{last}', which does not contain {int(quantity)}.{clock} Ask them once "
+                            f"how many pieces of {product.label} they want; do not choose the number yourself.")}
     # "10 box bhej do" must not become 10 pieces: while the retailer talks in boxes without stating pieces,
     # a piece quantity is refused until the box size is known.
     if last and u not in CASE_WORDS and mentions_case([last]) and not mentions_pieces(last):
@@ -282,7 +301,22 @@ def _add_or_update_line(s: CallSession, sku_id: str, quantity: float, unit: str 
         if source in ("cross_sell", "upsell") and key not in s.offered_skus:
             s.offers[source] += 1
             s.offered_skus.add(key)
+        # an offered product that enters the order is an accepted offer: the learning loop needs that answer
+        answered = getattr(s, "answered_offers", set())
+        if key in s.offered_skus and key not in answered:
+            kind = source if source in ("cross_sell", "upsell") else _offer_kind(s, key)
+            if kind:
+                answered.add(key); s.answered_offers = answered
+                s.task_row("offer", offer_type=kind, sku_id=key, response="accepted", reason="added to the order")
     return res
+
+
+def _offer_kind(s: CallSession, sku: str) -> str | None:
+    if (s.brief.get("cross_sell") or {}).get("sku_id") == sku:
+        return "cross_sell"
+    if (s.brief.get("upsell") or {}).get("to_sku") == sku:
+        return "upsell"
+    return None
 
 
 def _record_offer(s: CallSession, offer_type: str, sku_id: str, response: str, reason: str = "") -> dict:
@@ -294,6 +328,11 @@ def _record_offer(s: CallSession, offer_type: str, sku_id: str, response: str, r
                     "message": f"Only {limit} {offer_type} offer per call. Do not make more offers."}
         s.offers[offer_type] += 1
         s.offered_skus.add(key)
+    answered = getattr(s, "answered_offers", set())
+    if response in ("accepted", "declined"):
+        if key in answered:            # already counted (e.g. accepted when it was added to the order)
+            return {"ok": True, "message": "Already recorded."}
+        answered.add(key); s.answered_offers = answered
     s.task_row("offer", offer_type=offer_type, sku_id=key, response=response, reason=reason)
     return {"ok": True, "message": "Recorded. Do not repeat this offer." if response == "declined" else "Recorded."}
 

@@ -83,6 +83,18 @@ instead of being asked again on every request. A paid tier keeps every turn on t
 
 Each fix has a scripted test (no API key) in `tests/test_conversation_quality.py`.
 
+## Added after the live runs (9–10 Dec, offline tests only)
+
+From manual testing in the Call Console, and three sales features. These were not part of the 42-scenario live run;
+each has scripted tests (`tests/test_order_integrity.py`, `tests/test_sales_brain.py`), 249 tests in total.
+
+- **Misheard quantity:** "मुझे 11:30 चाहिए" (speech recognition turning a number into a clock time) was taken as a
+  yes to the suggested 10. Now a quantity the retailer did not say is refused and the agent asks again.
+- **Garbled closing line:** the last line after an order is a fixed template (order number, WhatsApp, thanks).
+- **Microphone:** the browser keeps listening through short pauses (1.5 s of quiet ends the turn) and prefers a
+  transcript that contains a number.
+- **Upsell learning, basket check, open-complaint follow-up and win-back calls** (`docs/business_logic.md` §4).
+
 ## Earlier findings (8 Dec runs)
 
 Provider outages caused the first failures; the runner reports *outage turns* separately and more keys were added.

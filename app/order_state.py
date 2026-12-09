@@ -102,6 +102,7 @@ class OrderSession:
         self.confirmed_order: dict | None = None
         self.retailer_turns = 0          # incremented each time the retailer speaks
         self.readback_turn: int | None = None
+        self.basket_checked = False      # the "anything else running low?" question is asked at most once
 
     @property
     def distributor_id(self) -> str:
@@ -159,8 +160,26 @@ class OrderSession:
         return {"ok": True, "cart_total_inr": self.cart.total, "lines_in_cart": len(self.cart.lines)}
 
     # ----------------------------------------------------------------- read-back & confirm
+    def basket_gap(self) -> dict | None:
+        """The order is well below this shop's usual value and some usual, in-stock items are not in it."""
+        tov = self.retailer["typical_order_value_inr"]
+        if not self.cart.lines or getattr(self, "basket_checked", False) or \
+                self.cart.total >= tov * config.BASKET_CHECK_SHARE:
+            return None
+        usual = [row for row in self.store.retailer_history(self.retailer["retailer_id"])
+                 if row["sku_id"] not in self.cart.lines and self.store.available(self.distributor_id, row["sku_id"]) > 0]
+        usual.sort(key=lambda r: r["avg_monthly_qty"] * self.store.product(r["sku_id"]).price, reverse=True)
+        if not usual:
+            return None
+        return {"order_inr": self.cart.total, "usual_order_inr": tov,
+                "usual_items_not_ordered": [self.store.product(r["sku_id"]).label for r in usual[:2]]}
+
     def summary(self, mark_readback: bool = True) -> dict:
         lines = [asdict(line) for line in self.cart.lines.values()]
+        gap = self.basket_gap() if mark_readback else None
+        if gap:                          # ask first; the read-back comes after their answer
+            self.basket_checked = True
+            mark_readback = False
         if mark_readback and lines:
             self.cart.readback_version = self.cart.version
             self.readback_turn = self.retailer_turns
@@ -172,6 +191,14 @@ class OrderSession:
             "total_inr": total, "readback_version": self.cart.readback_version,
             "instruction": "Read back EVERY line (product, pack, quantity) and the total, then ask for a clear yes.",
         }
+        if gap:
+            result["basket_check"] = gap
+            result["instruction"] = (
+                f"Do not read back yet. This order (Rs {gap['order_inr']}) is well below this shop's usual "
+                f"Rs {gap['usual_order_inr']}. Ask ONE light question: is anything else running low, for example "
+                f"{' or '.join(gap['usual_items_not_ordered'])}? Add what they ask for; then call get_order_summary "
+                "again and read back. If they say no, read back straight away. Never push.")
+            return result
         if not lines:
             result["instruction"] = "The order is empty. Nothing to read back."
         elif total > tov * config.HARD_CAP_MULTIPLIER:

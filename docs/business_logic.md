@@ -167,12 +167,37 @@ All of these must be true (system prompt + tool limits):
 - At most **1 cross-sell and 1 upsell per call**. A second offer is **refused by code** (`record_offer` returns
   `offer_limit_reached`). A declined offer is logged with the reason and never repeated in the call.
 
-Every offer and response is written to `outputs/tasks/offers.csv`, and the next day's cross-sell choice learns
-from it (`app/learning.py`): each product's acceptance rate, per segment when there are at least 5 answers, is
-smoothed towards a 35% prior and added to the cross-sell score (`8 × (rate − 0.35)`, so strong evidence can outweigh
-a guess such as the workbook label). With no answered offers the term is 0 and the choice is unchanged. In a
-simulated market (each product with its own hidden acceptance rate, 1,000 outlets a day), learning from one day of
-answers raised cross-sell acceptance on the next day from 57% to 64% over about 840 offers.
+Every offer and response is written to `outputs/tasks/offers.csv` (an offered product that is added to the order
+is logged as accepted automatically), and the next day's offers learn from it (`app/learning.py`): each product's
+acceptance rate, per segment when there are at least 5 answers, is smoothed towards a 35% prior and added to the
+offer's score: `8 × (rate − 0.35)` for the cross-sell, so strong evidence can outweigh a guess such as the workbook
+label, and `3 × (rate − 0.35)` for the upsell, so a pack trade-up that shops keep refusing drops below the offer
+threshold. With no answered offers the term is 0 and the choice is unchanged. In a simulated market (each product
+with its own hidden acceptance rate, 1,000 outlets a day), learning from one day of answers raised cross-sell
+acceptance on the next day from 62% to 66% over about 840 offers.
+
+### Basket check
+
+When `get_order_summary` finds the order below **60% of the shop's typical order value** and some of the shop's
+usual, in-stock products are missing, it holds the read-back once and tells the agent to ask one light question:
+"is anything else running low, for example X or Y?". Whatever the answer, the read-back follows; the question is
+asked at most once per call (`OrderSession.basket_gap`, `BASKET_CHECK_SHARE`).
+
+### What the call opens with (`call_focus` in the brief)
+
+```mermaid
+flowchart TD
+    V(["Identity confirmed"]) --> C{{"Complaint logged on an earlier call<br/>in the last 30 days?"}}
+    C -- yes --> F1["Acknowledge it, ask if resolved<br/>no cross-sell or upsell this call"]
+    C -- no --> L{{"No order for more than<br/>2 ordering cycles?"}}
+    L -- yes --> F2["Win-back: we missed your order,<br/>is everything fine? note any reason"]
+    L -- no --> N["Normal call: restock first"]
+    F1 --> N
+    F2 --> N
+```
+
+The planner shows these as `OPEN_COMPLAINT:<id>` and `WIN_BACK(<days>d/<cycle>d)` reasons, and the Call Console
+shows them under "Why call today".
 
 ---
 

@@ -199,3 +199,51 @@ def test_turn_time_budget_stops_further_model_calls(store, monkeypatch):
     agent.start()
     turn = agent.respond("haan ji")
     assert turn.error and "time budget" in turn.error and len(calls) == 0
+
+
+# ------------------------------------------------------------------ misheard quantity (manual test, 9 Dec)
+def _offer_then(store, said, qty):
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]),
+        ("Parachute 500 ml 10 bhej doon?", []),
+        ("", [("add_or_update_line", {"sku_id": "P001", "quantity": qty})]), ("Ji.", []),
+    ])
+    agent.start()
+    agent.respond("haan ji")
+    return agent, agent.respond(said)
+
+
+def test_clock_time_is_not_a_yes_to_the_suggested_quantity(store):
+    agent, turn = _offer_then(store, "मुझे 11:30 चाहिए", 10)
+    res = results(turn, "add_or_update_line")[0]
+    assert res["error"] == "needs_clarification" and "clock time" in res["message"]
+    assert "P001" not in agent.session.order.cart.lines
+
+
+def test_quantity_the_retailer_said_is_added(store):
+    agent, _ = _offer_then(store, "12 पीस भेज दो", 12)
+    assert agent.session.order.cart.lines["P001"].qty_units == 12
+
+
+def test_dozen_is_not_mistaken_for_a_different_number(store):
+    agent, _ = _offer_then(store, "2 darjan bhej do", 24)
+    assert agent.session.order.cart.lines["P001"].qty_units == 24
+
+
+def test_goodbye_after_an_order_is_a_fixed_line(store):
+    agent = make_agent(store, "R064", [
+        ("", [("verify_identity", {"status": "confirmed"})]),
+        ("Parachute 500 ml kitne bhejun?", []),
+        ("", [("add_or_update_line", {"sku_id": "P001", "quantity": 12})]),
+        ("", [("get_order_summary", {})]),
+        ("Parachute 500 ml 12 pieces, total 2,112 rupaye. Place kar doon?", []),
+        ("", [("confirm_order", {"retailer_utterance": "haan kar do"})]),
+        ("Dhanyavaad, Mahal Mahala x hai. Order 0001.", [("end_call", {"outcome": "order_placed"})]),
+    ])
+    agent.start()
+    agent.respond("Haan boliye")
+    agent.respond("Parachute 12 piece bhej do")
+    turn = agent.respond("Haan kar do")
+    order = agent.session.order.confirmed_order
+    assert order and order["order_id"][-4:] in turn.text and turn.ended
+    assert "Mahala x" not in turn.text and "WhatsApp" in turn.text

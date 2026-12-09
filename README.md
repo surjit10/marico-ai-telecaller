@@ -8,6 +8,25 @@ for the distributor's order system.
 prices, catalogue matching, the read-back-then-confirm gate, do-not-call and escalations are enforced in tested
 Python, not in the prompt.
 
+## For reviewers
+
+**Slides:** [Solution presentation](docs/slides/Solution_Presentation.pdf) (5 slides: architecture, technology stack,
+integrations) · [Scalability approach](docs/slides/Scalability_Approach.pdf) (3 slides: pilot to 5 lakh outlets
+called a day, across geographies and languages).
+
+| Evaluation criterion (weight) | What to look at | Evidence |
+|---|---|---|
+| Working prototype and functional completeness (25%) | Call Console: greeting → identity → restock → one cross-sell / upsell → read-back → explicit yes → order JSON + OMS sync | All 12 capabilities in [requirements_compliance.md](docs/requirements_compliance.md); [Quick start](#quick-start) |
+| Conversation quality and naturalness (20%) | 11 languages and Hinglish, colloquial quantities ("do darjan"), one question per turn, Indian voices | 42/42 live scenarios in [test_report.md](docs/test_report.md) |
+| Business logic and personalisation (20%) | When to call, what and how much to recommend, when to cross-sell and escalate, learning from answers | Flow diagrams in [business_logic.md](docs/business_logic.md) |
+| Technical architecture and integration (15%) | The AI talks, code owns every rule; idempotent order-system sync; shared call state in Redis | [architecture.md](docs/architecture.md) |
+| Exception handling and reliability (10%) | The 6 surprise scenarios, misheard numbers, model fallback, a server killed mid-call | 249 tests (`pytest`, no API key); `scripts/crash_demo.py` |
+| Commercial thinking and scalability (10%) | Cost per call measured, impact model, capacity to 5 lakh outlets a day, rollout gates | [business_impact.md](docs/business_impact.md), [impact_model.xlsx](docs/impact_model.xlsx), [cost_measured.md](docs/cost_measured.md), [roadmap.md](docs/roadmap.md) |
+
+**A 5-minute tour:** run the [Quick start](#quick-start), open `http://localhost:8000`, pick **R064** and press
+**Start call**; say *"haan ji"*, then *"Parachute 500 ml do darjan bhej do"*, then *"haan, confirm kar do"*. Then open the
+**Sales dashboard** link. `pytest` checks everything else without an API key.
+
 ## How it works
 
 ```mermaid
@@ -18,7 +37,7 @@ flowchart LR
     AG <--> RULES["Business rules in code<br/>stock · price · confirm gate"]
     CALL --> OUT["Confirmed order JSON + CSV<br/>tasks · complaints · callbacks"]
     OUT --> DASH["Sales dashboard<br/>KPIs · field intelligence"]
-    OUT --> LEARN["Learning loop<br/>cross-sell answers"]
+    OUT --> LEARN["Learning loop<br/>offer answers, complaints"]
     LEARN --> PL
 ```
 
@@ -44,7 +63,7 @@ microphone when asked. Typing always works as a fallback.
 | Live scenario suite (uses LLM quota) | `.venv/bin/python scripts/run_scenarios.py --only S1,S2,S3,S4,S5,S6 --max-calls 80` |
 | Impact model workbook | `.venv/bin/python scripts/build_impact_model.py` |
 | Sales dashboard: the brief's six KPIs, distributor dispatch list, field intelligence (lost demand, restock alerts, competitors, complaints) | open `http://localhost:8000/dashboard` (also linked from the console) |
-| Learning loop: day 2 learns from day 1's cross-sell answers | `.venv/bin/python scripts/run_campaign.py --scale 20 --rpm 0 --latency 0.03 --learn-from outputs/campaign_runs/<day-1 run>` |
+| Learning loop: day 2 learns from day 1's cross-sell and upsell answers; open complaints are followed up first, lapsed shops get a win-back call, small orders get one "anything else?" | `.venv/bin/python scripts/run_campaign.py --scale 20 --rpm 0 --latency 0.03 --learn-from outputs/campaign_runs/<day-1 run>` |
 | Campaign runner: a whole calling day from the plan, many calls at once, rate limit, retries, callbacks (no API key) | `.venv/bin/python scripts/run_campaign.py --scale 10 --workers 200 --rpm 1200` |
 | Measured cost per call from the call logs, projected to 5 lakh calls a day | `.venv/bin/python scripts/cost_report.py` → `docs/cost_measured.md` |
 | Crash-recovery demo: two servers share calls in Redis, one is killed mid-turn (no API key) | `docker run -d --rm --name telecaller-redis -p 6379:6379 redis:7-alpine` then `.venv/bin/python scripts/crash_demo.py` |
@@ -75,11 +94,12 @@ tier removes that.
 
 | | Document |
 |---|---|
-| A. Working prototype | this repo; demo video link in the submission email |
+| A. Working prototype | this repo ([Quick start](#quick-start); runs on free API keys) |
 | B. Architecture + scaling to 5 lakh outlets a day | [`docs/architecture.md`](docs/architecture.md) |
 | C. Business logic | [`docs/business_logic.md`](docs/business_logic.md) |
 | D. Business impact | [`docs/business_impact.md`](docs/business_impact.md), [`docs/impact_model.xlsx`](docs/impact_model.xlsx) |
 | E. Future roadmap | [`docs/roadmap.md`](docs/roadmap.md) |
+| Slides (submission) | [`docs/slides/`](docs/slides/) |
 | Requirements → evidence | [`docs/requirements_compliance.md`](docs/requirements_compliance.md) |
 | Tests and data | [`docs/test_report.md`](docs/test_report.md), [`docs/data_audit.md`](docs/data_audit.md) |
 

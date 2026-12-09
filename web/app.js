@@ -64,6 +64,8 @@ function humanReason(code) {
   if ((m = c.match(/^UPSELL:(.+)->(.+)/))) return { t: `Upsell ${m[1]} → ${m[2]}`, k: "violet" };
   if ((m = c.match(/^TREND_DOWN\((.+) of SKUs\)/))) return { t: `Buying less (${m[1]} of SKUs)`, k: "warn" };
   if ((m = c.match(/^DIST_OOS:(.+)/))) return { t: `Distributor out of ${m[1]}`, k: "warn" };
+  if ((m = c.match(/^OPEN_COMPLAINT:(.+)/))) return { t: `Open complaint ${m[1]}: follow up first`, k: "warn" };
+  if ((m = c.match(/^WIN_BACK\((\d+)d\/(\d+)d\)/))) return { t: `Win back: no order for ${m[1]} days (cycle ${m[2]}d)`, k: "warn" };
   if (c === "EXCLUDED:DNC") return { t: "On do-not-call list", k: "dnc" };
   if (c === "EXCLUDED:RECENT_ORDER") return { t: "Ordered recently", k: "" };
   if (c === "EXCLUDED:NO_HISTORY") return { t: "No order history", k: "" };
@@ -709,12 +711,25 @@ function listen(bargeInMode = false) {
   if (mode === "whisper" && !bargeInMode) return listenWhisper();
 }
 
+const END_PAUSE_MS = 1500;   // quiet time that ends the retailer's turn (Chrome's own end-of-speech cuts at short pauses)
+const NUMBER_RE = /[0-9०-९]|एक|दो|तीन|चार|पांच|पाँच|छह|छः|सात|आठ|नौ|दस|ग्यारह|बारह|पंद्रह|बीस|पच्चीस|तीस|पचास|सौ|दर्जन|डज़न/;
+
+// Chrome's top guess often drops or garbles the quantity ("बारह पीस" -> "बार बार"); prefer an alternative that has a number
+function bestAlternative(res) {
+  const top = res[0];
+  if (NUMBER_RE.test(top.transcript)) return top;
+  for (let k = 1; k < res.length; k++) if (NUMBER_RE.test(res[k].transcript)) return res[k];
+  return top;
+}
+
 function listenBrowser(bargeInMode) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
   const r = new SR();
-  r.lang = S.locale; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  let finalText = "", conf = null, gotSpeech = false;
+  // continuous: a short pause mid-sentence does not end the turn; our own timer ends it after END_PAUSE_MS of quiet
+  r.lang = S.locale; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
+  let finalText = "", conf = null, gotSpeech = false, lastInterim = "", pauseTimer = null;
+  const endAfterPause = () => { clearTimeout(pauseTimer); pauseTimer = setTimeout(() => { try { r.stop(); } catch (e) { /* ended */ } }, END_PAUSE_MS); };
   r.onspeechstart = () => { r._speechAt = performance.now(); r._duringSpeech = S.speaking; };
   r.onspeechend = () => { r._speechEndAt = performance.now(); };
   r.onstart = () => { r._startAt = performance.now(); S.listening = true; $("micBtn").classList.add("live"); if (!S.speaking) setStatus(`Listening (${S.locale})…`, "listening"); };
@@ -724,10 +739,12 @@ function listenBrowser(bargeInMode) {
     let interim = "";
     for (let i = ev.resultIndex; i < ev.results.length; i++) {
       const res = ev.results[i];
-      if (res.isFinal) { finalText += res[0].transcript; conf = res[0].confidence || null; }
+      if (res.isFinal) { const alt = bestAlternative(res); finalText += alt.transcript + " "; conf = alt.confidence || null; }
       else interim += res[0].transcript;
     }
+    lastInterim = interim;
     if (interim) setStatus("Hearing: " + interim, "listening");
+    endAfterPause();
   };
   r.onerror = (ev) => {
     r._error = ev.error;
@@ -752,9 +769,10 @@ function listenBrowser(bargeInMode) {
     }
   };
   r.onend = () => {
+    clearTimeout(pauseTimer);
     S.listening = false; S.recog = null; $("micBtn").classList.remove("live");
     if (S.ended || r._aborted) return;                      // aborted by typing / hang-up: not a silence
-    const text = finalText.trim();
+    const text = (finalText.trim() || lastInterim.trim());
     if (text && isLikelyEcho(text, r._speechAt || r._startAt, r._duringSpeech)) {
       addMsg("system", `Ignored "${text}" - it sounds like the agent's own voice. A headset or lower speaker volume helps.`);
       return listen();
@@ -795,7 +813,7 @@ async function listenWhisper() {
     const rms = Math.sqrt(sum / buf.length);
     const now = performance.now();
     if (rms > 6) { if (!spoke) rec._speechAt = now; spoke = true; lastVoice = now; }
-    if ((spoke && now - lastVoice > 1100) || now - started > 15000 || (!spoke && now - started > 8000)) rec.stop();
+    if ((spoke && now - lastVoice > END_PAUSE_MS) || now - started > 15000 || (!spoke && now - started > 8000)) rec.stop();
     else requestAnimationFrame(tick);
   };
   rec.onstop = async () => {

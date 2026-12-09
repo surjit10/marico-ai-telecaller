@@ -62,6 +62,8 @@ class StubSalesLLM:
                 return "", [("get_order_summary", {})]
             if name == "get_order_summary":
                 content = last.get("content", "")
+                if '"basket_check"' in content:   # "anything else running low?" - the simulated shop has nothing to add
+                    return "", [("get_order_summary", {})]
                 m = re.search(r'"qty_units":\s*(\d+)', content)
                 total = re.search(r'"total_inr":\s*(\d+)', content)
                 qty = int(m.group(1)) if m else 0

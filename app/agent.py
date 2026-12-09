@@ -73,6 +73,7 @@ QTY_IN_SENTENCE = re.compile(rf"(\d+)(?=\s*{_UNIT_WORDS})|(?:के|ke)\s+(\d+)\
 # goes straight to a model that can answer instead of asking every throttled one again (each refusal costs time).
 COOLDOWN: dict[str, float] = {}
 DEFAULT_COOLDOWN_S, MAX_COOLDOWN_S = 20.0, 60.0
+BLOCKED_COOLDOWN_S = 300.0   # key rejected or network blocked (HTTP 401/403)
 GOODBYE = re.compile(r"dhanyavaad|dhanyawad|shukriya|धन्यवाद|शुक्रिया|thank|நன்றி", re.IGNORECASE)
 
 
@@ -233,6 +234,9 @@ class Agent:
                 if exc.kind == "rate_limit":
                     rest = min(MAX_COOLDOWN_S, getattr(exc, "retry_after", None) or DEFAULT_COOLDOWN_S)
                     COOLDOWN[slot(llm)] = time.monotonic() + rest
+                elif exc.kind == "auth" or "403" in str(exc) or "Access denied" in str(exc):
+                    # blocked key or network: retrying it every turn costs ~1.5 s each, so rest it for minutes
+                    COOLDOWN[slot(llm)] = time.monotonic() + BLOCKED_COOLDOWN_S
                 self._log({"event": "llm_fallback", "from": f"{llm.provider}:{llm.model}", "reason": str(exc)[:160]})
         raise last_exc
 
@@ -547,7 +551,10 @@ class Agent:
             if not self.session.ended and not text.rstrip().endswith(("?", "？")):
                 self.session.ended, self.session.outcome = True, "order_placed"
                 self._log({"event": "auto_end_after_order"})
-            if self.session.ended and not GOODBYE.search(text):
+            if self.session.ended and self.session.language in ORDER_DONE_LINE:
+                # the call's last words carry the order number: a fixed line, so names are never garbled
+                text = f"{self._line(ORDER_DONE_LINE, ref=order['order_id'][-4:])} {self._line(CLOSING_LINE)}"
+            elif self.session.ended and not GOODBYE.search(text):
                 text += " " + self._line(CLOSING_LINE)
         if not text:                    # never leave the retailer in silence
             text = self._line(CLOSING_LINE) if self.session.ended else "Ji?"

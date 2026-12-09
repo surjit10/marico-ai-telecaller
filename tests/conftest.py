@@ -13,6 +13,8 @@ def isolated_outputs(tmp_path, monkeypatch):
         monkeypatch.setattr(config, name, d)
     monkeypatch.setattr(oms_mock, "_LEDGER", tmp_path / "orders_dir" / "oms_ledger.json")
     monkeypatch.setattr(config, "HINDI_SCRIPT", "roman")   # tests must not depend on the local .env
+    # the read-back gate tests use small orders; the "anything else?" basket check has its own tests
+    monkeypatch.setattr(config, "BASKET_CHECK_SHARE", 0.0)
     yield
 
 

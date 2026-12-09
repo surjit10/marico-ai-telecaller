@@ -58,10 +58,10 @@ CLOSING_LINE = {
     "Assamese": "ধন্যবাদ, আপোনাৰ দিনটো ভাল হওক!",
 }
 ORDER_DONE_LINE = {   # used only if the LLM fails after the order was placed
-    "Hindi": {"roman": "Aapka order number {ref} confirm ho gaya hai ji. Dhanyavaad!",
-              "devanagari": "आपका ऑर्डर नंबर {ref} कन्फ़र्म हो गया है जी। धन्यवाद!"},
-    "English": "Your order number {ref} is confirmed. Thank you!",
-    "Tamil": "உங்கள் ஆர்டர் எண் {ref} உறுதி செய்யப்பட்டது. நன்றி!",
+    "Hindi": {"roman": "Aapka order number {ref} confirm ho gaya hai ji, details WhatsApp par bhej di hain.",
+              "devanagari": "आपका ऑर्डर नंबर {ref} कन्फ़र्म हो गया है जी, डिटेल्स WhatsApp पर भेज दी हैं।"},
+    "English": "Your order number {ref} is confirmed; the details are on WhatsApp.",
+    "Tamil": "உங்கள் ஆர்டர் எண் {ref} உறுதி செய்யப்பட்டது; விவரங்கள் WhatsApp-ல் அனுப்பப்பட்டன.",
 }
 
 CONFIRM_ASK_LINE = {  # used when a reply claimed an order that does not exist (see claims_order_placed)

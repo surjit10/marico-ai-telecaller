@@ -11,10 +11,10 @@ Change any blue input and every result recalculates.
 
 | KPI | How the agent moves it | Pilot measure | Illustrative target |
 |---|---|---|---|
-| **Retailer engagement** | Every due outlet is called every cycle, in its preferred window and language, by an agent that remembers its last order | % of outlets contacted per cycle; answer rate; retailer CSAT | Coverage from ~60% to > 90% |
+| **Retailer engagement** | Every due outlet is called every cycle, in its preferred window and language, by an agent that remembers its last order; open complaints are followed up before selling, and lapsed shops get a win-back call | % of outlets contacted per cycle; answer rate; retailer CSAT | Coverage from ~60% to > 90% |
 | **Calling productivity** | Capacity follows demand (the 17:00–19:00 peak holds 40% of outlets); no fatigue | Connected calls per ₹ | 3–4× human |
 | **Order conversion** | The planner calls when a retailer is due or close to a stock-out; a suggested quantity anchored on history; one-tap read-back and confirm | Orders per connected call | +5 percentage points |
-| **Average order value** | One relevant cross-sell and one justified pack trade-up per call, only from in-stock items | Order value; lines per order | +3–7% |
+| **Average order value** | One relevant cross-sell and one justified pack trade-up per call, only from in-stock items, both learning from answers; one "anything else?" when an order is well below the shop's usual | Order value; lines per order | +3–7% |
 | **Assortment penetration** | White-space SKUs offered as small trial packs, scored on preferred brands and peer penetration | Distinct SKUs per outlet (workbook baseline: 10 of 20) | +1 SKU per outlet per quarter |
 | **Cost per order** | Variable cost of a few rupees per call; humans handle only escalations | ₹ per order | 60–80% lower |
 | *Guardrails (must not worsen)* | Read-back + confirm, stock-capped orders, DNC honoured, escalation on complaints | Disputes, returns, complaints, opt-outs | Disputes < 1%, opt-outs < 2% |

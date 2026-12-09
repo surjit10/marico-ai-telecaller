@@ -94,6 +94,9 @@ HARD_CAP_MULTIPLIER = 4.0         # order value > 4x typical  -> hold for human 
 MAX_CROSS_SELL_OFFERS = 1
 MAX_UPSELL_OFFERS = 1
 MAX_CLARIFICATION_FAILURES = 2    # same slot misunderstood twice -> escalate
+BASKET_CHECK_SHARE = 0.6         # order below 60% of the shop's typical value -> ask once if anything else is low
+LAPSED_CYCLES = 2.0              # no order for 2 ordering cycles -> the call opens as a win-back
+OPEN_COMPLAINT_DAYS = 30         # a complaint logged in the last 30 days is followed up before selling
 REPLENISH_TOP_N = 4
 PRIORITY_WEIGHTS = {"due": 0.35, "value": 0.25, "opportunity": 0.20, "lapse": 0.10, "stock_fit": 0.10}
 CALL_TODAY_CYCLE_RATIO = 0.8      # call if >= 80% of the ordering cycle has elapsed ...

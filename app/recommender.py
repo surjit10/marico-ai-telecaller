@@ -10,7 +10,7 @@ import math
 from statistics import median
 
 from app import config
-from app.learning import cross_sell_adjustment
+from app.learning import cross_sell_adjustment, open_complaints, upsell_adjustment
 from app.data_store import DataStore, Product
 
 # SKU groups behind the workbook's Cross_Sell_Opportunity labels
@@ -178,6 +178,9 @@ def pick_upsell(store: DataStore, retailer: dict, history: list[dict]) -> dict |
             score += 1; why.append(f"{saving:.0%} cheaper per ml/g in {pb.pack_size}")
         if big not in bought:
             score += 0.5
+        bonus, learned = upsell_adjustment(big, retailer.get("segment"))   # 0 until upsell offers are answered
+        if bonus:
+            score += bonus; why.append(learned)
         if score >= 2 and score > (best[0] if best else 0):
             best = (score, ps, pb, why, saving)
     if not best:
@@ -228,6 +231,10 @@ def build_call_brief(store: DataStore, retailer_id: str) -> dict:
 
     days_since_any = min((row["days_since"] for row in history), default=None)
     tov = r["typical_order_value_inr"]
+    complaints = open_complaints(retailer_id)
+    if complaints:                 # an unhappy shop hears about its complaint first, and no new offers this call
+        cross_sell = upsell = None
+    focus = call_focus(r, days_since_any, complaints)
     return {
         "retailer": {k: r[k] for k in ("retailer_id", "name", "city", "language", "outlet_type", "segment",
                                        "distributor_id", "calling_window", "purchase_frequency_days",
@@ -241,6 +248,8 @@ def build_call_brief(store: DataStore, retailer_id: str) -> dict:
         "cross_sell": cross_sell,
         "upsell": upsell,
         "cross_sell_label_check": label_check,
+        "open_complaints": complaints,
+        "call_focus": focus,
         "guardrails": {"typical_order_value_inr": tov,
                        "soft_cap_inr": round(tov * config.SOFT_CAP_MULTIPLIER),
                        "hard_cap_inr": round(tov * config.HARD_CAP_MULTIPLIER),
@@ -267,4 +276,28 @@ def compact_brief_for_llm(brief: dict) -> dict:
         "upsell": ({k: brief["upsell"][k] for k in ("from", "to", "to_sku", "saving_per_ml_pct", "reason")}
                    if brief["upsell"] else None),
         "soft_cap_inr": brief["guardrails"]["soft_cap_inr"],
+        "call_focus": brief.get("call_focus"),
     }
+
+
+def call_focus(retailer: dict, days_since_any: int | None, complaints: list[dict]) -> dict | None:
+    """What the call must open with, right after identity, before any selling.
+
+    open_complaint: a complaint from an earlier call is acknowledged and its status asked, so the shop does not
+    hear a sales pitch while it is still waiting. win_back: a shop that has not ordered for LAPSED_CYCLES ordering
+    cycles is asked warmly whether all is well before restocking is discussed."""
+    if complaints:
+        c = complaints[0]
+        what = (c.get("details") or c.get("category") or "the last order")[:120]
+        return {"type": "open_complaint", "complaint_id": c["task_id"], "category": c.get("category"),
+                "say_first": (f"Before selling, acknowledge their complaint {c['task_id']} ({what}): say it was "
+                              "passed to the team and ask if it has been resolved. If not resolved, log_complaint "
+                              "again only if new details are given, reassure, and make no new offers this call.")}
+    cycle = retailer["purchase_frequency_days"]
+    if days_since_any is not None and days_since_any > config.LAPSED_CYCLES * cycle:
+        return {"type": "win_back", "days_since_last_order": days_since_any, "usual_cycle_days": cycle,
+                "say_first": (f"They have not ordered for {days_since_any} days (usually every {cycle}). Warmly "
+                              "say you missed their order and ask if everything is fine; if they mention a "
+                              "problem (price, service, a competitor), note it with log_market_insight or "
+                              "log_complaint, then gently offer a small restock. No pressure.")}
+    return None

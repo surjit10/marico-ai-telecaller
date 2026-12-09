@@ -29,14 +29,14 @@ The open points are listed in section 6.
 | The agent should | Where |
 |---|---|
 | Initiate an outbound conversation | Planner selects who and when; agent opens with a templated greeting |
-| Identify the retailer and establish context | Identity gate, then the call brief |
+| Identify the retailer and establish context | Identity gate, then the call brief; an open complaint from an earlier call is followed up first, and a shop that stopped ordering gets a win-back opening |
 | Communicate in the preferred language | Section 1 |
 | Understand stock and replenishment needs | Asks about current stock per item; suggested quantity anchored on history |
 | Recommend based on purchase history | Section 1 |
 | Handle product, price and pack questions | `search_products`, `check_inventory` (billing price and MRP); live CS20 |
 | Understand colloquial quantities | "ek darjan", "das-baarah", litres, boxes; vague amounts are clarified (CS11) |
-| Cross-sell and upsell | At most one each per call, recorded with the response |
-| Capture and summarise the order | Cart + read-back |
+| Cross-sell and upsell | At most one each per call, recorded with the response; both learn from earlier answers (`app/learning.py`): offers shops keep refusing drop out |
+| Capture and summarise the order | Cart + read-back; a small order (< 60% of the shop's usual value) gets one "anything else running low?" first |
 | Seek explicit confirmation | Confirmation gate; negative replies are rejected |
 | Generate a structured order record | Section 1 |
 | Escalate when it cannot handle a query | `escalate_to_human` with reason and SLA |
