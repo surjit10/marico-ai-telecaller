@@ -1,17 +1,37 @@
 """A stand-in model for load and crash tests: no API key, no quota.
 
 It decides each step from the conversation so far (not from its own memory), so a call saved on one server and
-continued on another gets the same next step, as a real model would. It sells Parachute 500 ml: confirms the
-shop, asks how many, adds what the retailer said, reads the order back and confirms on a yes.
+continued on another gets the same next step, as a real model would. It confirms the shop, asks how many of one
+item from the call brief (Parachute 500 ml when the shop buys it), adds what the retailer said, reads the order
+back and confirms on a yes. "Call me at 5" books a callback; "nahi" ends the call politely.
 """
 from __future__ import annotations
 
+import json
 import re
 import time
 
 from app.llm import ScriptedLLM
 
 PRICE_P001 = 176
+
+
+def _brief(system: str) -> dict:
+    i = system.find("CALL BRIEF")
+    if i < 0:
+        return {}
+    try:
+        return json.loads(system[system.find("{", i):])
+    except ValueError:
+        return {}
+
+
+def _item(system: str) -> dict:
+    """The item the stub asks about: Parachute 500 ml if the shop buys it and it is in stock, else the first
+    in-stock replenishment item."""
+    items = [x for x in _brief(system).get("replenish", []) if x.get("distributor_stock", 0) > 0]
+    return next((x for x in items if x["sku_id"] == "P001"), items[0] if items else
+                {"sku_id": "P001", "product": "Parachute Coconut Oil 500 ml"})
 
 
 class StubSalesLLM:
@@ -21,26 +41,41 @@ class StubSalesLLM:
     def __init__(self, latency_s: float = 0.0):
         self.latency_s = latency_s
 
-    def _step(self, messages: list[dict]):
+    def _step(self, system: str, messages: list[dict]):
         last = messages[-1]
+        item = _item(system)
         if last["role"] == "tool":
             name = last.get("name")
             if name == "verify_identity":
-                return "Ji, Parachute 500 ml kitne bhejoon?", []
+                product = "Parachute 500 ml" if item["sku_id"] == "P001" else item["product"]
+                return f"Ji, {product} kitne bhejoon?", []
             if name == "add_or_update_line":
                 return "", [("get_order_summary", {})]
             if name == "get_order_summary":
-                m = re.search(r'"qty_units":\s*(\d+)', last.get("content", ""))
+                content = last.get("content", "")
+                m = re.search(r'"qty_units":\s*(\d+)', content)
+                total = re.search(r'"total_inr":\s*(\d+)', content)
                 qty = int(m.group(1)) if m else 0
-                return f"Parachute 500 ml {qty} pieces, total {qty * PRICE_P001:,}. Confirm karoon?", []
+                product = "Parachute 500 ml" if item["sku_id"] == "P001" else item["product"]
+                amount = int(total.group(1)) if total else qty * PRICE_P001
+                return f"{product} {qty} pieces, total {amount:,}. Confirm karoon?", []
             if name == "confirm_order":
                 return "Dhanyavaad ji, aapka order confirm ho gaya.", [("end_call", {"outcome": "order_placed"})]
+            if name == "schedule_callback":
+                return "Ji, tab call karti hoon. Dhanyavaad!", [("end_call", {"outcome": "callback"})]
             return "Ji.", []
         said = last.get("content", "").split("\n[state:")[0].lower()
         if "darjan" in said:
-            return "", [("add_or_update_line", {"sku_id": "P001", "quantity": 12})]
+            return "", [("add_or_update_line", {"sku_id": item["sku_id"], "quantity": 12})]
+        qty = re.search(r"(\d+)\s+bhej", said)
+        if qty:
+            return "", [("add_or_update_line", {"sku_id": item["sku_id"], "quantity": int(qty.group(1))})]
         if "kar do" in said:
             return "", [("confirm_order", {"retailer_utterance": said.strip()})]
+        if "baje" in said:
+            return "", [("schedule_callback", {"when_text": said.strip(), "reason": "retailer busy"})]
+        if "nahi" in said:
+            return "Koi baat nahi ji, dhanyavaad!", [("end_call", {"outcome": "declined"})]
         if "हाँ" in said or "haan" in said:
             return "", [("verify_identity", {"status": "confirmed"})]
         return "Ji, boliye.", []
@@ -48,7 +83,7 @@ class StubSalesLLM:
     def chat(self, system: str, messages: list[dict], tools: list[dict]):
         if self.latency_s:
             time.sleep(self.latency_s)            # blocking, like the real SDKs
-        return ScriptedLLM([self._step(messages)]).chat(system, messages, tools)
+        return ScriptedLLM([self._step(system, messages)]).chat(system, messages, tools)
 
 
 def install(latency_s: float = 0.0) -> None:
