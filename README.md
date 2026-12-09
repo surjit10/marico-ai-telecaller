@@ -8,6 +8,22 @@ for the distributor's order system.
 prices, catalogue matching, the read-back-then-confirm gate, do-not-call and escalations are enforced in tested
 Python, not in the prompt.
 
+## How it works
+
+```mermaid
+flowchart LR
+    D[("Retailers, history,<br/>stock, catalogue")] --> PL["Daily planner<br/>who to call, when, why"]
+    PL --> CALL["Voice call in the<br/>retailer's language"]
+    CALL <--> AG["AI agent<br/>conversation only"]
+    AG <--> RULES["Business rules in code<br/>stock · price · confirm gate"]
+    CALL --> OUT["Confirmed order JSON + CSV<br/>tasks · complaints · callbacks"]
+    OUT --> DASH["Sales dashboard<br/>KPIs · field intelligence"]
+    OUT --> LEARN["Learning loop<br/>cross-sell answers"]
+    LEARN --> PL
+```
+
+Full diagrams: [architecture](docs/architecture.md) · [business logic](docs/business_logic.md).
+
 ## Quick start
 
 ```bash

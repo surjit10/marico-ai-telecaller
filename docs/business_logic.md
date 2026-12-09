@@ -17,6 +17,21 @@ measured to that day.
 Runs as a daily batch → `outputs/call_plan_2026-11-20.csv` (ranked list with reasons) and one call brief per
 retailer in `outputs/call_briefs/`.
 
+```mermaid
+flowchart TD
+    A(["Every retailer, every morning"]) --> DNC{"Do-not-call?"}
+    DNC -- yes --> X1["Excluded: DNC"]
+    DNC -- no --> REC{"Ordered in the last<br/>max(3, half a cycle) days?"}
+    REC -- yes --> X2["Excluded: recent order"]
+    REC -- no --> STK{"Any usual product in stock<br/>at its distributor?"}
+    STK -- no --> X3["Excluded: nothing to sell"]
+    STK -- yes --> DUE{"80% of the ordering cycle passed,<br/>or 2 top products nearly out<br/>and 60% passed?"}
+    DUE -- no --> X4["Not due yet"]
+    DUE -- yes --> P["CALL, with a priority score 0-100"]
+    P --> W["Slotted into the retailer's preferred<br/>calling window, by priority"]
+    W --> D["Day's plan on 20 Nov 2026:<br/>50 to call · 33 recent · 14 not due · 3 DNC"]
+```
+
 **Hard filters (any one excludes the retailer today):**
 
 | Filter | Rule | Reason code |
@@ -61,6 +76,16 @@ request is honoured immediately and on every later plan.
 Each call starts with a pre-computed **call brief**. The LLM sees it only after the person on the line has
 confirmed they are the shop (privacy).
 
+```mermaid
+flowchart LR
+    H[("The shop's own<br/>purchase history")] --> RP["1. Replenish<br/>top 4 by need, in stock"]
+    RP --> ASK{"Asks for an<br/>out-of-stock product?"}
+    ASK -- yes --> SUB["2. Offer one substitute<br/>other pack, then sister brand"]
+    ASK -- no --> XS
+    SUB --> XS["3. One cross-sell<br/>new to the shop, in stock, scored,<br/>learning from past answers"]
+    XS --> UP["4. One upsell<br/>bigger pack, only if justified"]
+```
+
 1. **Replenishment (the core of the call).** SKUs from the retailer's own history, ranked by
    `need_ratio = days since last order ÷ expected cover days` (ties broken by monthly value). The top 4 **that
    are in stock at the mapped distributor** are discussed first.
@@ -82,6 +107,16 @@ confirmed they are the shop (privacy).
 ---
 
 ## 3. How much to recommend
+
+```mermaid
+flowchart LR
+    M["daily rate =<br/>monthly average ÷ 30"] --> OH["on hand =<br/>last order − daily rate × days since"]
+    OH --> Q["suggested =<br/>daily rate × (cycle + safety days) − on hand"]
+    Q --> T{"Trend up?"}
+    T -- yes --> U["+10%"] --> CL
+    T -- no --> CL["Clamp: MOQ ≤ qty ≤ distributor stock"]
+    CL --> SAY["Agent anchors on history, then asks;<br/>what the retailer says wins"]
+```
 
 ```
 daily_rate     = Average_Monthly_Quantity_Units / 30
@@ -112,6 +147,17 @@ task.
 
 ## 4. When to cross-sell
 
+```mermaid
+flowchart TD
+    S{"Core replenishment captured,<br/>or stocked up but engaged?"} -- no --> N1["Not yet"]
+    S -- yes --> C{"Complaint on this call,<br/>or mood negative?"}
+    C -- yes --> N2["No offer"]
+    C -- no --> O{"Cross-sell already<br/>offered this call?"}
+    O -- yes --> N3["Refused by code:<br/>offer_limit_reached"]
+    O -- no --> OF["Offer the brief's one cross-sell:<br/>in stock, with a trial quantity"]
+    OF --> LOG["Answer logged to offers.csv"] --> L["Tomorrow's cross-sell choice<br/>learns from it"]
+```
+
 All of these must be true (system prompt + tool limits):
 
 - The core replenishment is captured, or the retailer is stocked up but still engaged. **Never open with a
@@ -131,6 +177,21 @@ answers raised cross-sell acceptance on the next day from 57% to 64% over about 
 ---
 
 ## 5. When to escalate to a human
+
+```mermaid
+flowchart TD
+    T(["Retailer turn"]) --> P{"Asks for a person?"}
+    P -- yes --> E1["Escalation, 4 h"]
+    P -- no --> CO{"Complaint about<br/>a past order?"}
+    CO -- yes --> E2["Complaint + escalation, 4 h,<br/>ticket number given"]
+    CO -- no --> DS{"Discount, scheme<br/>or credit?"}
+    DS -- yes --> E3["Sales team, 24 h,<br/>nothing promised"]
+    DS -- no --> AN{"Angry or abusive?"}
+    AN -- yes --> E4["Close politely,<br/>urgent escalation, 1 h"]
+    AN -- no --> CL{"Same item misunderstood<br/>twice?"}
+    CL -- yes --> E5["Offer a callback<br/>from a person, 4 h"]
+    CL -- no --> GO["Continue the call"]
+```
 
 | Trigger | What the agent does | SLA (code) |
 |---|---|---|
