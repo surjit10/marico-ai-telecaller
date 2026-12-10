@@ -14,13 +14,16 @@ Python, not in the prompt.
 integrations) · [Scalability approach](docs/slides/Scalability_Approach.pdf) (3 slides: pilot to 5 lakh outlets
 called a day, across geographies and languages).
 
+**Demo video (3 min):** [watch on Google Drive](https://drive.google.com/file/d/1kORmAj8wvekT75-vBt2vCqWubN9ZK7oN/view?usp=sharing).
+It shows a live call, the order it produces, the sales dashboard and the scale-out plan.
+
 | Evaluation criterion (weight) | What to look at | Evidence |
 |---|---|---|
 | Working prototype and functional completeness (25%) | Call Console: greeting → identity → restock → one cross-sell / upsell → read-back → explicit yes → order JSON + OMS sync | All 12 capabilities in [requirements_compliance.md](docs/requirements_compliance.md); [Quick start](#quick-start) |
 | Conversation quality and naturalness (20%) | 11 languages and Hinglish, colloquial quantities ("do darjan"), one question per turn, Indian voices | 42/42 live scenarios in [test_report.md](docs/test_report.md) |
 | Business logic and personalisation (20%) | When to call, what and how much to recommend, when to cross-sell and escalate, learning from answers | Flow diagrams in [business_logic.md](docs/business_logic.md) |
 | Technical architecture and integration (15%) | The AI talks, code owns every rule; idempotent order-system sync; shared call state in Redis | [architecture.md](docs/architecture.md) |
-| Exception handling and reliability (10%) | The 6 surprise scenarios, misheard numbers, model fallback, a server killed mid-call | 249 tests (`pytest`, no API key); `scripts/crash_demo.py` |
+| Exception handling and reliability (10%) | The 6 surprise scenarios, misheard numbers, model fallback, a server killed mid-call | 250 tests (`pytest`, no API key); `scripts/crash_demo.py` |
 | Commercial thinking and scalability (10%) | Cost per call measured, impact model, capacity to 5 lakh outlets a day, rollout gates | [business_impact.md](docs/business_impact.md), [impact_model.xlsx](docs/impact_model.xlsx), [cost_measured.md](docs/cost_measured.md), [roadmap.md](docs/roadmap.md) |
 
 **A 5-minute tour:** run the [Quick start](#quick-start), open `http://localhost:8000`, pick **R064** and press

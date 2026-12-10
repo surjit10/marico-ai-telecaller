@@ -86,7 +86,7 @@ Each fix has a scripted test (no API key) in `tests/test_conversation_quality.py
 ## Added after the live runs (9–10 Dec, offline tests only)
 
 From manual testing in the Call Console, and three sales features. These were not part of the 42-scenario live run;
-each has scripted tests (`tests/test_order_integrity.py`, `tests/test_sales_brain.py`), 249 tests in total.
+each has scripted tests (`tests/test_order_integrity.py`, `tests/test_sales_brain.py`), 250 tests in total.
 
 - **Misheard quantity:** "मुझे 11:30 चाहिए" (speech recognition turning a number into a clock time) was taken as a
   yes to the suggested 10. Now a quantity the retailer did not say is refused and the agent asks again.

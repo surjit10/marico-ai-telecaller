@@ -185,7 +185,7 @@ flowchart LR
 - **Unclear speech:** low-confidence turns are flagged so no order line can come from them (CS18).
 - **Dropped call:** an unconfirmed cart is never placed; a callback task is created instead (CS21).
 - **Every call is logged** turn by turn (text, tool calls, latency, tokens, model used) in `outputs/call_logs/`.
-- **Tests:** 249 automated tests with a scripted or stand-in model (no API key), plus a live scenario suite of 42
+- **Tests:** 250 automated tests with a scripted or stand-in model (no API key), plus a live scenario suite of 42
   scenarios (the workbook's 19, 4 of our own, the brief's 6 surprise scenarios and 13 in the nine regional
   languages of the data) - see `docs/test_report.md`.
 
