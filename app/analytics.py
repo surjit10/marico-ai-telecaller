@@ -116,8 +116,10 @@ def kpis(data: dict, store: DataStore) -> dict:
     values = [o["total_value_inr"] for o in orders]
     extra_lines = [ln for o in orders for ln in o["lines"] if ln.get("source") in ("cross_sell", "upsell", "substitute")]
     orders_with_new = sum(1 for o in orders if any(ln.get("source") in ("cross_sell", "upsell") for ln in o["lines"]))
-    offers = [r for r in data["tasks"]["offer"] if r.get("response") in ("accepted", "declined")]
+    offer_answers = [r for r in data["tasks"]["offer"] if r.get("response") in ("accepted", "declined")]
+    offers = [r for r in offer_answers if (r.get("offer_type") or "cross_sell") == "cross_sell"]
     accepted = sum(1 for r in offers if r["response"] == "accepted")
+    upsells = [r for r in offer_answers if r.get("offer_type") == "upsell"]
     callbacks_asked = len(data["tasks"]["callback"])
     callbacks_made = sum(1 for a in attempts if a.get("kind") == "callback")
     callbacks_answered = sum(1 for a in attempts if a.get("kind") == "callback" and a["outcome"] not in NOT_CONNECTED)
@@ -148,6 +150,8 @@ def kpis(data: dict, store: DataStore) -> dict:
                         "lines_per_order": _ratio(sum(len(o["lines"]) for o in orders), len(orders))},
         "assortment": {"cross_sell_offers_answered": len(offers), "cross_sell_accepted": accepted,
                        "cross_sell_acceptance": _ratio(accepted, len(offers)),
+                       "upsell_offers_answered": len(upsells),
+                       "upsell_accepted": sum(1 for r in upsells if r["response"] == "accepted"),
                        "orders_with_a_new_product": orders_with_new,
                        "share_of_orders_with_a_new_product": _ratio(orders_with_new, len(orders)),
                        "new_product_lines": len(extra_lines)},
@@ -253,7 +257,7 @@ def intelligence(data: dict, store: DataStore) -> dict:
     offers = defaultdict(lambda: {"accepted": 0, "declined": 0})
     for r in data["tasks"]["offer"]:
         if r.get("response") in ("accepted", "declined"):
-            offers[r["sku_id"]][r["response"]] += 1
+            offers[(r.get("offer_type") or "cross_sell", r["sku_id"])][r["response"]] += 1
     gaps = stock_gaps()
     return {
         "lost_demand_on_calls": lost_demand(data, store),
@@ -266,8 +270,8 @@ def intelligence(data: dict, store: DataStore) -> dict:
         "escalations_by_reason": [{"reason": k, "count": v} for k, v in escalations.most_common()],
         "calls_declined": declined_calls,
         "cross_sell_answers": sorted(
-            [{"sku_id": s, "product": store.product(s).label if store.product(s) else s, **v,
-              "acceptance": _ratio(v["accepted"], v["accepted"] + v["declined"])} for s, v in offers.items()],
+            [{"offer_type": t, "sku_id": s, "product": store.product(s).label if store.product(s) else s, **v,
+              "acceptance": _ratio(v["accepted"], v["accepted"] + v["declined"])} for (t, s), v in offers.items()],
             key=lambda x: -(x["accepted"] + x["declined"])),
     }
 

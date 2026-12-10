@@ -109,3 +109,19 @@ def test_dashboard_routes(stub):
     d = client.get("/api/dashboard", params={"run": "live"}).json()
     assert d["kpis"]["conversion"]["orders"] == 1
     assert client.get("/api/dashboard", params={"run": "../../etc"}).status_code == 404
+
+
+def test_upsell_answers_are_not_counted_as_cross_sell():
+    path = config.TASKS_DIR / "offers.csv"
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["task_id", "call_id", "retailer_id", "offer_type", "sku_id", "response"])
+        w.writeheader()
+        w.writerow({"task_id": "O1", "call_id": "C1", "retailer_id": "R001", "offer_type": "cross_sell",
+                    "sku_id": "P016", "response": "accepted"})
+        w.writerow({"task_id": "O2", "call_id": "C2", "retailer_id": "R001", "offer_type": "upsell",
+                    "sku_id": "P007", "response": "accepted"})
+    rep = analytics.report("live")
+    a = rep["kpis"]["assortment"]
+    assert a["cross_sell_offers_answered"] == 1 and a["upsell_offers_answered"] == 1 and a["upsell_accepted"] == 1
+    kinds = {r["sku_id"]: r["offer_type"] for r in rep["intelligence"]["cross_sell_answers"]}
+    assert kinds == {"P016": "cross_sell", "P007": "upsell"}

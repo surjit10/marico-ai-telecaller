@@ -7,61 +7,118 @@
   <link rel="stylesheet" href="/static/style.css">
   <style>
     body { display: block; overflow: auto; height: auto; }
-    .dash { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; }
-    .dash-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-    .dash-head h1 { font-size: 20px; margin: 0; }
-    .dash-head .sub { color: var(--muted); font-size: 13px; }
-    .dash-head select { margin-left: auto; padding: 7px 10px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
-      background: var(--panel); color: var(--text); font: inherit; }
-    .dash-head a { color: var(--accent); font-size: 13px; text-decoration: none; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .dash { max-width: 1240px; margin: 0 auto; padding: 22px 24px 56px; }
+    .top { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .top h1 { font-size: 22px; margin: 0 0 4px; }
+    .lead { color: var(--muted); font-size: 14px; margin: 0; max-width: 760px; line-height: 1.5; }
+    .top a.back { margin-left: auto; color: var(--accent); font-size: 13px; text-decoration: none; white-space: nowrap; }
+    .howto { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px; }
+    .howto span { font-size: 12.5px; color: var(--muted); background: var(--raised); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 12px; }
+    .howto b { color: var(--accent); margin-right: 4px; }
+
+    .source { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; background: var(--panel);
+      border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+    .source label { font-size: 13px; font-weight: 600; }
+    .source select { padding: 7px 10px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--panel);
+      color: var(--text); font: inherit; max-width: 520px; }
+    .source .desc { grid-column: 1 / -1; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 650; padding: 2px 9px; border-radius: 999px; margin-right: 6px;
+      letter-spacing: .02em; }
+    .badge.real { background: var(--accent-soft); color: var(--accent); }
+    .badge.sim { background: var(--warn-soft); color: var(--warn); }
+
+    .funnel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 18px 0 6px; background: var(--panel);
+      border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+    .funnel > div { padding: 14px 16px; position: relative; }
+    .funnel > div + div { border-left: 1px solid var(--line); }
+    .funnel > div + div::before { content: "→"; position: absolute; left: -9px; top: 22px; background: var(--panel); color: var(--faint);
+      font-size: 14px; line-height: 1; padding: 2px 0; }
+    .funnel .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .funnel .l { font-size: 12.5px; color: var(--muted); }
+    .funnel > div:last-child { background: var(--accent-soft); }
+    .funnel > div:last-child .v { color: var(--accent); }
+
+    .section { margin: 26px 0 4px; font-size: 16px; font-weight: 700; }
+    .section-sub { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
-    .kpi .k { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-    .kpi .v { font-size: 26px; font-weight: 650; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
-    .kpi .d { font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .kpi .d b { color: var(--accent); font-weight: 600; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+    .kpi .k { font-size: 12px; font-weight: 650; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .q { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .kpi .v { font-size: 28px; font-weight: 700; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+    .kpi .u { font-size: 13px; color: var(--text); margin-bottom: 8px; }
+    .kpi .d { font-size: 12.5px; color: var(--muted); line-height: 1.5; border-top: 1px solid var(--line); padding-top: 8px; }
+    .kpi .d b { color: var(--accent); font-weight: 650; }
+
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; }
     .box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
-    .box h2 { font-size: 14px; margin: 0 0 4px; }
-    .box .why { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+    .box h2 { font-size: 14.5px; margin: 0 0 4px; }
+    .box .why { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; line-height: 1.45; }
+    .box .act { font-size: 12px; color: var(--accent); margin: 8px 0 0; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .03em;
-      border-bottom: 1px solid var(--line); padding: 6px 6px; }
+    th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; border-bottom: 1px solid var(--line); padding: 6px; }
     td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-    .empty { color: var(--faint); font-size: 13px; padding: 6px 0; }
+    td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .empty { color: var(--faint); font-size: 13px; padding: 6px 0; line-height: 1.45; }
     .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); }
-    .section { margin: 22px 0 10px; font-size: 13px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-    .note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+    .kind { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--info-soft); color: var(--info); white-space: nowrap; }
+    .kind.up { background: var(--violet-soft); color: var(--violet); }
+    .bar { display: inline-block; width: 60px; height: 7px; border-radius: 4px; background: var(--line); vertical-align: middle;
+      margin-right: 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--accent); }
+    .note { font-size: 12px; color: var(--muted); margin-top: 18px; line-height: 1.5; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .kpis { grid-template-columns: 1fr; } .funnel { grid-template-columns: repeat(2, 1fr); } .funnel > div:nth-child(3)::before { display: none; } }
   </style>
 </head>
 <body>
 <div class="dash">
-  <div class="dash-head">
+  <div class="top">
     <div>
       <h1>Sales dashboard</h1>
-      <div class="sub">The brief's six KPIs, what each distributor must deliver, and what the market told the agent</div>
+      <p class="lead">What the AI telecaller achieved, what each distributor now has to deliver, and what shops told it
+        on the calls. Everything here is read from the calls' own records: orders, tasks and call logs.</p>
     </div>
-    <select id="run" aria-label="Result set"></select>
-    <a href="/">← Call Console</a>
+    <a class="back" href="/">← Back to the Call Console</a>
+  </div>
+  <div class="howto">
+    <span><b>1</b>Choose which calls to look at</span>
+    <span><b>2</b>Read the six business KPIs from the brief</span>
+    <span><b>3</b>Act: pick lists for distributors, alerts for the sales team</span>
   </div>
 
-  <div class="section">KPIs (brief, Deliverable D)</div>
+  <div class="source">
+    <label for="run">Showing results from</label>
+    <select id="run"></select>
+    <div class="desc" id="runDesc"></div>
+  </div>
+
+  <div class="funnel" id="funnel"></div>
+
+  <div class="section">The six business KPIs</div>
+  <p class="section-sub">The measures the brief asks about (Deliverable D), each with a plain question it answers.</p>
   <div class="kpis" id="kpis"></div>
 
-  <div class="section">Distributor dispatch</div>
-  <div class="box"><p class="why">Confirmed orders grouped by distributor: what each one picks and delivers.</p><div id="dispatch"></div></div>
+  <div class="section">For distributors: what to pack and deliver</div>
+  <p class="section-sub">Confirmed orders grouped by distributor. Each row is that distributor's pick list.</p>
+  <div class="box"><div id="dispatch"></div></div>
 
-  <div class="section">Field intelligence</div>
+  <div class="section">For the sales team: what shops told the agent</div>
+  <p class="section-sub">Signals from the calls that need a decision by a person.</p>
   <div class="grid2">
-    <div class="box"><h2>Lost demand heard on calls</h2>
-      <p class="why">Retailers asked for these, and their distributor could not supply them.</p><div id="lost"></div></div>
-    <div class="box"><h2>Restock alerts for distributors</h2>
-      <p class="why" id="gapsWhy">From the data: shops due a call today that usually buy a product their distributor has none of.</p><div id="gaps"></div></div>
-    <div class="box"><h2>Competitor activity</h2><p class="why">Recorded on calls (schemes, prices, mentions).</p><div id="comp"></div></div>
-    <div class="box"><h2>Complaints and escalations</h2><p class="why">Every complaint is logged and escalated to a person.</p><div id="compl"></div></div>
-    <div class="box"><h2>Cross-sell answers by product</h2>
-      <p class="why">Feeds tomorrow's cross-sell choice: products shops keep accepting rise, ones they refuse sink.</p><div id="xsell"></div></div>
+    <div class="box"><h2>Demand we could not supply</h2>
+      <p class="why">Shops asked for these on calls, and their distributor had none in stock.</p><div id="lost"></div>
+      <p class="act">Action: restock these first. Each sale missed here is real demand.</p></div>
+    <div class="box"><h2>Products to restock</h2>
+      <p class="why" id="gapsWhy">From the data: shops due a call usually buy these, and their distributor has none.</p><div id="gaps"></div>
+      <p class="act">Action: send to the distributor; the agent offers the substitute meanwhile.</p></div>
+    <div class="box"><h2>Which suggestions shops accept</h2>
+      <p class="why">Every new product (cross-sell) and bigger pack (upsell) offered, and the answer. Tomorrow's suggestions learn from this.</p>
+      <div id="xsell"></div></div>
+    <div class="box"><h2>Complaints and escalations</h2>
+      <p class="why">Every complaint gets a ticket and goes to a person; the next call follows it up before selling.</p><div id="compl"></div></div>
+    <div class="box"><h2>Competitor activity heard on calls</h2>
+      <p class="why">Other brands' schemes and prices that shops mentioned.</p><div id="comp"></div></div>
   </div>
   <p class="note" id="note"></p>
 </div>
