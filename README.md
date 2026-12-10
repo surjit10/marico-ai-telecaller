@@ -141,3 +141,44 @@ tier removes that.
   or its credit runs out, the console falls back to the browser voice, then to text. Sarvam has no Assamese voice, so
   Assamese calls are shown as text. Speech recognition works in Chrome or Edge; Groq Whisper covers all languages.
 - Regional-language fixed lines (greeting, closing) should be reviewed by native speakers before a pilot.
+
+### Cost figures: where ₹7 and ₹23 come from
+
+The slides compare **₹7 vs ₹23 per connected call** (AI vs human). Both are the **base case** of the impact model
+([`docs/impact_model.xlsx`](docs/impact_model.xlsx), built by `scripts/build_impact_model.py`; every input is editable).
+
+**₹23.3: human telecaller, per connected call**
+
+| Input | Base case | Basis |
+|---|---:|---|
+| Fully loaded cost of one in-house telecaller | ₹35,000 a month | Salary plus PF, seat, phone line, supervision, training and attrition (assumption, checked below) |
+| Connected calls per telecaller | 60 a day | Assumption |
+| Working days | 25 a month | Assumption |
+| **Cost per connected call** | **₹35,000 ÷ (60 × 25) = ₹23.3** | |
+
+The ₹23 figure is **deliberately conservative**, so the saving it implies is a floor, not a ceiling:
+
+- **In-house salary:** AmbitionBox reports telecaller salaries in India of about ₹0.2–3.5 lakh a year, based on
+  21.6k salaries ([AmbitionBox, Telecaller salary](https://ambitionbox.com/profile/telecaller-salary)). That is at most
+  about ₹29k a month before overheads, so ₹35k all-in is a reasonable fully loaded figure.
+- **Outsourced telecalling costs far more:** a dedicated call-centre agent in India costs **₹1,00,000–₹2,00,000 a
+  month fully loaded**, and voice work costs **₹500–₹1,175 per agent hour**
+  ([MyOperator, AI support agent vs outsourced call center, India 2026](https://myoperator.com/blog/ai-support-agent-vs-call-center-india-cost-2026),
+  updated 20 Nov 2026). At 60 connected calls a day that is about **₹67–₹133 per connected call**, three to six times
+  the ₹23 used here.
+
+**₹7.0: AI telecaller, per connected call (all-in)**
+
+| Part | Base case | ₹ per call |
+|---|---|---:|
+| Phone line | 2.5 min × ₹0.70 a minute (cloud-telephony list-price range) | 1.75 |
+| Speech-to-text | 2.5 min × ₹0.45 a minute (Indian-language STT list-price range) | 1.13 |
+| Text-to-speech | about 700 characters of agent speech | 1.70 |
+| AI model (LLM) | mid-tier model at the **measured** tokens per call ([`docs/cost_measured.md`](docs/cost_measured.md)) | 0.60 |
+| Servers and monitoring | assumption | 0.40 |
+| Human escalations | 6% of calls × ₹23 human callback | 1.38 |
+| **Total** | | **≈ ₹7.0** |
+
+Only the AI model's token usage is measured from the prototype's calls; vendor prices are list-price ranges to be
+confirmed with vendors in the pilot. The model also has a conservative case (₹12.1 vs ₹29.1) and an aggressive case
+(₹4.6 vs ₹18.5). Even in the conservative case the AI costs less than half the human per call.
